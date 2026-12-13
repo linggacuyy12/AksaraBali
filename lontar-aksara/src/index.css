@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@theme {
+  /* Navaksara WCAG Color Tokens */
+  --color-parchment: #F5F2EB;
+  --color-parchment-warm: #EAE3D5;
+  --color-lontar-border: #D4CBB8;
+  --color-ink: #1E1C1A;
+  --color-ink-deep: #161412;
+  --color-ink-muted: #59534B;
+  --color-terracotta: #B85A3A;
+  --color-terracotta-dark: #9A462A;
+  --color-forest: #3D4F42;
+  --color-gold-light: #DEC08A;
+  --color-gold: #C79E5E;
+  --color-gold-dark: #A88138;
+
+  /* Modern Neo-Grotesque Typography Tokens */
+  --font-display: "Inter Tight", "Geist", system-ui, -apple-system, sans-serif;
+  --font-serif: "Inter Tight", "Geist", system-ui, -apple-system, sans-serif;
+  --font-sans: "Geist", system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-balinese: "Noto Sans Balinese", sans-serif;
+  --font-hero-display: "Plus Jakarta Sans", "Inter Tight", system-ui, -apple-system, sans-serif;
+  --font-hero-mono: "IBM Plex Mono", "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --bg-primary: #F5F2EB;
+  --bg-secondary: #EAE3D5;
+  --border-lontar: #D4CBB8;
+  --text-primary: #1E1C1A;
+  --bg-dark: #161412;
+  --text-muted: #59534B;
+  --accent-terracotta: #B85A3A;
+  --accent-terracotta-dark: #9A462A;
+  --accent-forest: #3D4F42;
+  --gold-light: #DEC08A;
+  --gold-base: #C79E5E;
+  --gold-dark: #A88138;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-optical-sizing: auto;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+.font-balinese {
+  font-family: var(--font-balinese);
+  line-height: 1.8;
+}
