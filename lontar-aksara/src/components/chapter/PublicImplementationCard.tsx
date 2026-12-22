@@ -8,9 +8,9 @@ export function PublicImplementationCard({
   example,
 }: PublicImplementationCardProps) {
   return (
-    <article className="border border-white/[0.11] bg-[#111113] rounded-[10px] overflow-hidden flex flex-col justify-between">
+    <article className="border border-line bg-obsidian-surface rounded-[10px] overflow-hidden flex flex-col justify-between">
       {/* Recessed Obsidian Signboard Mock */}
-      <div className="bg-[#09090B] border-b border-white/[0.08] p-4">
+      <div className="bg-obsidian border-b border-line p-4">
         <div className="border border-champagne/40 rounded-[4px] p-4 text-center space-y-2">
           <p
             className="font-balinese text-2xl sm:text-3xl text-chalk leading-relaxed"
@@ -36,7 +36,7 @@ export function PublicImplementationCard({
           <p className="text-xs font-medium text-chalk/88">{example.context}</p>
         </div>
 
-        <p className="text-xs text-graphite leading-relaxed pt-2.5 border-t border-white/[0.08]">
+        <p className="text-xs text-graphite leading-relaxed pt-2.5 border-t border-line">
           {example.note}
         </p>
       </div>

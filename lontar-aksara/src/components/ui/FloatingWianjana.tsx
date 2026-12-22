@@ -54,9 +54,9 @@ export function FloatingWianjana() {
               role="dialog"
               aria-modal="true"
               aria-labelledby="floating-wianjana-title"
-              className="fixed z-50 inset-x-0 bottom-0 md:inset-x-auto md:bottom-5 md:right-5 w-full md:w-[720px] max-h-[85vh] flex flex-col bg-[#111113] border border-white/[0.12] text-chalk shadow-2xl rounded-t-[14px] md:rounded-[12px] overflow-hidden"
+              className="fixed z-50 inset-x-0 bottom-0 md:inset-x-auto md:bottom-5 md:right-5 w-full md:w-[720px] max-h-[85vh] flex flex-col bg-obsidian-surface border border-line text-chalk shadow-2xl rounded-t-[14px] md:rounded-[12px] overflow-hidden"
             >
-              <div className="px-5 py-4 border-b border-white/[0.08] bg-[#09090B] text-chalk flex items-start justify-between gap-4">
+              <div className="px-5 py-4 border-b border-line bg-obsidian text-chalk flex items-start justify-between gap-4">
                 <div className="space-y-1">
                   <h2
                     id="floating-wianjana-title"
@@ -73,19 +73,19 @@ export function FloatingWianjana() {
                   type="button"
                   onClick={closePanel}
                   aria-label={content.ui.floatingWianjana.closeLabel}
-                  className="p-2 border border-white/[0.16] rounded-[4px] text-chalk hover:bg-chalk hover:text-obsidian transition-colors cursor-pointer"
+                  className="p-2 border border-line rounded-[4px] text-chalk hover:bg-chalk hover:text-obsidian transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="p-4 sm:p-5 overflow-y-auto bg-[#111113]">
+              <div className="p-4 sm:p-5 overflow-y-auto bg-obsidian-surface">
                 {/* 6x3 Grid of 18 Wianjana */}
-                <div className="grid grid-cols-3 md:grid-cols-6 border-t border-l border-white/[0.08]">
+                <div className="grid grid-cols-3 md:grid-cols-6 border-t border-l border-line">
                   {WIANJANA_DATA.map((item) => (
                     <div
                       key={item.id}
-                      className="border-r border-b border-white/[0.08] p-3 bg-[#0C0C0E] hover:bg-[#18181B] transition-colors flex flex-col items-center text-center gap-1"
+                      className="border-r border-b border-line p-3 bg-obsidian-well hover:bg-obsidian-elevated transition-colors flex flex-col items-center text-center gap-1"
                     >
                       <span className="font-mono text-[10px] text-graphite self-start">
                         {item.order.toString().padStart(2, "0")}

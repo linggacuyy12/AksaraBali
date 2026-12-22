@@ -38,7 +38,7 @@ export function LabAksaraPage() {
         className="nv-arch-grid-dark pointer-events-none absolute inset-0 max-w-6xl mx-auto"
       />
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        <div className="space-y-4 pb-8 border-b border-white/[0.09]">
+        <div className="space-y-4 pb-8 border-b border-line">
           <Link
             to="/"
             state={{ scrollTo: "peta-lontar" }}
@@ -72,7 +72,7 @@ export function LabAksaraPage() {
                 key={preset.id}
                 type="button"
                 onClick={() => applyPreset(preset.syllables)}
-                className="px-3.5 py-2 border border-white/[0.1] bg-[#111113]/85 text-chalk hover:bg-chalk hover:text-obsidian hover:border-chalk rounded-[6px] text-left transition-colors cursor-pointer"
+                className="px-3.5 py-2 border border-line bg-obsidian-surface text-chalk hover:bg-chalk hover:text-obsidian hover:border-chalk rounded-[6px] text-left transition-colors cursor-pointer"
               >
                 <span className="font-mono text-xs font-semibold block">
                   {preset.label}
@@ -94,7 +94,7 @@ export function LabAksaraPage() {
         />
 
         {/* Beginner Scope Notice */}
-        <div className="border border-white/[0.09] bg-[#111113]/80 rounded-[10px] p-5 flex items-start gap-3">
+        <div className="border border-line bg-obsidian-surface rounded-[10px] p-5 flex items-start gap-3">
           <Info className="w-4 h-4 text-champagne shrink-0 mt-0.5" aria-hidden="true" />
           <div className="space-y-1">
             <h2 className="font-mono text-xs uppercase tracking-[0.12em] font-semibold text-chalk">

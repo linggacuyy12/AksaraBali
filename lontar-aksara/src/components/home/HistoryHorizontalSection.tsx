@@ -28,7 +28,7 @@ function EraCard({ era, history, totalEras, variant }: EraCardProps) {
     <article
       data-era-card
       className={cn(
-        "shrink-0 border border-white/[0.09] bg-[#111113]/92 rounded-[12px] overflow-hidden grid",
+        "shrink-0 border border-line bg-obsidian-surface rounded-[12px] overflow-hidden grid",
         variant === "desktop"
           ? "w-[660px] xl:w-[740px] grid-cols-12"
           : "snap-start w-[86vw] sm:w-[540px] grid-cols-1",
@@ -36,7 +36,7 @@ function EraCard({ era, history, totalEras, variant }: EraCardProps) {
     >
       <div
         className={cn(
-          "relative bg-[#09090B] border-white/[0.08] overflow-hidden",
+          "relative bg-obsidian border-line overflow-hidden",
           variant === "desktop"
             ? "col-span-5 border-r"
             : "border-b aspect-[4/3]",
@@ -76,7 +76,7 @@ function EraCard({ era, history, totalEras, variant }: EraCardProps) {
           <p className="text-sm text-chalk/88 leading-[1.68]">{era.summary}</p>
         </div>
 
-        <div className="pt-4 border-t border-white/[0.08] space-y-2">
+        <div className="pt-4 border-t border-line space-y-2">
           <div>
             <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-graphite">
               {history.artifactLabel}
@@ -118,7 +118,7 @@ function EraControlsBar({
   const activeEra = history.eras[activeIndex] ?? history.eras[0];
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 border border-white/[0.09] bg-[#111113]/90 rounded-[10px] overflow-hidden">
+    <div className="flex flex-wrap items-center justify-between gap-4 border border-line bg-obsidian-surface rounded-[10px] overflow-hidden">
       <div
         className="flex flex-wrap items-stretch"
         role="tablist"
@@ -134,10 +134,10 @@ function EraControlsBar({
               aria-selected={isActive}
               onClick={() => onSelectEra(idx)}
               className={cn(
-                "px-3.5 sm:px-4 py-3 text-left border-r border-white/[0.08] transition-colors cursor-pointer",
+                "px-3.5 sm:px-4 py-3 text-left border-r border-line transition-colors cursor-pointer",
                 isActive
                   ? "bg-chalk text-obsidian"
-                  : "bg-transparent text-graphite hover:text-chalk hover:bg-white/[0.05]",
+                  : "bg-transparent text-graphite hover:text-chalk hover:bg-tint",
               )}
             >
               <span
@@ -156,7 +156,7 @@ function EraControlsBar({
         })}
       </div>
 
-      <div className="flex items-center ml-auto shrink-0 border-l border-white/[0.08]">
+      <div className="flex items-center ml-auto shrink-0 border-l border-line">
         <span className="px-3.5 font-mono text-[11px] text-graphite whitespace-nowrap">
           {activeEra.index} / 0{totalEras}
         </span>
@@ -165,7 +165,7 @@ function EraControlsBar({
           onClick={() => onSelectEra(activeIndex - 1)}
           disabled={activeIndex === 0}
           aria-label={history.prevEraLabel}
-          className="w-11 h-11 sm:h-12 inline-flex items-center justify-center border-l border-white/[0.08] text-chalk hover:bg-white/[0.06] disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          className="w-11 h-11 sm:h-12 inline-flex items-center justify-center border-l border-line text-chalk hover:bg-tint disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
         </button>
@@ -174,7 +174,7 @@ function EraControlsBar({
           onClick={() => onSelectEra(activeIndex + 1)}
           disabled={activeIndex >= totalEras - 1}
           aria-label={history.nextEraLabel}
-          className="w-11 h-11 sm:h-12 inline-flex items-center justify-center border-l border-white/[0.08] text-chalk hover:bg-white/[0.06] disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          className="w-11 h-11 sm:h-12 inline-flex items-center justify-center border-l border-line text-chalk hover:bg-tint disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
         >
           <ArrowRight className="w-4 h-4" aria-hidden="true" />
         </button>
@@ -304,7 +304,7 @@ function DesktopHorizontalRunway({ history, language }: RunwayProps) {
           </div>
 
           <div className="flex items-center justify-between gap-4">
-            <div className="relative h-[2px] flex-1 bg-white/[0.1] overflow-hidden">
+            <div className="relative h-[2px] flex-1 bg-line overflow-hidden">
               <motion.div
                 style={{ scaleX: progressScaleX, transformOrigin: "0% 50%" }}
                 className="h-full bg-champagne"
@@ -427,7 +427,7 @@ function MobileHorizontalTrack({ history, language }: RunwayProps) {
         </div>
 
         <div className="flex items-center justify-between gap-4">
-          <div className="relative h-[2px] flex-1 bg-white/[0.1] overflow-hidden">
+          <div className="relative h-[2px] flex-1 bg-line overflow-hidden">
             <div
               className="h-full bg-champagne transition-[width] duration-150"
               style={{ width: `${Math.max(20, scrollProgress)}%` }}
@@ -460,7 +460,7 @@ export function HistoryHorizontalSection() {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 md:pt-24 pb-10 space-y-12">
         {/* Section Header */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pb-8 border-b border-white/[0.08]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pb-8 border-b border-line">
           <div className="lg:col-span-7 space-y-2.5">
             <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-champagne font-medium">
               {history.eyebrow}
@@ -478,7 +478,7 @@ export function HistoryHorizontalSection() {
         </div>
 
         {/* Dual Roles & Inherent 'a' Intro Bar */}
-        <div className="grid grid-cols-1 md:grid-cols-3 border border-white/[0.09] bg-[#111113]/90 rounded-[10px] overflow-hidden divide-y md:divide-y-0 md:divide-x divide-white/[0.08]">
+        <div className="grid grid-cols-1 md:grid-cols-3 border border-line bg-obsidian-surface rounded-[10px] overflow-hidden divide-y md:divide-y-0 md:divide-x divide-line">
           <div className="p-6 sm:p-7 space-y-2.5">
             <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-champagne font-medium">
               A · Profan
@@ -501,7 +501,7 @@ export function HistoryHorizontalSection() {
               {history.dualRoles.sacredDescription}
             </p>
           </div>
-          <div className="p-6 sm:p-7 space-y-2.5 bg-[#18181B]/85">
+          <div className="p-6 sm:p-7 space-y-2.5 bg-obsidian-elevated">
             <span
               className="font-balinese text-2xl text-champagne leading-none block"
               lang="ban"

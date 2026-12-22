@@ -6,7 +6,7 @@ import type { UserLevel } from "@/types/curriculum";
 const LEVEL_ORDER: UserLevel[] = ["beginner", "intermediate", "explorer"];
 
 export function LevelSelector() {
-  const { content } = useLanguage();
+  const { language, content } = useLanguage();
   const { selectedLevel, setSelectedLevel } = useLearning();
 
   return (
@@ -19,7 +19,7 @@ export function LevelSelector() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
           <div className="space-y-2">
             <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-champagne">
-              03 · {content.ui.nav.lontarMap}
+              03 · {language === "en" ? "Learning Path" : "Jalur Belajar"}
             </p>
             <h2
               id="level-selector-heading"
@@ -48,8 +48,8 @@ export function LevelSelector() {
                 className={cn(
                   "relative text-left p-6 sm:p-7 rounded-[10px] border transition-colors cursor-pointer flex flex-col justify-between gap-5 focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2",
                   isSelected
-                    ? "bg-[#18181B] text-chalk border-chalk/55"
-                    : "bg-[#111113] hover:bg-[#18181B] text-chalk border-white/[0.11]",
+                    ? "bg-obsidian-elevated text-chalk border-chalk/55"
+                    : "bg-obsidian-surface hover:bg-obsidian-elevated text-chalk border-line",
                 )}
               >
                 {isSelected && (
@@ -74,7 +74,7 @@ export function LevelSelector() {
                         "font-mono text-[10px] uppercase tracking-[0.1em] px-2.5 py-0.5 border rounded-[4px]",
                         isSelected
                           ? "border-champagne/45 bg-champagne/10 text-champagne"
-                          : "border-white/[0.12] text-graphite",
+                          : "border-line text-graphite",
                       )}
                     >
                       {item.badge}
@@ -92,7 +92,7 @@ export function LevelSelector() {
 
                 <p
                   className={cn(
-                    "font-mono text-[11px] pt-3.5 border-t border-white/[0.09]",
+                    "font-mono text-[11px] pt-3.5 border-t border-line",
                     isSelected ? "text-champagne" : "text-champagne/85",
                   )}
                 >

@@ -144,8 +144,8 @@ export function SimpleQuiz({
       .filter((item) => !item.record.isCorrect && item.question);
 
     return (
-      <div className="border border-white/[0.1] bg-[#111113]/92 p-6 sm:p-8 rounded-[12px]">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-white/[0.09]">
+      <div className="border border-line bg-obsidian-surface p-6 sm:p-8 rounded-[12px]">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-line">
           <div>
             <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] font-semibold text-sage-light">
               <Check className="w-3.5 h-3.5" aria-hidden="true" />
@@ -155,7 +155,7 @@ export function SimpleQuiz({
               {quizUi.chapterQuizDoneHeading}
             </h3>
           </div>
-          <div className="border border-white/[0.1] bg-[#09090B] px-5 py-3 text-left sm:text-right rounded-[8px]">
+          <div className="border border-line bg-obsidian px-5 py-3 text-left sm:text-right rounded-[8px]">
             <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-graphite">
               {quizUi.totalScoreLabel}
             </span>
@@ -193,7 +193,7 @@ export function SimpleQuiz({
                 return (
                   <div
                     key={question.id}
-                    className="border border-white/[0.08] bg-[#0C0C0E] p-4 space-y-2 rounded-[8px]"
+                    className="border border-line bg-obsidian-well p-4 space-y-2 rounded-[8px]"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <p className="text-sm font-medium text-chalk">{question.prompt}</p>
@@ -217,7 +217,7 @@ export function SimpleQuiz({
                         {correctLabel}
                       </p>
                     </div>
-                    <p className="text-xs leading-relaxed text-graphite pt-2 border-t border-white/[0.08]">
+                    <p className="text-xs leading-relaxed text-graphite pt-2 border-t border-line">
                       {question.explanation}
                     </p>
                   </div>
@@ -227,11 +227,11 @@ export function SimpleQuiz({
           )}
         </div>
 
-        <div className="mt-8 pt-6 border-t border-white/[0.09] flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-8 pt-6 border-t border-line flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             onClick={handleRetry}
-            className="inline-flex items-center gap-2 border border-white/[0.12] bg-[#0C0C0E] px-4 py-2.5 text-sm font-medium text-chalk hover:border-champagne transition-colors cursor-pointer rounded-[6px]"
+            className="inline-flex items-center gap-2 border border-line bg-obsidian-well px-4 py-2.5 text-sm font-medium text-chalk hover:border-champagne transition-colors cursor-pointer rounded-[6px]"
           >
             <RotateCcw className="w-4 h-4" aria-hidden="true" />
             {quizUi.retryQuiz}
@@ -241,7 +241,7 @@ export function SimpleQuiz({
             <Link
               to="/"
               state={{ scrollTo: "peta-lontar" }}
-              className="inline-flex items-center gap-2 border border-white/[0.12] bg-[#0C0C0E] px-4 py-2.5 text-sm font-medium text-chalk hover:border-champagne transition-colors rounded-[6px]"
+              className="inline-flex items-center gap-2 border border-line bg-obsidian-well px-4 py-2.5 text-sm font-medium text-chalk hover:border-champagne transition-colors rounded-[6px]"
             >
               {chapterUi.backToMap}
             </Link>
@@ -261,8 +261,8 @@ export function SimpleQuiz({
   }
 
   return (
-    <div className="border border-white/[0.1] bg-[#111113]/92 rounded-[12px] overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-7 py-4 border-b border-white/[0.09] bg-[#18181B]/75">
+    <div className="border border-line bg-obsidian-surface rounded-[12px] overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-7 py-4 border-b border-line bg-obsidian-elevated">
         <span className="font-mono text-xs uppercase tracking-[0.16em] text-graphite">
           {quizUi.questionOf
             .replace("{current}", String(currentIndex + 1))
@@ -289,7 +289,7 @@ export function SimpleQuiz({
         </div>
       </div>
 
-      <div className="h-[2px] w-full bg-white/[0.09]">
+      <div className="h-[2px] w-full bg-line">
         <div
           className="h-full bg-champagne transition-all duration-300"
           style={{
@@ -304,7 +304,7 @@ export function SimpleQuiz({
         </p>
 
         {currentQuestion.type === "multiple-choice" && currentQuestion.promptGlyph && (
-          <div className="mt-5 inline-flex items-center justify-center bg-[#09090B] rounded-[10px] px-7 py-5 border border-white/[0.08]">
+          <div className="mt-5 inline-flex items-center justify-center bg-obsidian rounded-[10px] px-7 py-5 border border-line">
             <span className="font-balinese text-4xl sm:text-5xl text-champagne leading-normal" lang="ban">
               {currentQuestion.promptGlyph}
             </span>
@@ -312,7 +312,7 @@ export function SimpleQuiz({
         )}
 
         {currentQuestion.type === "reading" && (
-          <div className="mt-5 bg-[#09090B] rounded-[10px] p-6 sm:p-8 text-center border border-white/[0.08]">
+          <div className="mt-5 bg-obsidian rounded-[10px] p-6 sm:p-8 text-center border border-line">
             <p className="font-balinese text-4xl sm:text-5xl text-champagne leading-relaxed tracking-wide" lang="ban">
               {currentQuestion.balinesePrompt}
             </p>
@@ -325,7 +325,7 @@ export function SimpleQuiz({
         )}
 
         {showHint && currentQuestion.hint && (
-          <div className="mt-4 border-l-2 border-champagne bg-[#0C0C0E] px-4 py-2.5 text-xs text-chalk/88 rounded-r-[6px]">
+          <div className="mt-4 border-l-2 border-champagne bg-obsidian-well px-4 py-2.5 text-xs text-chalk/88 rounded-r-[6px]">
             <span className="font-mono uppercase tracking-wider text-champagne mr-2 font-semibold">
               {quizUi.hintLabel}:
             </span>
@@ -340,14 +340,14 @@ export function SimpleQuiz({
               const isCorrectChoice = idx === currentQuestion.correctIndex;
 
               let stateClasses =
-                "border-white/[0.09] bg-[#0C0C0E] hover:border-champagne/50 text-chalk";
+                "border-line bg-obsidian-well hover:border-champagne/50 text-chalk";
               if (hasChecked) {
                 if (isCorrectChoice) stateClasses = "border-sage-light bg-sage-light/12 text-chalk";
                 else if (isSelected && !isCorrectChoice)
                   stateClasses = "border-rust-light bg-rust-light/12 text-chalk";
-                else stateClasses = "border-white/[0.06] bg-[#0C0C0E] text-graphite opacity-65";
+                else stateClasses = "border-line bg-obsidian-well text-graphite opacity-65";
               } else if (isSelected) {
-                stateClasses = "border-champagne bg-[#18181B] text-chalk";
+                stateClasses = "border-champagne bg-obsidian-elevated text-chalk";
               }
 
               return (
@@ -377,7 +377,7 @@ export function SimpleQuiz({
                             ? "border-rust-light bg-rust-light text-obsidian"
                             : isSelected
                               ? "border-champagne bg-champagne text-obsidian"
-                              : "border-white/[0.14] text-graphite",
+                              : "border-line text-graphite",
                       )}
                     >
                       {OPTION_LETTERS[idx] ?? idx + 1}
@@ -413,7 +413,7 @@ export function SimpleQuiz({
               }}
               placeholder={quizUi.inputPlaceholder}
               aria-label={quizUi.inputPlaceholder}
-              className="w-full border border-white/[0.14] bg-[#09090B] px-4 py-3.5 text-base text-chalk placeholder:text-graphite/65 focus:outline-none focus:border-champagne disabled:opacity-80 rounded-[6px]"
+              className="w-full border border-line bg-obsidian px-4 py-3.5 text-base text-chalk placeholder:text-graphite/65 focus:outline-none focus:border-champagne disabled:opacity-80 rounded-[6px]"
             />
           </div>
         )}
@@ -466,7 +466,7 @@ export function SimpleQuiz({
           </div>
         )}
 
-        <div className="mt-6 pt-5 border-t border-white/[0.09] flex justify-end">
+        <div className="mt-6 pt-5 border-t border-line flex justify-end">
           {!hasChecked ? (
             <button
               type="button"

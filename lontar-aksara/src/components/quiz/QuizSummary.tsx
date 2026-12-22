@@ -40,7 +40,7 @@ export function QuizSummary({ questions, records, onRetake }: QuizSummaryProps) 
 
   return (
     <div className="space-y-10">
-      <section className="border border-white/[0.1] bg-[#111113]/92 p-6 sm:p-10 rounded-[12px]">
+      <section className="border border-line bg-obsidian-surface p-6 sm:p-10 rounded-[12px]">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
             <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-champagne">
@@ -54,7 +54,7 @@ export function QuizSummary({ questions, records, onRetake }: QuizSummaryProps) 
             </p>
           </div>
 
-          <div className="border border-white/[0.1] bg-[#09090B] text-chalk px-6 py-4 shrink-0 rounded-[10px]">
+          <div className="border border-line bg-obsidian text-chalk px-6 py-4 shrink-0 rounded-[10px]">
             <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-graphite">
               {quizUi.totalScoreLabel}
             </span>
@@ -96,7 +96,7 @@ export function QuizSummary({ questions, records, onRetake }: QuizSummaryProps) 
             return (
               <div
                 key={cat}
-                className="border border-white/[0.1] bg-[#111113]/92 p-5 flex flex-col justify-between gap-4 rounded-[10px]"
+                className="border border-line bg-obsidian-surface p-5 flex flex-col justify-between gap-4 rounded-[10px]"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3">
@@ -126,7 +126,7 @@ export function QuizSummary({ questions, records, onRetake }: QuizSummaryProps) 
                       <span>{correctCount}/{denom}</span>
                       <span>{pct}%</span>
                     </div>
-                    <div className="h-2 w-full bg-[#09090B] border border-white/[0.08] rounded-full overflow-hidden">
+                    <div className="h-2 w-full bg-obsidian border border-line rounded-full overflow-hidden">
                       <div
                         className="h-full transition-all duration-500"
                         style={{
@@ -138,7 +138,7 @@ export function QuizSummary({ questions, records, onRetake }: QuizSummaryProps) 
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-white/[0.08] flex justify-end">
+                <div className="pt-3 border-t border-line flex justify-end">
                   <Link
                     to={meta.href}
                     className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] font-semibold text-chalk hover:text-champagne transition-colors"
@@ -183,7 +183,7 @@ export function QuizSummary({ questions, records, onRetake }: QuizSummaryProps) 
               return (
                 <div
                   key={question.id}
-                  className="border border-white/[0.1] bg-[#111113]/92 p-5 space-y-2.5 rounded-[10px]"
+                  className="border border-line bg-obsidian-surface p-5 space-y-2.5 rounded-[10px]"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
@@ -196,7 +196,7 @@ export function QuizSummary({ questions, records, onRetake }: QuizSummaryProps) 
                     </div>
                     {question.type === "reading" && (
                       <span
-                        className="font-balinese text-2xl text-champagne bg-[#09090B] border border-white/[0.08] px-3 py-1 rounded-[6px]"
+                        className="font-balinese text-2xl text-champagne bg-obsidian border border-line px-3 py-1 rounded-[6px]"
                         lang="ban"
                       >
                         {question.balinesePrompt}
@@ -219,7 +219,7 @@ export function QuizSummary({ questions, records, onRetake }: QuizSummaryProps) 
                     </p>
                   </div>
 
-                  <p className="text-xs sm:text-sm leading-relaxed text-graphite pt-2 border-t border-white/[0.08]">
+                  <p className="text-xs sm:text-sm leading-relaxed text-graphite pt-2 border-t border-line">
                     {question.explanation}
                   </p>
                 </div>
@@ -229,11 +229,11 @@ export function QuizSummary({ questions, records, onRetake }: QuizSummaryProps) 
         )}
       </section>
 
-      <div className="pt-6 border-t border-white/[0.09] flex flex-wrap items-center justify-between gap-3">
+      <div className="pt-6 border-t border-line flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
           onClick={onRetake}
-          className="inline-flex items-center gap-2 border border-white/[0.12] bg-[#111113] px-5 py-2.5 text-sm font-medium text-chalk hover:border-champagne transition-colors cursor-pointer rounded-[6px]"
+          className="inline-flex items-center gap-2 border border-line bg-obsidian-surface px-5 py-2.5 text-sm font-medium text-chalk hover:border-champagne transition-colors cursor-pointer rounded-[6px]"
         >
           <RotateCcw className="w-4 h-4" aria-hidden="true" />
           <span>{examUi.retakeExam}</span>

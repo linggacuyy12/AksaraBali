@@ -14,6 +14,7 @@ import {
 } from "@/components/hero/workbenchData";
 import { useLanguage } from "@/context/LanguageContext";
 import { useLearning } from "@/context/LearningContext";
+import { useTheme } from "@/context/ThemeContext";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
 
@@ -114,6 +115,7 @@ interface HeroSectionProps {
 export function HeroSection({ onExplore, onReadHistory, opened }: HeroSectionProps) {
   const { language, content } = useLanguage();
   const { isExamActive } = useLearning();
+  const { theme } = useTheme();
   const reduceMotion = Boolean(useReducedMotion());
   const finePointer = useMediaQuery("(hover: hover) and (pointer: fine)");
 
@@ -175,6 +177,7 @@ export function HeroSection({ onExplore, onReadHistory, opened }: HeroSectionPro
         reduceMotion={reduceMotion}
         finePointer={finePointer}
         lit={opened}
+        theme={theme}
       />
 
       {/* Quiet architectural guide hairlines */}
@@ -183,10 +186,13 @@ export function HeroSection({ onExplore, onReadHistory, opened }: HeroSectionPro
         className="nv-arch-grid-dark pointer-events-none absolute inset-0 max-w-7xl mx-auto z-0"
       />
 
-      {/* Seamless feathered melt into #sejarah (#0A0A0C) */}
+      {/* Seamless feathered melt into #sejarah in both dark & light modes */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-[#0A0A0C] z-0"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-28 z-0"
+        style={{
+          background: "linear-gradient(to bottom, transparent, var(--nv-history-start))",
+        }}
       />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)] lg:items-center gap-10 lg:gap-12 xl:gap-14 py-10 md:py-12 lg:min-h-[100svh] lg:py-8">

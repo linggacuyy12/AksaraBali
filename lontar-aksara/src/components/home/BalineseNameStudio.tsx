@@ -7,7 +7,7 @@ import {
 } from "@/lib/balineseEngine";
 import { cn } from "@/lib/utils";
 
-type CardThemeId = "tridatu" | "lontar" | "papan";
+type CardThemeId = "ornamen" | "lontar" | "papan";
 
 interface CardThemeConfig {
   id: CardThemeId;
@@ -22,41 +22,41 @@ interface CardThemeConfig {
 
 const CARD_THEMES: CardThemeConfig[] = [
   {
-    id: "tridatu",
-    labelId: "Tridatu Noir",
-    labelEn: "Tridatu Noir",
-    previewClass: "bg-[#09090B] text-[#FAFAFA] border-white/[0.16]",
-    scriptClass: "text-[#FAFAFA]",
-    latinClass: "text-[#E6C27A]",
-    metaClass: "text-[#A1A1AA]",
-    ruleClass: "border-white/[0.12]",
+    id: "ornamen",
+    labelId: "Ornamen Bali",
+    labelEn: "Balinese Ornament",
+    previewClass: "bg-[#0C0C0F] text-[#FFFFFF] border-[#F0CE86]/45",
+    scriptClass: "text-[#FFFFFF]",
+    latinClass: "text-[#F0CE86]",
+    metaClass: "text-[#D4D4DC]",
+    ruleClass: "border-[#F0CE86]/32",
   },
   {
     id: "lontar",
-    labelId: "Lontar Prada",
-    labelEn: "Lontar Prada",
+    labelId: "Lontar",
+    labelEn: "Lontar",
     previewClass:
       "bg-gradient-to-br from-[#DEC08A] via-[#C79E5E] to-[#B48848] text-[#161412] border-[#6E4E2B]/55",
     scriptClass: "text-[#161412]",
     latinClass: "text-[#4A3217]",
-    metaClass: "text-[#4A3217]/80",
+    metaClass: "text-[#4A3217]/85",
     ruleClass: "border-[#6E4E2B]/35",
   },
   {
     id: "papan",
-    labelId: "Papan Bali",
-    labelEn: "Papan Bali",
-    previewClass: "bg-[#F4F4F5] text-[#09090B] border-[#D4D4D8]",
+    labelId: "Papan Putih",
+    labelEn: "White Plaque",
+    previewClass: "bg-[#FFFFFF] text-[#09090B] border-[#D4D4D8]",
     scriptClass: "text-[#09090B]",
-    latinClass: "text-[#B93822]",
+    latinClass: "text-[#52525B]",
     metaClass: "text-[#52525B]",
-    ruleClass: "border-[#D4D4D8]",
+    ruleClass: "border-[#E4E4E7]",
   },
 ];
 
 const NAME_PRESETS = ["Putu", "Made", "Nyoman", "Ketut", "Ayu", "Ubud", "Rahajeng"];
 
-function loadLogoImage(src: string): Promise<HTMLImageElement | null> {
+function loadImage(src: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const img = new Image();
     img.onload = () => resolve(img);
@@ -72,6 +72,7 @@ function drawCardCanvas(
   latinDisplay: string,
   tagline: string,
   logoImg: HTMLImageElement | null,
+  ornamenBgImg: HTMLImageElement | null,
 ) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
@@ -81,30 +82,21 @@ function drawCardCanvas(
   canvas.width = w;
   canvas.height = h;
 
+  const isOrnamen = themeId === "ornamen";
+  const sidePad = isOrnamen ? 248 : 96;
+  const maxWidth = w - sidePad * 2;
+
   // Background by theme
-  if (themeId === "tridatu") {
-    ctx.fillStyle = "#09090B";
-    ctx.fillRect(0, 0, w, h);
-
-    // Subtle Tridatu top bar
-    ctx.fillStyle = "#F05237";
-    ctx.fillRect(0, 0, w / 3, 10);
-    ctx.fillStyle = "#FAFAFA";
-    ctx.fillRect(w / 3, 0, w / 3, 10);
-    ctx.fillStyle = "#3F3F46";
-    ctx.fillRect((w / 3) * 2, 0, w / 3, 10);
-
-    // Inner hairline frame
-    ctx.strokeStyle = "rgba(255,255,255,0.12)";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(48, 48, w - 96, h - 96);
-
-    // Quiet radial glow
-    const grad = ctx.createRadialGradient(w * 0.5, h * 0.44, 40, w * 0.5, h * 0.44, 460);
-    grad.addColorStop(0, "rgba(230,194,122,0.12)");
-    grad.addColorStop(1, "rgba(230,194,122,0)");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w, h);
+  if (isOrnamen) {
+    if (ornamenBgImg) {
+      ctx.drawImage(ornamenBgImg, 0, 0, w, h);
+    } else {
+      ctx.fillStyle = "#0C0C0F";
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "rgba(230,194,122,0.28)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(48, 48, w - 96, h - 96);
+    }
   } else if (themeId === "lontar") {
     const bg = ctx.createLinearGradient(0, 0, w, h);
     bg.addColorStop(0, "#DEC08A");
@@ -135,105 +127,93 @@ function drawCardCanvas(
     ctx.lineWidth = 2;
     ctx.strokeRect(42, 42, w - 84, h - 84);
   } else {
-    ctx.fillStyle = "#F4F4F5";
+    // Plain minimalist white plaque (Papan Putih)
+    ctx.fillStyle = "#FFFFFF";
     ctx.fillRect(0, 0, w, h);
 
-    // Top Tridatu bar
-    ctx.fillStyle = "#F05237";
-    ctx.fillRect(0, 0, w / 3, 10);
-    ctx.fillStyle = "#09090B";
-    ctx.fillRect(w / 3, 0, w / 3, 10);
-    ctx.fillStyle = "#A1A1AA";
-    ctx.fillRect((w / 3) * 2, 0, w / 3, 10);
-
-    // Crisp museum plaque border
-    ctx.strokeStyle = "#D4D4D8";
+    ctx.strokeStyle = "#E4E4E7";
     ctx.lineWidth = 2;
     ctx.strokeRect(48, 48, w - 96, h - 96);
-
-    // Corner ticks
-    ctx.strokeStyle = "#09090B";
-    ctx.lineWidth = 3;
-    const t = 22;
-    const x1 = 48;
-    const y1 = 48;
-    const x2 = w - 48;
-    const y2 = h - 48;
-    ctx.beginPath();
-    ctx.moveTo(x1, y1 + t); ctx.lineTo(x1, y1); ctx.lineTo(x1 + t, y1);
-    ctx.moveTo(x2 - t, y1); ctx.lineTo(x2, y1); ctx.lineTo(x2, y1 + t);
-    ctx.moveTo(x1, y2 - t); ctx.lineTo(x1, y2); ctx.lineTo(x1 + t, y2);
-    ctx.moveTo(x2 - t, y2); ctx.lineTo(x2, y2); ctx.lineTo(x2, y2 - t);
-    ctx.stroke();
   }
 
-  // Eyebrow top left
+  // Palette by theme (high-contrast crisp tones)
   const metaColor =
-    themeId === "tridatu" ? "#A1A1AA" : themeId === "lontar" ? "#4A3217" : "#52525B";
+    isOrnamen ? "#D4D4DC" : themeId === "lontar" ? "#4A3217" : "#52525B";
   const accentColor =
-    themeId === "tridatu" ? "#E6C27A" : themeId === "lontar" ? "#4A3217" : "#B93822";
+    isOrnamen ? "#F0CE86" : themeId === "lontar" ? "#4A3217" : "#52525B";
   const primaryColor =
-    themeId === "tridatu" ? "#FAFAFA" : themeId === "lontar" ? "#161412" : "#09090B";
+    isOrnamen ? "#FFFFFF" : themeId === "lontar" ? "#161412" : "#09090B";
   const dividerColor =
-    themeId === "tridatu"
-      ? "rgba(255,255,255,0.14)"
-      : themeId === "lontar"
-        ? "rgba(110,78,43,0.4)"
-        : "#D4D4D8";
+    isOrnamen
+      ? "rgba(240,206,134,0.34)"
+      : themeId === "papan"
+        ? "#E4E4E7"
+        : "rgba(110,78,43,0.4)";
 
+  // Eyebrow top row
   ctx.textBaseline = "middle";
   ctx.textAlign = "left";
   ctx.fillStyle = metaColor;
-  ctx.font = '500 18px "IBM Plex Mono", monospace';
-  ctx.fillText("KERTU AKSARA · NAVAKSARA", 96, 108);
+  ctx.font = isOrnamen
+    ? '500 14px "IBM Plex Mono", monospace'
+    : '500 18px "IBM Plex Mono", monospace';
+  ctx.fillText(isOrnamen ? "KERTU AKSARA" : "KERTU AKSARA · NAVAKSARA", sidePad, 96);
 
   ctx.textAlign = "right";
-  ctx.fillText("WARISAN BALI", w - 96, 108);
+  ctx.fillText("WARISAN BALI", w - sidePad, 96);
 
-  // Auto-scale Balinese script to fit comfortably inside the card
+  // Auto-scale Balinese script with generous clearance for deep descenders (gantungan/guwung)
   ctx.textAlign = "center";
   ctx.fillStyle = primaryColor;
-  let scriptSize = 112;
-  const maxWidth = w - 240;
+  let scriptSize = isOrnamen ? 92 : 108;
   ctx.font = `600 ${scriptSize}px "Noto Sans Balinese Local", "Noto Sans Balinese", sans-serif`;
-  while (ctx.measureText(balineseText).width > maxWidth && scriptSize > 52) {
+  while (ctx.measureText(balineseText).width > maxWidth && scriptSize > 44) {
     scriptSize -= 6;
     ctx.font = `600 ${scriptSize}px "Noto Sans Balinese Local", "Noto Sans Balinese", sans-serif`;
   }
-  ctx.fillText(balineseText, w / 2, h * 0.44, maxWidth);
+  ctx.fillText(balineseText, w / 2, h * 0.37, maxWidth);
 
-  // Latin uppercase subtitle
+  // Latin uppercase subtitle placed well below Balinese descenders
   ctx.fillStyle = accentColor;
-  ctx.font = '600 28px "IBM Plex Mono", monospace';
-  ctx.fillText(latinDisplay.toUpperCase(), w / 2, h * 0.65, w - 200);
+  ctx.font = isOrnamen
+    ? '600 23px "IBM Plex Mono", monospace'
+    : '600 28px "IBM Plex Mono", monospace';
+  ctx.fillText(latinDisplay.toUpperCase(), w / 2, h * 0.695, maxWidth);
 
   // Divider line near bottom
   ctx.strokeStyle = dividerColor;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(96, h - 134);
-  ctx.lineTo(w - 96, h - 134);
+  ctx.moveTo(sidePad, h - 134);
+  ctx.lineTo(w - sidePad, h - 134);
   ctx.stroke();
 
   // Bottom footer row
-  const textX = logoImg ? 144 : 96;
+  const logoSize = isOrnamen ? 28 : 36;
+  const textX = logoImg ? sidePad + logoSize + 12 : sidePad;
   if (logoImg) {
-    ctx.drawImage(logoImg, 96, h - 106, 36, 36);
+    ctx.drawImage(logoImg, sidePad, h - 88 - logoSize / 2, logoSize, logoSize);
   }
 
   ctx.textAlign = "left";
   ctx.fillStyle = primaryColor;
-  ctx.font = '700 24px "Plus Jakarta Sans", sans-serif';
+  ctx.font = isOrnamen
+    ? '700 20px "Plus Jakarta Sans", sans-serif'
+    : '700 24px "Plus Jakarta Sans", sans-serif';
   ctx.fillText("Navaksara", textX, h - 88);
 
   ctx.fillStyle = accentColor;
-  ctx.font = '500 26px "Noto Sans Balinese Local", "Noto Sans Balinese", sans-serif';
-  ctx.fillText("ᬦᬯᬓ᭄ᬱᬭ", textX + 140, h - 88);
+  ctx.font = isOrnamen
+    ? '500 20px "Noto Sans Balinese Local", "Noto Sans Balinese", sans-serif'
+    : '500 26px "Noto Sans Balinese Local", "Noto Sans Balinese", sans-serif';
+  ctx.fillText("ᬦᬯᬓ᭄ᬱᬭ", textX + (isOrnamen ? 114 : 140), h - 88);
 
   ctx.textAlign = "right";
   ctx.fillStyle = metaColor;
-  ctx.font = '500 17px "IBM Plex Mono", monospace';
-  ctx.fillText(tagline, w - 96, h - 88);
+  ctx.font = isOrnamen
+    ? '500 13px "IBM Plex Mono", monospace'
+    : '500 17px "IBM Plex Mono", monospace';
+  ctx.fillText(tagline, w - sidePad, h - 88);
 }
 
 function slugifyName(raw: string): string {
@@ -248,7 +228,7 @@ function slugifyName(raw: string): string {
 export function BalineseNameStudio() {
   const { language } = useLanguage();
   const [nameInput, setNameInput] = useState("Putu");
-  const [themeId, setThemeId] = useState<CardThemeId>("tridatu");
+  const [themeId, setThemeId] = useState<CardThemeId>("ornamen");
   const [copied, setCopied] = useState(false);
 
   const result = useMemo(() => transliterateLatinToBalinese(nameInput), [nameInput]);
@@ -283,10 +263,15 @@ export function BalineseNameStudio() {
       await document.fonts.ready;
     }
     const logoSrc =
-      themeId === "tridatu"
+      themeId === "ornamen"
         ? "/images/logo-mark.png"
         : "/images/logo-mark-light.png";
-    const logoImg = await loadLogoImage(logoSrc);
+    const [logoImg, ornamenBgImg] = await Promise.all([
+      loadImage(logoSrc),
+      themeId === "ornamen"
+        ? loadImage("/images/kertu-ornamen-bali.jpg")
+        : Promise.resolve(null),
+    ]);
     const canvas = document.createElement("canvas");
     const tagline =
       language === "en" ? "LEARN BALINESE SCRIPT" : "PELAJARI AKSARA BALI";
@@ -297,6 +282,7 @@ export function BalineseNameStudio() {
       result.input.trim(),
       tagline,
       logoImg,
+      ornamenBgImg,
     );
 
     const link = document.createElement("a");
@@ -311,7 +297,7 @@ export function BalineseNameStudio() {
     <section
       id="kertu-aksara"
       aria-labelledby="kertu-aksara-heading"
-      className="nv-flow-studio relative overflow-x-clip border-t border-white/[0.07] py-20 sm:py-28 text-chalk scroll-mt-16"
+      className="nv-flow-studio relative overflow-x-clip border-t border-line py-20 sm:py-28 text-chalk scroll-mt-16"
     >
       <div
         aria-hidden="true"
@@ -376,7 +362,7 @@ export function BalineseNameStudio() {
                   placeholder={language === "en" ? "e.g. Putu Ayu" : "mis. Putu Ayu"}
                   autoComplete="off"
                   spellCheck={false}
-                  className="w-full h-13 rounded-[8px] border border-white/[0.16] bg-[#111113] pl-4 pr-12 text-[17px] font-medium text-chalk placeholder:text-graphite/60 focus:border-champagne focus:outline-none transition-colors"
+                  className="w-full h-13 rounded-[8px] border border-line bg-obsidian-surface pl-4 pr-12 text-[17px] font-medium text-chalk placeholder:text-graphite/60 focus:border-champagne focus:outline-none transition-colors"
                 />
                 {nameInput.length > 0 && (
                   <button
@@ -384,7 +370,7 @@ export function BalineseNameStudio() {
                     onClick={() => setNameInput("")}
                     aria-label={language === "en" ? "Clear input" : "Hapus teks"}
                     title={language === "en" ? "Clear" : "Hapus"}
-                    className="absolute right-2 grid size-9 place-items-center rounded-[6px] text-graphite hover:text-chalk hover:bg-white/[0.08] transition-colors cursor-pointer"
+                    className="absolute right-2 grid size-9 place-items-center rounded-[6px] text-graphite hover:text-chalk hover:bg-tint transition-colors cursor-pointer"
                   >
                     <RotateCcw className="size-4" aria-hidden="true" />
                   </button>
@@ -404,7 +390,7 @@ export function BalineseNameStudio() {
                         "px-3 py-1.5 rounded-[4px] border font-mono text-[11px] tracking-[0.06em] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne",
                         isActive
                           ? "bg-chalk text-obsidian border-chalk font-semibold"
-                          : "bg-[#111113] text-graphite border-white/[0.12] hover:border-white/[0.3] hover:text-chalk",
+                          : "bg-obsidian-surface text-graphite border-line hover:border-champagne hover:text-chalk",
                       )}
                     >
                       {preset}
@@ -415,7 +401,7 @@ export function BalineseNameStudio() {
             </div>
 
             {/* Live Syllable Breakdown */}
-            <div className="mt-7 rounded-[10px] border border-white/[0.11] bg-[#111113] p-4 sm:p-5">
+            <div className="mt-7 rounded-[10px] border border-line bg-obsidian-surface p-4 sm:p-5">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-graphite">
                   {language === "en" ? "Syllable Breakdown" : "Rincian Suku Kata"}
@@ -437,12 +423,12 @@ export function BalineseNameStudio() {
                         aria-hidden="true"
                         className="w-3 self-stretch flex items-center justify-center"
                       >
-                        <span className="w-px h-8 bg-white/[0.12]" />
+                        <span className="w-px h-8 bg-line" />
                       </div>
                     ) : (
                       <div
                         key={`${token.latin}-${idx}`}
-                        className="flex flex-col items-center justify-between min-w-[66px] rounded-[6px] border border-white/[0.11] bg-[#18181B] px-2.5 py-2"
+                        className="flex flex-col items-center justify-between min-w-[66px] rounded-[6px] border border-line bg-obsidian-elevated px-2.5 py-2"
                       >
                         <span
                           className="font-balinese text-[26px] leading-snug text-champagne"
@@ -471,7 +457,7 @@ export function BalineseNameStudio() {
               )}
 
               {notes.length > 0 && (
-                <ul className="mt-4 pt-3 border-t border-white/[0.08] space-y-1.5 text-[12.5px] text-graphite leading-relaxed">
+                <ul className="mt-4 pt-3 border-t border-line space-y-1.5 text-[12.5px] text-graphite leading-relaxed">
                   {notes.slice(0, 2).map((note) => (
                     <li key={note} className="flex items-start gap-2">
                       <span
@@ -496,7 +482,7 @@ export function BalineseNameStudio() {
               <div
                 role="radiogroup"
                 aria-label={language === "en" ? "Card style" : "Gaya kartu"}
-                className="inline-flex rounded-[6px] border border-white/[0.12] bg-[#111113] p-1 gap-1"
+                className="inline-flex rounded-[6px] border border-line bg-obsidian-surface p-1 gap-1"
               >
                 {CARD_THEMES.map((theme) => {
                   const active = theme.id === themeId;
@@ -524,24 +510,24 @@ export function BalineseNameStudio() {
             {/* Live Shareable Card Preview */}
             <div
               className={cn(
-                "relative aspect-[1200/630] w-full rounded-[14px] border overflow-hidden shadow-[0_32px_68px_-32px_rgba(0,0,0,0.9)] flex flex-col justify-between p-5 sm:p-8 transition-colors duration-300",
+                "relative aspect-[1200/630] w-full rounded-[14px] border overflow-hidden shadow-[0_32px_68px_-32px_rgba(0,0,0,0.9)] flex flex-col justify-between transition-colors duration-300",
+                themeId === "ornamen"
+                  ? "py-4 sm:py-7 px-[21.5%] sm:px-[22%]"
+                  : "p-5 sm:p-8",
                 activeTheme.previewClass,
               )}
             >
-              {/* Top Tridatu bar for Noir & Papan themes */}
-              {themeId !== "lontar" && (
-                <div
+              {/* Carved Balinese ornament plaque artwork (Ornamen Bali) */}
+              {themeId === "ornamen" && (
+                <img
+                  src="/images/kertu-ornamen-bali.jpg"
+                  alt=""
                   aria-hidden="true"
-                  className={cn(
-                    "absolute inset-x-0 top-0 h-[4px]",
-                    themeId === "tridatu"
-                      ? "nv-tridatu-bar"
-                      : "bg-[linear-gradient(90deg,#F05237_0_33.3%,#09090B_33.3%_66.6%,#A1A1AA_66.6%_100%)]",
-                  )}
+                  className="pointer-events-none absolute inset-0 size-full object-cover"
                 />
               )}
 
-              {/* Subtle palm-leaf lines & binding holes for Lontar Prada */}
+              {/* Subtle palm-leaf lines & binding holes for Lontar */}
               {themeId === "lontar" && (
                 <>
                   <div
@@ -559,35 +545,59 @@ export function BalineseNameStudio() {
                 </>
               )}
 
-              {/* Subtle inner frame */}
-              <div
-                aria-hidden="true"
-                className={cn(
-                  "pointer-events-none absolute inset-3 sm:inset-4 border rounded-[8px]",
-                  activeTheme.ruleClass,
-                )}
-              />
+              {/* Subtle inner frame for Lontar & Papan Putih */}
+              {themeId !== "ornamen" && (
+                <div
+                  aria-hidden="true"
+                  className={cn(
+                    "pointer-events-none absolute inset-3 sm:inset-4 border rounded-[8px]",
+                    activeTheme.ruleClass,
+                  )}
+                />
+              )}
 
               {/* Top Card Row */}
-              <div className="relative flex items-center justify-between font-mono text-[9.5px] sm:text-[10.5px] uppercase tracking-[0.16em]">
-                <span className={activeTheme.metaClass}>Kertu Aksara</span>
-                <span className={activeTheme.metaClass}>Warisan Bali</span>
+              <div
+                className={cn(
+                  "relative flex items-center justify-between gap-2 font-mono uppercase tracking-[0.14em]",
+                  themeId === "ornamen"
+                    ? "text-[8px] sm:text-[9.5px]"
+                    : "text-[9.5px] sm:text-[10.5px]",
+                )}
+              >
+                <span className={cn(activeTheme.metaClass, "whitespace-nowrap")}>
+                  Kertu Aksara
+                </span>
+                <span
+                  className={cn(
+                    activeTheme.metaClass,
+                    "whitespace-nowrap",
+                    themeId === "ornamen" && "hidden sm:inline",
+                  )}
+                >
+                  Warisan Bali
+                </span>
               </div>
 
               {/* Center Script Display */}
               <div
                 className={cn(
-                  "relative flex flex-col items-center justify-center text-center my-auto px-4 transition-opacity duration-200",
+                  "relative flex flex-col items-center justify-center text-center my-auto py-2 transition-opacity duration-200",
+                  themeId === "ornamen" ? "px-1" : "px-4",
                   !hasText && "opacity-35",
                 )}
               >
                 <p
                   lang="ban"
                   className={cn(
-                    "font-balinese leading-[1.35] break-words max-w-full",
-                    displayBalinese.length > 16
-                      ? "text-[clamp(1.65rem,4vw,2.75rem)]"
-                      : "text-[clamp(2.25rem,5.2vw,3.65rem)]",
+                    "font-balinese leading-[1.58] pb-2 sm:pb-3 break-words max-w-full",
+                    themeId === "ornamen"
+                      ? displayBalinese.length > 14
+                        ? "text-[clamp(1.2rem,2.7vw,2.05rem)]"
+                        : "text-[clamp(1.55rem,3.6vw,2.7rem)]"
+                      : displayBalinese.length > 16
+                        ? "text-[clamp(1.65rem,4vw,2.75rem)]"
+                        : "text-[clamp(2.2rem,5vw,3.5rem)]",
                     activeTheme.scriptClass,
                   )}
                 >
@@ -595,7 +605,10 @@ export function BalineseNameStudio() {
                 </p>
                 <p
                   className={cn(
-                    "mt-2 font-mono text-[11px] sm:text-[13px] font-semibold uppercase tracking-[0.22em]",
+                    "mt-5 sm:mt-7 font-mono font-semibold uppercase tracking-[0.2em] max-w-full truncate",
+                    themeId === "ornamen"
+                      ? "text-[9.5px] sm:text-[11px]"
+                      : "text-[11px] sm:text-[13px]",
                     activeTheme.latinClass,
                   )}
                 >
@@ -610,27 +623,43 @@ export function BalineseNameStudio() {
               {/* Bottom Card Row */}
               <div
                 className={cn(
-                  "relative flex items-center justify-between pt-3 border-t",
+                  "relative flex items-center justify-between gap-2 pt-2.5 sm:pt-3 border-t",
                   activeTheme.ruleClass,
                 )}
               >
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
                   <img
                     src={
-                      themeId === "tridatu"
+                      themeId === "ornamen"
                         ? "/images/logo-mark.png"
                         : "/images/logo-mark-light.png"
                     }
                     alt=""
                     width={20}
                     height={20}
-                    className="size-5 object-contain shrink-0"
+                    className={cn(
+                      "object-contain shrink-0",
+                      themeId === "ornamen" ? "size-4 sm:size-[18px]" : "size-5",
+                    )}
                   />
-                  <span className="font-display text-[13px] sm:text-[15px] font-bold tracking-tight">
+                  <span
+                    className={cn(
+                      "font-display font-bold tracking-tight truncate",
+                      themeId === "ornamen"
+                        ? "text-[11px] sm:text-[13px]"
+                        : "text-[13px] sm:text-[15px]",
+                    )}
+                  >
                     Navaksara
                   </span>
                   <span
-                    className={cn("font-balinese text-sm leading-none", activeTheme.latinClass)}
+                    className={cn(
+                      "font-balinese leading-none shrink-0",
+                      themeId === "ornamen"
+                        ? "hidden sm:inline text-xs"
+                        : "text-sm",
+                      activeTheme.latinClass,
+                    )}
                     lang="ban"
                   >
                     ᬦᬯᬓ᭄ᬱᬭ
@@ -638,7 +667,10 @@ export function BalineseNameStudio() {
                 </div>
                 <span
                   className={cn(
-                    "font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.14em]",
+                    "font-mono uppercase tracking-[0.12em] whitespace-nowrap",
+                    themeId === "ornamen"
+                      ? "hidden sm:inline text-[8.5px]"
+                      : "text-[9px] sm:text-[10px]",
                     activeTheme.metaClass,
                   )}
                 >
@@ -665,7 +697,7 @@ export function BalineseNameStudio() {
                 type="button"
                 onClick={handleCopy}
                 disabled={!hasText}
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-[6px] border border-white/[0.18] bg-[#111113] px-5 font-mono text-[11.5px] font-medium uppercase tracking-[0.12em] text-chalk hover:border-champagne hover:text-champagne transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-[6px] border border-line bg-obsidian-surface px-5 font-mono text-[11.5px] font-medium uppercase tracking-[0.12em] text-chalk hover:border-champagne hover:text-champagne transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
               >
                 {copied ? (
                   <>

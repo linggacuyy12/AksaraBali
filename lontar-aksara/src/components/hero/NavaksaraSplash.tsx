@@ -1,141 +1,41 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { animate, motion, useMotionValue, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   SPLASH_STORAGE_KEY,
   shouldShowSplash,
 } from "@/components/hero/workbenchData";
+import { useLanguage } from "@/context/LanguageContext";
+import { useTheme } from "@/context/ThemeContext";
 
-const WORDMARK = "Navaksara";
-const LETTERS = WORDMARK.split("");
-const FIRST_STRIKE = 0.24;
-const STRIKE_EVERY = 0.13;
-const STRIKE_DURATION = 0.38;
-const DOT_DROP = 0.42;
-const HOLD_SECONDS = 0.44;
-const FLIGHT_SECONDS = 0.85;
-const SPARK_COUNT = 8;
+const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+const EASE_CURTAIN = [0.76, 0, 0.24, 1] as const;
 
-const COOLING_COLORS = ["#FFF9EC", "#F05237", "#E6C27A", "#FAFAFA"];
-const EMBER_GLOW = [
-  "0 0 34px rgba(240,82,55,0.85)",
-  "0 0 22px rgba(230,194,122,0.52)",
-  "0 0 8px rgba(230,194,122,0.22)",
-  "0 0 0 rgba(230,194,122,0)",
-];
+const HOLD_BEFORE_CURTAIN_MS = 950;
+const CURTAIN_DURATION_S = 0.62;
+const SKIP_DURATION_S = 0.26;
+const MAX_FONT_WAIT_MS = 150;
 
-function strikeAt(index: number) {
-  return FIRST_STRIKE + index * STRIKE_EVERY;
-}
-
-function impactAt(index: number) {
-  return strikeAt(index) + STRIKE_DURATION * 0.35;
-}
-
-const DOT_AT = strikeAt(LETTERS.length) + 0.05;
-const DOT_IMPACT = DOT_AT + DOT_DROP;
-const HANDOFF_AT = DOT_IMPACT + HOLD_SECONDS;
-
-function seededRand(seed: number) {
-  const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
-  return x - Math.floor(x);
-}
-
-interface SparkDatum {
-  x: number;
-  y: number;
-  fall: number;
-  size: number;
-  duration: number;
-}
-
-function buildSparks(seed: number, count: number): SparkDatum[] {
-  const round = (value: number) => Math.round(value * 10) / 10;
-  return Array.from({ length: count }, (_, i) => {
-    const angle = -Math.PI * (0.1 + 0.8 * seededRand(seed * 31 + i));
-    const speed = 46 + 86 * seededRand(seed * 17 + i * 3);
-    return {
-      x: round(Math.cos(angle) * speed),
-      y: round(Math.sin(angle) * speed),
-      fall: round(28 + 46 * seededRand(seed * 7 + i * 11)),
-      size: round(2 + 2.4 * seededRand(seed * 5 + i)),
-      duration: round(0.5 + 0.35 * seededRand(seed * 13 + i * 5)),
-    };
-  });
-}
-
-function Spark({ spark, at, go }: { spark: SparkDatum; at: number; go: boolean }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const animRef = useRef<Animation | null>(null);
-
-  useEffect(() => {
-    const node = ref.current;
-    if (!go || !node || animRef.current) return;
-
-    animRef.current = node.animate(
-      [
-        { opacity: 0, transform: "translate(0px, 0px)", offset: 0, easing: "ease-out" },
-        { opacity: 1, transform: "translate(0px, 0px)", offset: 0.03, easing: "ease-out" },
-        {
-          opacity: 1,
-          transform: `translate(${spark.x * 0.6}px, ${spark.y * 0.6}px)`,
-          offset: 0.42,
-          easing: "ease-out",
-        },
-        {
-          opacity: 0,
-          transform: `translate(${spark.x}px, ${spark.y + spark.fall}px)`,
-          offset: 1,
-        },
-      ],
-      { duration: spark.duration * 1000, delay: at * 1000, fill: "both" },
-    );
-  }, [go, spark, at]);
-
-  useEffect(() => {
-    return () => {
-      animRef.current?.cancel();
-      animRef.current = null;
-    };
-  }, []);
-
-  return (
-    <span
-      ref={ref}
-      style={{ opacity: 0, width: spark.size, height: spark.size }}
-      className="nv-spark absolute rounded-full"
-    />
-  );
-}
-
-function Sparks({ seed, count, at, go }: { seed: number; count: number; at: number; go: boolean }) {
-  const items = useMemo(() => buildSparks(seed, count), [seed, count]);
-  return (
-    <span aria-hidden="true" className="pointer-events-none absolute bottom-[0.1em] left-1/2 size-0">
-      {items.map((spark, index) => (
-        <Spark key={index} spark={spark} at={at} go={go} />
-      ))}
-    </span>
-  );
-}
-
-type SplashStage = "idle" | "forge" | "handoff" | "skip" | "done";
+type SplashStage = "idle" | "reveal" | "curtain" | "skip" | "done";
 
 interface NavaksaraSplashProps {
   onOpenHero: () => void;
 }
 
 export function NavaksaraSplash({ onOpenHero }: NavaksaraSplashProps) {
-  const [stage, setStage] = useState<SplashStage>(() => (shouldShowSplash() ? "idle" : "done"));
-  const wordRef = useRef<HTMLDivElement>(null);
-  const shakeX = useMotionValue(0);
+  const { language } = useLanguage();
+  const { theme } = useTheme();
+  const reduceMotion = Boolean(useReducedMotion());
+
+  const [stage, setStage] = useState<SplashStage>(() =>
+    shouldShowSplash() ? "idle" : "done",
+  );
   const openedRef = useRef(false);
   const skipRef = useRef<() => void>(() => {});
-  const reduceMotion = Boolean(useReducedMotion());
 
   useEffect(() => {
     const timers: number[] = [];
-    const later = (seconds: number, run: () => void) => {
-      timers.push(window.setTimeout(run, seconds * 1000));
+    const later = (ms: number, run: () => void) => {
+      timers.push(window.setTimeout(run, ms));
     };
 
     const openOnce = () => {
@@ -144,91 +44,66 @@ export function NavaksaraSplash({ onOpenHero }: NavaksaraSplashProps) {
       onOpenHero();
     };
 
-    const finish = () => {
-      document.documentElement.removeAttribute("data-splash");
-      setStage("done");
-    };
-
-    if (reduceMotion || !shouldShowSplash()) {
-      openOnce();
-      finish();
-      return;
-    }
-
-    document.documentElement.setAttribute("data-splash", "on");
-
-    let cancelled = false;
-    let handed = false;
-
-    const handoff = () => {
-      if (handed) return;
-      handed = true;
-      setStage("handoff");
-      openOnce();
-
+    const markSeen = () => {
       try {
         window.sessionStorage.setItem(SPLASH_STORAGE_KEY, "1");
       } catch {
         // Ignore storage write failures in private browsing
       }
+    };
 
-      const word = wordRef.current;
-      const target = document.querySelector<HTMLElement>("[data-nav-wordmark]");
+    let cancelled = false;
+    let exited = false;
+    let started = false;
 
-      if (!word || !target) {
-        later(0.35, finish);
-        return;
-      }
+    if (reduceMotion || !shouldShowSplash()) {
+      openOnce();
+      later(0, () => {
+        if (!cancelled) setStage("done");
+      });
+      return () => {
+        cancelled = true;
+        timers.forEach((timer) => window.clearTimeout(timer));
+      };
+    }
 
-      const from = word.getBoundingClientRect();
-      const to = target.getBoundingClientRect();
-
-      animate(
-        word,
-        {
-          x: [0, to.left - from.left],
-          y: [0, to.top - from.top],
-          scale: [1, Math.max(0.12, to.height / from.height)],
-        },
-        { duration: FLIGHT_SECONDS, ease: [0.7, 0, 0.2, 1] },
-      ).then(() => {
-        if (!cancelled) finish();
+    const triggerCurtain = () => {
+      if (exited || cancelled) return;
+      exited = true;
+      markSeen();
+      setStage("curtain");
+      openOnce();
+      later(CURTAIN_DURATION_S * 1000 + 40, () => {
+        if (!cancelled) setStage("done");
       });
     };
 
-    const jolt = (strength: number) => {
-      animate(shakeX, [0, -strength, strength * 0.6, 0], { duration: 0.15 });
-    };
-
-    let started = false;
-    const start = () => {
-      if (started || cancelled) return;
+    const startReveal = () => {
+      if (started || cancelled || exited) return;
       started = true;
-      setStage("forge");
-      LETTERS.forEach((_, index) => later(impactAt(index), () => jolt(2)));
-      later(DOT_IMPACT, () => jolt(3.2));
-      later(HANDOFF_AT, handoff);
+      setStage("reveal");
+      later(HOLD_BEFORE_CURTAIN_MS, triggerCurtain);
     };
 
-    document.fonts.ready.then(() => {
-      if (!cancelled) start();
-    });
-    later(0.65, start);
+    if ("fonts" in document) {
+      document.fonts.ready.then(() => {
+        if (!cancelled) startReveal();
+      });
+    }
+    later(MAX_FONT_WAIT_MS, startReveal);
 
     const handleSkip = () => {
-      if (handed) return;
-      handed = true;
+      if (exited || cancelled) return;
+      exited = true;
       started = true;
       timers.forEach((timer) => window.clearTimeout(timer));
       timers.length = 0;
-      try {
-        window.sessionStorage.setItem(SPLASH_STORAGE_KEY, "1");
-      } catch {
-        // Ignore storage errors
-      }
+      markSeen();
       setStage("skip");
       openOnce();
-      later(0.32, finish);
+      later(SKIP_DURATION_S * 1000 + 30, () => {
+        if (!cancelled) setStage("done");
+      });
     };
 
     skipRef.current = handleSkip;
@@ -238,130 +113,101 @@ export function NavaksaraSplash({ onOpenHero }: NavaksaraSplashProps) {
       cancelled = true;
       timers.forEach((timer) => window.clearTimeout(timer));
       window.removeEventListener("keydown", handleSkip);
-      document.documentElement.removeAttribute("data-splash");
     };
-  }, [onOpenHero, reduceMotion, shakeX]);
+  }, [onOpenHero, reduceMotion]);
 
   if (stage === "done") return null;
 
-  const go = stage === "forge" || stage === "handoff";
+  const isRevealing = stage === "reveal" || stage === "curtain";
+  const isLeaving = stage === "curtain" || stage === "skip";
 
   return (
-    <div
+    <motion.div
       aria-hidden="true"
       onPointerDown={() => skipRef.current()}
-      className="nv-splash fixed inset-0 z-[100] grid cursor-pointer place-items-center"
+      initial={{ clipPath: "inset(0% 0% 0% 0%)", opacity: 1 }}
+      animate={
+        stage === "curtain"
+          ? { clipPath: "inset(0% 0% 100% 0%)", opacity: 1 }
+          : stage === "skip"
+            ? { clipPath: "inset(0% 0% 0% 0%)", opacity: 0 }
+            : { clipPath: "inset(0% 0% 0% 0%)", opacity: 1 }
+      }
+      transition={{
+        clipPath: { duration: CURTAIN_DURATION_S, ease: EASE_CURTAIN },
+        opacity: { duration: SKIP_DURATION_S, ease: "easeOut" },
+      }}
+      className="nv-splash fixed inset-0 z-[100] grid cursor-pointer place-items-center bg-obsidian text-chalk border-b border-line"
     >
-      <motion.div
-        initial={{ opacity: 1 }}
-        animate={{ opacity: stage === "handoff" || stage === "skip" ? 0 : 1 }}
-        transition={{
-          duration: stage === "skip" ? 0.28 : FLIGHT_SECONDS * 0.85,
-          ease: "easeInOut",
-        }}
-        className="absolute inset-0 bg-[#09090B]"
+      {/* Subtle 3-column architectural hairlines aligned with the Hero underneath */}
+      <div
+        aria-hidden="true"
+        className="nv-arch-grid-dark pointer-events-none absolute inset-0 max-w-7xl mx-auto"
       />
 
+      {/* Minimalist Centered Brand Lockup */}
       <motion.div
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{
-          opacity: stage === "forge" ? 1 : 0,
-          scale: stage === "forge" ? 1 : 1.18,
-        }}
-        transition={{ duration: stage === "forge" ? HANDOFF_AT : 0.45, ease: "easeOut" }}
-        className="nv-splash-heat absolute size-[68vmin] rounded-full"
-      />
-
-      <motion.div
-        style={{ x: shakeX }}
-        animate={{ opacity: stage === "skip" ? 0 : 1 }}
-        transition={{ duration: 0.2 }}
-        className="relative flex flex-col items-center"
+        initial={{ opacity: 1, y: 0 }}
+        animate={isLeaving ? { opacity: 0, y: -14 } : { opacity: 1, y: 0 }}
+        transition={{ duration: 0.36, ease: EASE_OUT }}
+        className="relative z-10 flex flex-col items-center px-6"
       >
+        <motion.img
+          src={
+            theme === "dark"
+              ? "/images/logo-mark.png"
+              : "/images/logo-mark-light.png"
+          }
+          alt=""
+          width={36}
+          height={36}
+          initial={{ opacity: 0, y: 8 }}
+          animate={isRevealing ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+          transition={{ duration: 0.5, ease: EASE_OUT }}
+          className="w-9 h-9 object-contain"
+        />
+
+        <div className="mt-4 overflow-hidden py-1">
+          <motion.div
+            initial={{ y: "110%" }}
+            animate={isRevealing ? { y: "0%" } : { y: "110%" }}
+            transition={{ duration: 0.62, delay: 0.06, ease: EASE_OUT }}
+            className="flex items-center gap-3.5"
+          >
+            <span className="font-display font-semibold text-[clamp(1.75rem,3vw,2.4rem)] tracking-[-0.035em] leading-none text-chalk">
+              Navaksara
+            </span>
+            <span aria-hidden="true" className="h-5 w-px bg-line" />
+            <span
+              className="font-balinese text-[clamp(1.15rem,1.9vw,1.45rem)] leading-none text-champagne"
+              lang="ban"
+            >
+              ᬦᬯᬓ᭄ᬱᬭ
+            </span>
+          </motion.div>
+        </div>
+
         <div
-          ref={wordRef}
-          className="nv-splash-word font-display relative flex origin-top-left leading-none text-[#FAFAFA]"
+          aria-hidden="true"
+          className="mt-5 w-40 sm:w-48 h-px bg-line overflow-hidden"
         >
           <motion.span
-            initial={{ opacity: 0, scaleX: 0.4 }}
-            animate={{ opacity: stage === "forge" ? 1 : 0, scaleX: 1 }}
-            transition={{ duration: 0.55, ease: "easeOut" }}
-            className="absolute inset-x-[-6%] bottom-[0.02em] h-px bg-[#FAFAFA]/18"
+            initial={{ scaleX: 0 }}
+            animate={isRevealing ? { scaleX: 1 } : { scaleX: 0 }}
+            transition={{ duration: 0.78, delay: 0.1, ease: [0.65, 0, 0.35, 1] }}
+            className="block h-full w-full origin-left bg-champagne"
           />
-
-          {LETTERS.map((letter, index) => (
-            <span key={index} className="relative inline-block">
-              <motion.span
-                initial={{ opacity: 0 }}
-                animate={
-                  go
-                    ? {
-                        opacity: 1,
-                        y: ["-0.3em", "0em", "0em"],
-                        scaleY: [1.1, 0.84, 1],
-                        scaleX: [0.94, 1.12, 1],
-                        color: COOLING_COLORS,
-                        textShadow: EMBER_GLOW,
-                      }
-                    : { opacity: 0 }
-                }
-                transition={{
-                  opacity: { duration: 0.05, delay: strikeAt(index) },
-                  y: { duration: STRIKE_DURATION, delay: strikeAt(index), times: [0, 0.35, 1], ease: "easeOut" },
-                  scaleY: { duration: STRIKE_DURATION, delay: strikeAt(index), times: [0, 0.35, 1] },
-                  scaleX: { duration: STRIKE_DURATION, delay: strikeAt(index), times: [0, 0.35, 1] },
-                  color: { duration: 1.15, delay: strikeAt(index) + 0.1, times: [0, 0.22, 0.55, 1] },
-                  textShadow: { duration: 1.15, delay: strikeAt(index) + 0.1, times: [0, 0.22, 0.55, 1] },
-                }}
-                className="inline-block origin-bottom"
-              >
-                {letter}
-              </motion.span>
-
-              <motion.span
-                initial={{ opacity: 0 }}
-                animate={go ? { opacity: [0, 1, 0] } : { opacity: 0 }}
-                transition={{ duration: 0.45, delay: impactAt(index), times: [0, 0.15, 1] }}
-                className="nv-splash-flash absolute inset-x-[-25%] bottom-[-0.08em] h-[0.16em]"
-              />
-              <Sparks seed={index + 1} count={SPARK_COUNT} at={impactAt(index)} go={go} />
-            </span>
-          ))}
-
-          <span className="relative inline-block">
-            <motion.span
-              initial={{ opacity: 0 }}
-              animate={go ? { opacity: 1, y: ["-1.5em", "0em", "-0.06em", "0em"] } : { opacity: 0 }}
-              transition={{
-                opacity: { duration: 0.05, delay: DOT_AT },
-                y: { duration: DOT_DROP + 0.18, delay: DOT_AT, times: [0, 0.7, 0.85, 1], ease: "easeIn" },
-              }}
-              className="nv-ember inline-block text-[#F05237]"
-            >
-              .
-            </motion.span>
-            <Sparks seed={99} count={SPARK_COUNT * 2} at={DOT_IMPACT} go={go} />
-          </span>
         </div>
 
         <motion.p
-          initial={{ opacity: 0, letterSpacing: "0.42em" }}
-          animate={{
-            opacity: stage === "forge" ? 1 : 0,
-            letterSpacing: stage === "forge" ? "0.28em" : "0.42em",
-          }}
-          transition={{
-            duration: stage === "forge" ? 0.8 : 0.22,
-            delay: stage === "forge" ? DOT_IMPACT - 0.12 : 0,
-          }}
-          className="font-mono absolute top-[calc(100%+26px)] text-[11px] whitespace-nowrap uppercase text-[#A1A1AA]"
+          initial={{ opacity: 0 }}
+          animate={isRevealing ? { opacity: 1 } : { opacity: 0 }}
+          transition={{ duration: 0.45, delay: 0.18, ease: EASE_OUT }}
+          className="mt-3 font-mono text-[10px] uppercase tracking-[0.22em] text-graphite"
         >
-          <span className="font-balinese mr-2 normal-case tracking-normal text-[#E6C27A]" lang="ban">
-            ᬦᬯᬓ᭄ᬱᬭ
-          </span>
-          · WARISAN AKSARA BALI
+          {language === "en" ? "Balinese Script Heritage" : "Warisan Aksara Bali"}
         </motion.p>
       </motion.div>
-    </div>
+    </motion.div>
   );
 }

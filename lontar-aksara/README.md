@@ -1,32 +1,55 @@
-# React + TypeScript + Vite
+# Navaksara · Lab Belajar Interaktif Aksara Bali
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Platform edukasi web dwibahasa (`ID | EN`) untuk mempelajari Aksara Bali secara interaktif tanpa login dan tanpa penguncian bab. Mengusung visual **Tridatu Monochrome Obsidian** dengan nuansa naskah daun lontar.
 
-Currently, two official plugins are available:
+## Fitur Utama
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Hero Interaktif — Meja Nyurat Lontar:** Papan contoh interaktif dengan pencahayaan WebGL2 (`LontarSunbeam`), pratinjau kata (`Bali`, `Sari`, `Kasur`), pembacaan suku kata langsung, dan tautan ke Lab Aksara.
+- **Linimasa Sejarah (`01 · Sejarah`):** Navigasi *horizontal scroll runway* di desktop dan *swipe* horizontal di mobile yang menelusuri perkembangan Aksara Bali dari Stupika Pejeng hingga ruang publik digital.
+- **Kertu Aksara (`02 · Kertu Aksara`):** Transliterator nama Latin → Aksara Bali berbasis kaidah (Ra Repa `ᬋ`, La Lenga `ᬍ`, sisipan `ya`/`wa`, `cecek`, `surang`, `bisah`, `adeg-adeg`) dengan 3 gaya kartu (**Tridatu Noir**, **Lontar Prada**, **Papan Bali**), salin teks, dan ekspor PNG `1200×630`.
+- **Jalur Belajar & Peta Lontar (`03` & `04`):** Profil awal opsional (`Pemula`, `Menengah`, `Penjelajah`) dan 4 Bilah Lontar gantung berfisika ayunan tali dengan bandul **Pis Bolong** interaktif.
+- **Lab Aksara Terpandu (`/lab`):** Penyusun suku kata terbuka hingga 3 suku kata dengan validasi aturan *Pasang Aksara* dasar secara langsung.
+- **Ujian Akhir Diagnostik (`/ujian`):** Evaluasi 4 kategori (*Sejarah*, *Wianjana*, *Pengangge Suara*, *Pengangge Tengenan*) lengkap dengan mode kunci Lab/Floating Wianjana selama ujian berlangsung.
+- **Lembar Cepat 18 Wianjana:** Panel mengambang yang bisa dibuka kapan saja di luar mode ujian.
 
-## React Compiler
+## Teknologi
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **React 19** + **TypeScript 7** + **Vite 8** (Rolldown)
+- **Tailwind CSS v4**
+- **Framer Motion**
+- **React Router DOM v7**
+- **Lucide React**
+- **Vitest** & **Oxlint**
 
-## Expanding the Oxlint configuration
+## Perintah Pengembangan
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install      # Instal dependensi
+npm run dev      # Jalankan server lokal Vite
+npm test         # Jalankan unit test (Vitest)
+npm run lint     # Pemeriksaan kode (Oxlint)
+npm run build    # Build produksi (tsc -b && vite build)
+npm run preview  # Pratinjau hasil build produksi
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Struktur Singkat
+
+```text
+public/
+  fonts/         # Noto Sans Balinese lokal (woff2)
+  images/        # Logo adaptif terang/gelap, foto lontar, arsip sejarah
+src/
+  components/
+    aksara/      # PenganggeGlyph & AksaraLabBuilder
+    chapter/     # Blok materi bab & kartu contoh publik
+    hero/        # HeroSection, LontarSunbeam, LontarWorkbench, NavaksaraSplash
+    home/        # HistoryHorizontalSection & BalineseNameStudio
+    layout/      # AppLayout, Navbar (scroll-spy), Footer, LanguageToggle
+    lontar/      # LevelSelector, LontarMap, LontarLeaf, PisBolongPendulum
+    quiz/        # SimpleQuiz & QuizSummary
+    ui/          # FloatingWianjana & PatraDivider
+  context/       # LanguageContext & LearningContext (localStorage)
+  data/          # Kurikulum ID/EN & data 18 Wianjana
+  lib/           # balineseEngine.ts, transliterator, quiz normalizer
+  pages/         # HomePage, ChapterPage, LabAksaraPage, FinalQuizPage
+```

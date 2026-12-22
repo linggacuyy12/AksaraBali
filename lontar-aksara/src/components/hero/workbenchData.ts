@@ -164,11 +164,10 @@ export const WORKBENCH_PRESETS: WorkbenchPreset[] = [
 
 export const DEFAULT_PRESET_ID = "bali";
 
-export const SPLASH_STORAGE_KEY = "navaksara_splash_seen";
+export const SPLASH_STORAGE_KEY = "navaksara_intro_v2";
 
 export function shouldShowSplash(): boolean {
   if (typeof window === "undefined") return false;
-  if (window.matchMedia("(max-width: 1023.98px)").matches) return false;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
   try {
     return window.sessionStorage.getItem(SPLASH_STORAGE_KEY) !== "1";

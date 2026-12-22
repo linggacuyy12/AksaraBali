@@ -1,17 +1,43 @@
 import { useEffect, useRef } from "react";
+import type { ThemeMode } from "@/context/ThemeContext";
 
 interface LontarSunbeamProps {
   reduceMotion: boolean;
   finePointer: boolean;
   lit: boolean;
+  theme: ThemeMode;
 }
 
-const SHADER_CONFIG = {
-  base: [0.035, 0.035, 0.043] as [number, number, number],
-  light: [0.98, 0.91, 0.78] as [number, number, number],
-  intensity: 0.15,
-  dust: 0.4,
-  grain: 0.02,
+const SHADER_THEME_CONFIG: Record<
+  ThemeMode,
+  {
+    base: [number, number, number];
+    light: [number, number, number];
+    intensity: number;
+    dust: number;
+    grain: number;
+    vignette: number;
+  }
+> = {
+  dark: {
+    base: [0.043, 0.043, 0.055],
+    light: [1.0, 0.92, 0.78],
+    intensity: 0.18,
+    dust: 0.42,
+    grain: 0.018,
+    vignette: 0.76,
+  },
+  light: {
+    base: [0.973, 0.969, 0.957],
+    light: [0.85, 0.68, 0.36],
+    intensity: 0.09,
+    dust: 0.12,
+    grain: 0.01,
+    vignette: 0.95,
+  },
+};
+
+const SHADER_MOTION = {
   cursor: 0.3,
   speed: 0.9,
   resolution: 0.75,
@@ -37,6 +63,7 @@ uniform float uDust;
 uniform float uGrain;
 uniform float uCursor;
 uniform float uReveal;
+uniform float uVignette;
 
 out vec4 fragColor;
 
@@ -125,7 +152,7 @@ void main() {
   float glow = exp(-dot(m, m) * 7.0) * uCursor;
 
   vec3 col = uBase + uLight * (beam * uIntensity + dust * uDust * 0.5 + glow * 0.05);
-  col *= mix(0.72, 1.0, smoothstep(1.25, 0.35, length((uv - 0.5) * vec2(1.2, 1.0))));
+  col *= mix(uVignette, 1.0, smoothstep(1.25, 0.35, length((uv - 0.5) * vec2(1.2, 1.0))));
   col += (hash(frag + fract(t * 7.3) * 91.0) - 0.5) * uGrain;
 
   fragColor = vec4(col, 1.0);
@@ -145,15 +172,15 @@ function compileShader(gl: WebGL2RenderingContext, type: number, source: string)
   return shader;
 }
 
-export function LontarSunbeam({ reduceMotion, finePointer, lit }: LontarSunbeamProps) {
+export function LontarSunbeam({ reduceMotion, finePointer, lit, theme }: LontarSunbeamProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const flagsRef = useRef({ reduceMotion, finePointer, lit });
+  const flagsRef = useRef({ reduceMotion, finePointer, lit, theme });
   const syncRef = useRef<() => void>(() => {});
 
   useEffect(() => {
-    flagsRef.current = { reduceMotion, finePointer, lit };
+    flagsRef.current = { reduceMotion, finePointer, lit, theme };
     syncRef.current();
-  }, [reduceMotion, finePointer, lit]);
+  }, [reduceMotion, finePointer, lit, theme]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -203,12 +230,12 @@ export function LontarSunbeam({ reduceMotion, finePointer, lit }: LontarSunbeamP
       const uMouse = loc("uMouse");
       const uReveal = loc("uReveal");
       const uCursor = loc("uCursor");
-
-      gl.uniform3fv(loc("uBase"), SHADER_CONFIG.base);
-      gl.uniform3fv(loc("uLight"), SHADER_CONFIG.light);
-      gl.uniform1f(loc("uIntensity"), SHADER_CONFIG.intensity);
-      gl.uniform1f(loc("uDust"), SHADER_CONFIG.dust);
-      gl.uniform1f(loc("uGrain"), SHADER_CONFIG.grain);
+      const uBase = loc("uBase");
+      const uLight = loc("uLight");
+      const uIntensity = loc("uIntensity");
+      const uDust = loc("uDust");
+      const uGrain = loc("uGrain");
+      const uVignette = loc("uVignette");
 
       const target = { x: 0.3, y: 0.72 };
       const mouse = { ...target };
@@ -221,7 +248,7 @@ export function LontarSunbeam({ reduceMotion, finePointer, lit }: LontarSunbeamP
       let stale = false;
 
       const resize = () => {
-        const scale = Math.min(window.devicePixelRatio || 1, 1.5) * SHADER_CONFIG.resolution;
+        const scale = Math.min(window.devicePixelRatio || 1, 1.5) * SHADER_MOTION.resolution;
         const width = Math.max(1, Math.round(canvas.clientWidth * scale));
         const height = Math.max(1, Math.round(canvas.clientHeight * scale));
         if (canvas.width !== width || canvas.height !== height) {
@@ -246,20 +273,27 @@ export function LontarSunbeam({ reduceMotion, finePointer, lit }: LontarSunbeamP
       };
 
       const draw = (now: number) => {
-        const { reduceMotion: still, finePointer: fine, lit: isLit } = flagsRef.current;
+        const { reduceMotion: still, finePointer: fine, lit: isLit, theme: mode } = flagsRef.current;
+        const palette = SHADER_THEME_CONFIG[mode];
 
-        time += Math.min(now - last, 50) * 0.001 * SHADER_CONFIG.speed;
+        time += Math.min(now - last, 50) * 0.001 * SHADER_MOTION.speed;
         last = now;
         mouse.x += (target.x - mouse.x) * 0.04;
         mouse.y += (target.y - mouse.y) * 0.04;
 
         if (isLit && openedAt === null) openedAt = time;
         const opening =
-          openedAt === null ? 0 : (time - openedAt) / (SHADER_CONFIG.beamOpenSeconds * SHADER_CONFIG.speed);
+          openedAt === null ? 0 : (time - openedAt) / (SHADER_MOTION.beamOpenSeconds * SHADER_MOTION.speed);
 
+        gl.uniform3fv(uBase, palette.base);
+        gl.uniform3fv(uLight, palette.light);
+        gl.uniform1f(uIntensity, palette.intensity);
+        gl.uniform1f(uDust, palette.dust);
+        gl.uniform1f(uGrain, palette.grain);
+        gl.uniform1f(uVignette, palette.vignette);
         gl.uniform1f(uTime, still ? 12 : time);
         gl.uniform1f(uReveal, still ? 1 : Math.min(1, opening));
-        gl.uniform1f(uCursor, fine && !still ? SHADER_CONFIG.cursor : 0);
+        gl.uniform1f(uCursor, fine && !still ? SHADER_MOTION.cursor : 0);
         gl.uniform2f(uMouse, mouse.x, mouse.y);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       };

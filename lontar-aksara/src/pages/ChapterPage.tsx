@@ -103,7 +103,7 @@ export function ChapterPage() {
       />
       <article className="relative max-w-5xl mx-auto px-4 sm:px-8 space-y-14">
         {/* Chapter Header */}
-        <header className="pb-10 border-b border-white/[0.09]">
+        <header className="pb-10 border-b border-line">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <Link
@@ -114,7 +114,7 @@ export function ChapterPage() {
                 <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{chapterUi.backToMap}</span>
               </Link>
-              <span aria-hidden="true" className="text-white/20">·</span>
+              <span aria-hidden="true" className="text-line">·</span>
               <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-champagne">
                 {chapterUi.chapterIndicator} 0{chapterId}
               </span>
@@ -161,7 +161,7 @@ export function ChapterPage() {
         </section>
 
         {/* 2. Lab Mini Interaktif */}
-        <section className="space-y-4 pt-10 border-t border-white/[0.09]">
+        <section className="space-y-4 pt-10 border-t border-line">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="space-y-1">
               <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-champagne font-medium">
@@ -193,16 +193,16 @@ export function ChapterPage() {
         </section>
 
         {/* 3. Contoh Kata & Papan Nama Publik */}
-        <section className="space-y-6 pt-10 border-t border-white/[0.09]">
+        <section className="space-y-6 pt-10 border-t border-line">
           <div className="space-y-3">
             <h2 className="font-display font-semibold text-3xl text-chalk">
               {chapter.examplesHeading}
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-t border-l border-white/[0.09]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-t border-l border-line">
               {chapter.examples.map((ex) => (
                 <div
                   key={ex.latin}
-                  className="border-r border-b border-white/[0.09] bg-[#111113]/85 p-4 flex items-center justify-between gap-3"
+                  className="border-r border-b border-line bg-obsidian-surface p-4 flex items-center justify-between gap-3"
                 >
                   <div>
                     <p className="font-mono text-sm font-semibold text-chalk">{ex.latin}</p>
@@ -266,12 +266,12 @@ export function ChapterPage() {
         {/* Bottom Prev / Next Bar */}
         <nav
           aria-label="Chapter pagination"
-          className="pt-6 border-t border-white/[0.09] flex flex-wrap items-center justify-between gap-4"
+          className="pt-6 border-t border-line flex flex-wrap items-center justify-between gap-4"
         >
           {prevPath ? (
             <Link
               to={prevPath}
-              className="inline-flex items-center gap-2 border border-white/[0.12] bg-[#111113]/80 px-4 py-2.5 text-sm font-medium text-chalk hover:border-champagne transition-colors rounded-[6px]"
+              className="inline-flex items-center gap-2 border border-line bg-obsidian-surface px-4 py-2.5 text-sm font-medium text-chalk hover:border-champagne transition-colors rounded-[6px]"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
               <span>{chapterUi.prevChapter}</span>
@@ -280,7 +280,7 @@ export function ChapterPage() {
             <Link
               to="/"
               state={{ scrollTo: "peta-lontar" }}
-              className="inline-flex items-center gap-2 border border-white/[0.12] bg-[#111113]/80 px-4 py-2.5 text-sm font-medium text-chalk hover:border-champagne transition-colors rounded-[6px]"
+              className="inline-flex items-center gap-2 border border-line bg-obsidian-surface px-4 py-2.5 text-sm font-medium text-chalk hover:border-champagne transition-colors rounded-[6px]"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
               <span>{chapterUi.backToMap}</span>

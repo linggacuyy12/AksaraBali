@@ -336,10 +336,10 @@ export function LontarLeaf({
         className="absolute top-1/2 -translate-y-1/2 left-[4%] md:left-[5%] w-2.5 h-2.5 rounded-full bg-ink-deep/85 ring-1 ring-[#6E4E2B] pointer-events-none"
       />
 
-      {/* Center binding hole with braided cord */}
+      {/* Center binding hole with braided cord (desktop split layout) */}
       <span
         aria-hidden="true"
-        className="absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 z-20 w-4 h-4 rounded-full bg-[#3A2B1C] ring-1 ring-[#6E4E2B] flex items-center justify-center pointer-events-none"
+        className="absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 z-20 w-4 h-4 rounded-full bg-[#3A2B1C] ring-1 ring-[#6E4E2B] hidden md:flex items-center justify-center pointer-events-none"
       >
         <span
           className="relative w-[4px] h-[14px] rounded-full flex items-center justify-center"

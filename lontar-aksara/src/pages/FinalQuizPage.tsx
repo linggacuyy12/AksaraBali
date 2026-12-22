@@ -69,7 +69,7 @@ export function FinalQuizPage() {
       />
       <div className="relative max-w-5xl mx-auto px-4 sm:px-8 space-y-8">
         {/* Seamless Header */}
-        <header className="pb-8 border-b border-white/[0.09]">
+        <header className="pb-8 border-b border-line">
           {phase === "intro" && (
             <>
               <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-champagne">
@@ -124,7 +124,7 @@ export function FinalQuizPage() {
         </header>
 
         {phase === "intro" && (
-          <div className="border border-white/[0.12] bg-[#111113] p-6 sm:p-8 space-y-6 rounded-[12px]">
+          <div className="border border-line bg-obsidian-surface p-6 sm:p-8 space-y-6 rounded-[12px]">
             <div>
               <h2 className="font-display font-semibold text-3xl text-chalk leading-tight">
                 {finalQuiz.introHeading}
@@ -138,7 +138,7 @@ export function FinalQuizPage() {
               {DIAGNOSTIC_ORDER.map((cat, idx) => (
                 <div
                   key={cat}
-                  className="border border-white/[0.1] bg-[#0C0C0E] p-4 rounded-[8px]"
+                  className="border border-line bg-obsidian-well p-4 rounded-[8px]"
                 >
                   <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-champagne font-semibold">
                     0{idx + 1}
@@ -150,7 +150,7 @@ export function FinalQuizPage() {
               ))}
             </div>
 
-            <div className="flex items-start gap-3 border border-white/[0.1] bg-[#0C0C0E] p-4 rounded-[8px] text-sm text-graphite">
+            <div className="flex items-start gap-3 border border-line bg-obsidian-well p-4 rounded-[8px] text-sm text-graphite">
               <Lock className="w-4 h-4 text-champagne shrink-0 mt-0.5" aria-hidden="true" />
               <p className="leading-relaxed">{finalQuiz.examModeNotice}</p>
             </div>

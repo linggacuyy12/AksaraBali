@@ -388,7 +388,7 @@ export function PisBolongPendulum({
               y="21"
               width="12"
               height="12"
-              fill="#09090B"
+              className="fill-obsidian"
               stroke="#6E4E25"
               strokeWidth="1.6"
             />

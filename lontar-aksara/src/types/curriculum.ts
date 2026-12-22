@@ -290,7 +290,6 @@ export interface CurriculumUiLabels {
     ctaPrimary: string;
     ctaHistory: string;
     ctaLab: string;
-    glyphAlt: string;
   };
   levelSelector: {
     heading: string;

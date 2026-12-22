@@ -164,6 +164,9 @@ const BoardGlyphTile = memo(function BoardGlyphTile({
 }: BoardGlyphTileProps) {
   const [left, top, width, height] = tile.box;
   const labelBelow = top < 40;
+  const tooltipAlignClass =
+    left < 20 ? "left-0" : left > 60 ? "right-0" : "left-1/2 -translate-x-1/2";
+  const shortLabel = tile.label.split(" ")[0];
   const lifted = selected && !reduceMotion;
   const delay = selected && !reduceMotion ? Math.max(0, order) * 0.055 : 0;
 
@@ -206,13 +209,13 @@ const BoardGlyphTile = memo(function BoardGlyphTile({
         className={cn(
           "size-full rounded-[10px] border flex flex-col items-center justify-center gap-0.5 px-1.5 py-1 transition-colors duration-250 backdrop-blur-[6px]",
           selected
-            ? "nv-lifted bg-[#111113]/95 border-champagne/85 text-chalk"
-            : "nv-preview bg-[#09090B]/78 border-white/[0.15] text-chalk/90 hover:border-champagne/60 hover:bg-[#111113]/90",
+            ? "nv-lifted bg-[#141419]/95 border-[#F0CE86]/90 text-white"
+            : "nv-preview bg-[#0B0B0E]/78 border-white/[0.2] text-white/95 hover:border-[#F0CE86]/70 hover:bg-[#141419]/90",
         )}
       >
         {tile.glyph ? (
           <span
-            className="font-balinese text-[clamp(1.25rem,2.4vw,2rem)] leading-none text-champagne"
+            className="font-balinese text-[clamp(1.25rem,2.4vw,2rem)] leading-none text-[#F0CE86]"
             lang="ban"
           >
             {tile.glyph}
@@ -220,11 +223,12 @@ const BoardGlyphTile = memo(function BoardGlyphTile({
         ) : tile.penganggeKind ? (
           <PenganggeGlyph
             kind={tile.penganggeKind}
-            className="w-7 h-7 sm:w-8 sm:h-8 text-chalk"
+            className="w-7 h-7 sm:w-8 sm:h-8 text-white"
           />
         ) : null}
-        <span className="font-mono text-[9.5px] sm:text-[10.5px] tracking-[0.08em] text-chalk/90 truncate max-w-full">
-          {tile.label}
+        <span className="font-mono text-[9.5px] sm:text-[10.5px] tracking-[0.08em] text-white/92 truncate max-w-full">
+          <span className="sm:hidden">{shortLabel}</span>
+          <span className="hidden sm:inline">{tile.label}</span>
         </span>
       </motion.div>
 
@@ -236,14 +240,15 @@ const BoardGlyphTile = memo(function BoardGlyphTile({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18, ease: EASE_OUT }}
             className={cn(
-              "nv-tag pointer-events-none absolute left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full py-1.5 pr-3 pl-1.5 whitespace-nowrap",
+              "nv-tag pointer-events-none absolute z-50 flex items-center gap-2 rounded-full py-1.5 pr-3 pl-1.5 whitespace-nowrap",
+              tooltipAlignClass,
               labelBelow ? "top-[calc(100%+8px)]" : "bottom-[calc(100%+8px)]",
             )}
           >
             <span
               className={cn(
                 "grid size-5 place-items-center rounded-full",
-                selected ? "bg-champagne text-obsidian" : "bg-white/12 text-chalk",
+                selected ? "bg-[#F0CE86] text-[#0B0B0E]" : "bg-white/14 text-white",
               )}
             >
               {selected ? (
@@ -252,8 +257,8 @@ const BoardGlyphTile = memo(function BoardGlyphTile({
                 <Plus className="size-3" strokeWidth={3} aria-hidden="true" />
               )}
             </span>
-            <span className="text-[12px] font-semibold text-chalk">{tile.label}</span>
-            <span className="font-mono text-[9.5px] tracking-[0.12em] uppercase text-graphite">
+            <span className="text-[12px] font-semibold text-white">{tile.label}</span>
+            <span className="font-mono text-[9.5px] tracking-[0.12em] uppercase text-[#B8B8C4]">
               {selected ? (language === "en" ? "Picked" : "Dipilih") : categoryText}
             </span>
           </motion.span>
@@ -431,7 +436,7 @@ export function LontarBoard({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.2, ease: EASE_OUT }}
-              className="font-mono pointer-events-none absolute top-3 right-3 z-30 flex items-center gap-1.5 rounded-full bg-chalk px-3 py-1.5 text-[10px] tracking-[0.12em] uppercase text-obsidian"
+              className="font-mono pointer-events-none absolute top-3 right-3 z-30 flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[10px] tracking-[0.12em] uppercase text-[#0B0B0E]"
             >
               <Eye className="size-3.5" aria-hidden="true" />
               <span>
@@ -449,9 +454,9 @@ export function LontarBoard({
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: 0.25, ease: EASE_OUT }}
-              className="font-mono pointer-events-none absolute bottom-2.5 left-1/2 -translate-x-1/2 z-30 hidden sm:flex items-center gap-1.5 rounded-full bg-[#09090B]/80 border border-white/[0.14] px-3 py-1 text-[9.5px] tracking-[0.12em] text-chalk/85 uppercase backdrop-blur-sm whitespace-nowrap"
+              className="font-mono pointer-events-none absolute bottom-2.5 left-1/2 -translate-x-1/2 z-30 hidden sm:flex items-center gap-1.5 rounded-full bg-[#0B0B0E]/82 border border-white/[0.18] px-3 py-1 text-[9.5px] tracking-[0.12em] text-white/90 uppercase backdrop-blur-sm whitespace-nowrap"
             >
-              <MousePointerClick className="size-3 text-champagne" aria-hidden="true" />
+              <MousePointerClick className="size-3 text-[#F0CE86]" aria-hidden="true" />
               <span>
                 {language === "en"
                   ? "Tap glyphs on the lontar bench"
@@ -580,7 +585,7 @@ export const LontarDock = memo(function LontarDock({
                       : `Hapus ${tile.label}`
                   }
                   title={tile.label}
-                  className="group relative grid size-9 cursor-pointer place-items-center rounded-[8px] border border-white/[0.14] bg-white/[0.05] text-chalk transition-colors hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-champagne"
+                  className="group relative grid size-9 cursor-pointer place-items-center rounded-[8px] border border-line bg-tint text-chalk transition-colors hover:bg-obsidian-elevated focus-visible:outline-2 focus-visible:outline-champagne"
                 >
                   {tile.glyph ? (
                     <span className="font-balinese text-base leading-none text-champagne" lang="ban">
@@ -614,7 +619,7 @@ export const LontarDock = memo(function LontarDock({
             onClick={onReset}
             aria-label={language === "en" ? "Reset preset" : "Ulangi contoh"}
             title={language === "en" ? "Reset preset" : "Ulangi contoh"}
-            className="grid size-11 cursor-pointer place-items-center rounded-[8px] border border-white/[0.14] text-graphite hover:text-chalk hover:bg-white/[0.08] transition-colors focus-visible:outline-2 focus-visible:outline-champagne"
+            className="grid size-11 cursor-pointer place-items-center rounded-[8px] border border-line text-graphite hover:text-chalk hover:bg-tint transition-colors focus-visible:outline-2 focus-visible:outline-champagne"
           >
             <RotateCcw className="size-4" aria-hidden="true" />
           </button>

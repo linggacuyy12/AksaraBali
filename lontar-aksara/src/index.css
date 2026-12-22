@@ -25,37 +25,40 @@
   --color-lontar-edge: #8A6338;
   --color-lontar-line: #6E4E2B;
 
-  /* Sharp Tridatu Monochrome Obsidian System Tokens */
-  --color-sanggar: #09090B;
-  --color-sanggar-deep: #050506;
-  --color-sanggar-surface: #111113;
-  --color-sanggar-elevated: #18181B;
-  --color-sanggar-border: #242429;
-  --color-cream: #FAFAFA;
-  --color-sand: #A1A1AA;
-  --color-ember: #E6C27A;
-  --color-ember-deep: #D4AE63;
-  --color-sage: #7AD4A6;
+  /* Sharp Tridatu Monochrome Obsidian System Tokens (Default Dark Mode) */
+  --color-sanggar: #0B0B0E;
+  --color-sanggar-deep: #060608;
+  --color-sanggar-surface: #141419;
+  --color-sanggar-elevated: #1D1D24;
+  --color-sanggar-border: #2B2B33;
+  --color-cream: #FFFFFF;
+  --color-sand: #B8B8C4;
+  --color-ember: #F0CE86;
+  --color-ember-deep: #DDB566;
+  --color-sage: #7EE0AE;
 
-  /* Sharp Tridatu Editorial Tokens */
-  --color-obsidian: #09090B;
-  --color-obsidian-surface: #111113;
-  --color-obsidian-elevated: #18181B;
-  --color-obsidian-border: #242429;
-  --color-alabaster: #F4F4F5;
-  --color-stone: #E4E4E7;
+  /* Sharp Tridatu Semantic Theme Tokens */
+  --color-obsidian: #0B0B0E;
+  --color-obsidian-surface: #141419;
+  --color-obsidian-elevated: #1D1D24;
+  --color-obsidian-well: #0E0E12;
+  --color-obsidian-border: #2B2B33;
+  --color-line: rgba(255, 255, 255, 0.14);
+  --color-tint: rgba(255, 255, 255, 0.06);
+  --color-alabaster: #F8F7F4;
+  --color-stone: #E8E4DC;
   --color-sage-tint: #E4EAE6;
-  --color-hairline: #27272A;
-  --color-chalk: #FAFAFA;
-  --color-graphite: #A1A1AA;
+  --color-hairline: #2B2B33;
+  --color-chalk: #FFFFFF;
+  --color-graphite: #B8B8C4;
   --color-graphite-dark: #52525B;
-  --color-champagne: #E6C27A;
+  --color-champagne: #F0CE86;
   --color-brass: #7A6338;
   --color-sage-deep: #243C30;
-  --color-sage-light: #7AD4A6;
-  --color-tridatu: #F05237;
+  --color-sage-light: #7EE0AE;
+  --color-tridatu: #F2573C;
   --color-rust: #B93822;
-  --color-rust-light: #F05237;
+  --color-rust-light: #F2573C;
 
   /* Modern Editorial Sans + Mono Typography Tokens */
   --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
@@ -67,18 +70,48 @@
 }
 
 :root {
-  --bg-primary: #09090B;
-  --bg-secondary: #111113;
-  --border-lontar: #242429;
-  --text-primary: #FAFAFA;
-  --bg-dark: #09090B;
-  --text-muted: #A1A1AA;
-  --accent-terracotta: #E6C27A;
-  --accent-terracotta-dark: #D4AE63;
+  --bg-primary: #0B0B0E;
+  --bg-secondary: #141419;
+  --border-lontar: #2B2B33;
+  --text-primary: #FFFFFF;
+  --bg-dark: #0B0B0E;
+  --text-muted: #B8B8C4;
+  --accent-terracotta: #F0CE86;
+  --accent-terracotta-dark: #DDB566;
   --accent-forest: #243C30;
-  --gold-light: #E6C27A;
+  --gold-light: #F0CE86;
   --gold-base: #C79E5E;
   --gold-dark: #7A6338;
+  --nv-history-start: #0E0E12;
+}
+
+/* Museum Alabaster Tridatu Light Mode */
+html[data-theme="light"] {
+  --color-obsidian: #F8F7F4;
+  --color-obsidian-surface: #FFFFFF;
+  --color-obsidian-elevated: #F0EDE5;
+  --color-obsidian-well: #F5F2EB;
+  --color-obsidian-border: #DDD7CB;
+  --color-line: rgba(17, 17, 19, 0.13);
+  --color-tint: rgba(17, 17, 19, 0.05);
+  --color-sanggar: #F8F7F4;
+  --color-sanggar-deep: #EFECE4;
+  --color-sanggar-surface: #FFFFFF;
+  --color-sanggar-elevated: #F0EDE5;
+  --color-sanggar-border: #DDD7CB;
+  --color-cream: #111113;
+  --color-chalk: #111113;
+  --color-graphite: #52525B;
+  --color-champagne: #9A6B1F;
+  --color-sage-light: #1F6E4A;
+  --color-tridatu: #C93B22;
+  --color-rust-light: #C93B22;
+  --bg-primary: #F8F7F4;
+  --bg-secondary: #FFFFFF;
+  --border-lontar: #DDD7CB;
+  --text-primary: #111113;
+  --text-muted: #52525B;
+  --nv-history-start: #F5F3EE;
 }
 
 @layer base {
@@ -99,8 +132,8 @@
   }
 
   ::selection {
-    background: #E6C27A;
-    color: #09090B;
+    background: var(--color-champagne);
+    color: var(--color-obsidian);
   }
 }
 
@@ -121,56 +154,103 @@
 
 /* Razor-sharp contrast grading for archival photography */
 .editorial-photo {
-  filter: contrast(1.07) saturate(0.92);
+  filter: contrast(1.06) saturate(0.95);
+}
+
+html[data-theme="light"] .editorial-photo {
+  filter: contrast(1.04) saturate(0.96);
 }
 
 /* Balinese Tridatu hairline signature (Barak vermilion, Putih chalk, Selem obsidian) */
 .nv-tridatu-bar {
   background: linear-gradient(
     90deg,
-    #F05237 0% 33.3%,
-    #FAFAFA 33.3% 66.6%,
-    #3F3F46 66.6% 100%
+    #F2573C 0% 33.3%,
+    #FFFFFF 33.3% 66.6%,
+    #52525B 66.6% 100%
   );
 }
 
-/* Continuous vertical obsidian tonal flow (zero hard color breaks on scroll) */
+html[data-theme="light"] .nv-tridatu-bar {
+  background: linear-gradient(
+    90deg,
+    #C93B22 0% 33.3%,
+    #111113 33.3% 66.6%,
+    #A1A1AA 66.6% 100%
+  );
+}
+
+/* Continuous vertical obsidian tonal flow (sharpened dark mode, zero hard breaks) */
 .nv-flow-history {
-  background: linear-gradient(180deg, #0A0A0C 0%, #0D0D10 55%, #0C0C0F 100%);
+  background: linear-gradient(180deg, #0E0E12 0%, #121218 55%, #111116 100%);
 }
 
 .nv-flow-studio {
-  background: linear-gradient(180deg, #0C0C0F 0%, #0F0F12 52%, #0B0B0D 100%);
+  background: linear-gradient(180deg, #111116 0%, #15151C 52%, #101015 100%);
 }
 
 .nv-flow-level {
-  background: linear-gradient(180deg, #0B0B0D 0%, #0A0A0C 52%, #09090B 100%);
+  background: linear-gradient(180deg, #101015 0%, #0E0E13 52%, #0D0D11 100%);
 }
 
 .nv-flow-lontar {
-  background: linear-gradient(180deg, #09090B 0%, #08080A 54%, #050506 100%);
+  background: linear-gradient(180deg, #0D0D11 0%, #0B0B0F 54%, #09090C 100%);
 }
 
 .nv-flow-footer {
-  background: linear-gradient(180deg, #050506 0%, #030304 100%);
+  background: linear-gradient(180deg, #09090C 0%, #060608 100%);
+}
+
+/* Museum Alabaster continuous light flow */
+html[data-theme="light"] .nv-flow-history {
+  background: linear-gradient(180deg, #F5F3EE 0%, #EFECE4 55%, #F3F0E9 100%);
+}
+
+html[data-theme="light"] .nv-flow-studio {
+  background: linear-gradient(180deg, #F3F0E9 0%, #ECE8DE 52%, #F4F2EC 100%);
+}
+
+html[data-theme="light"] .nv-flow-level {
+  background: linear-gradient(180deg, #F4F2EC 0%, #F7F5F0 52%, #F2EFE7 100%);
+}
+
+html[data-theme="light"] .nv-flow-lontar {
+  background: linear-gradient(180deg, #F2EFE7 0%, #EDE8DC 54%, #E8E2D4 100%);
+}
+
+html[data-theme="light"] .nv-flow-footer {
+  background: linear-gradient(180deg, #E8E2D4 0%, #E2DBCC 100%);
 }
 
 /* Single continuous gradient canvas for all inner pages (/bab/*, /lab, /ujian) */
 .nv-page-canvas {
-  background-color: #09090B;
+  background-color: #0B0B0E;
   background-image:
-    radial-gradient(ellipse 68% 36% at 18% 0%, rgba(230, 194, 122, 0.065) 0%, rgba(250, 250, 250, 0.02) 42%, transparent 72%),
-    linear-gradient(180deg, #09090B 0%, #0D0D10 34%, #0B0B0D 72%, #050506 100%);
+    radial-gradient(ellipse 68% 36% at 18% 0%, rgba(240, 206, 134, 0.08) 0%, rgba(255, 255, 255, 0.025) 42%, transparent 72%),
+    linear-gradient(180deg, #0B0B0E 0%, #121218 34%, #0E0E13 72%, #09090C 100%);
+}
+
+html[data-theme="light"] .nv-page-canvas {
+  background-color: #F8F7F4;
+  background-image:
+    radial-gradient(ellipse 68% 36% at 18% 0%, rgba(154, 107, 31, 0.08) 0%, rgba(255, 255, 255, 0.45) 42%, transparent 72%),
+    linear-gradient(180deg, #F8F7F4 0%, #F3F0E9 45%, #ECE8DE 100%);
 }
 
 /* Subtle architectural guide lines echoing Loire & Urbanova editorial layouts */
 .nv-arch-grid-dark {
   background-image:
-    linear-gradient(to right, rgba(245, 243, 238, 0.055) 1px, transparent 1px),
-    linear-gradient(to right, rgba(245, 243, 238, 0.055) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
   background-size: 1px 100%, 1px 100%;
   background-position: 33.333% 0, 66.666% 0;
   background-repeat: no-repeat;
+}
+
+html[data-theme="light"] .nv-arch-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(17, 17, 19, 0.055) 1px, transparent 1px),
+    linear-gradient(to right, rgba(17, 17, 19, 0.055) 1px, transparent 1px);
 }
 
 .nv-arch-grid-light {
@@ -247,14 +327,25 @@
 
 .nv-hero-root {
   --nv-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --nv-accent: #E6C27A;
-  --nv-accent-deep: #D4AE63;
-  --nv-ink: #FAFAFA;
-  --nv-muted: #A1A1AA;
-  --nv-page: #09090B;
-  --nv-card: #111113;
-  --nv-gold: #E6C27A;
-  --nv-line: rgba(255, 255, 255, 0.12);
+  --nv-accent: #F0CE86;
+  --nv-accent-deep: #DDB566;
+  --nv-ink: #FFFFFF;
+  --nv-muted: #B8B8C4;
+  --nv-page: #0B0B0E;
+  --nv-card: #141419;
+  --nv-gold: #F0CE86;
+  --nv-line: rgba(255, 255, 255, 0.14);
+}
+
+html[data-theme="light"] .nv-hero-root {
+  --nv-accent: #9A6B1F;
+  --nv-accent-deep: #7A5416;
+  --nv-ink: #111113;
+  --nv-muted: #52525B;
+  --nv-page: #F8F7F4;
+  --nv-card: #FFFFFF;
+  --nv-gold: #9A6B1F;
+  --nv-line: rgba(17, 17, 19, 0.13);
 }
 
 .nv-hero-root ::selection {
@@ -315,15 +406,32 @@
   background:
     radial-gradient(
       ellipse 70% 60% at 22% 10%,
-      rgba(230, 194, 122, 0.1) 0%,
-      rgba(250, 250, 250, 0.025) 40%,
+      rgba(240, 206, 134, 0.13) 0%,
+      rgba(255, 255, 255, 0.03) 40%,
       transparent 74%
     ),
     linear-gradient(
       148deg,
       transparent 6%,
-      rgba(230, 194, 122, 0.065) 24%,
-      rgba(230, 194, 122, 0.02) 44%,
+      rgba(240, 206, 134, 0.075) 24%,
+      rgba(240, 206, 134, 0.025) 44%,
+      transparent 64%
+    );
+}
+
+html[data-theme="light"] .nv-light-fallback {
+  background:
+    radial-gradient(
+      ellipse 70% 60% at 22% 10%,
+      rgba(154, 107, 31, 0.1) 0%,
+      rgba(255, 255, 255, 0.45) 42%,
+      transparent 76%
+    ),
+    linear-gradient(
+      148deg,
+      transparent 6%,
+      rgba(199, 158, 94, 0.09) 24%,
+      rgba(199, 158, 94, 0.025) 46%,
       transparent 64%
     );
 }
@@ -340,21 +448,30 @@
 /* Meja Nyurat Lontar cutting-mat frame & archival rulers */
 .nv-mat {
   background: var(--nv-card);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 36px 76px -36px rgba(0, 0, 0, 0.9);
+  border: 1px solid var(--nv-line);
+  box-shadow: 0 36px 76px -36px rgba(0, 0, 0, 0.85);
+}
+
+html[data-theme="light"] .nv-mat {
+  box-shadow: 0 24px 56px -32px rgba(17, 17, 19, 0.18);
 }
 
 .nv-ruler-x,
 .nv-ruler-y {
   font-family: var(--font-mono);
   font-size: 9px;
-  color: rgba(250, 250, 250, 0.42);
+  color: rgba(255, 255, 255, 0.46);
+}
+
+html[data-theme="light"] .nv-ruler-x,
+html[data-theme="light"] .nv-ruler-y {
+  color: rgba(17, 17, 19, 0.48);
 }
 
 .nv-ruler-x {
   background: repeating-linear-gradient(
       90deg,
-      rgba(230, 194, 122, 0.28) 0 1px,
+      rgba(240, 206, 134, 0.34) 0 1px,
       transparent 1px 10%
     )
     bottom / 100% 5px no-repeat;
@@ -363,14 +480,32 @@
 .nv-ruler-y {
   background: repeating-linear-gradient(
       180deg,
-      rgba(230, 194, 122, 0.28) 0 1px,
+      rgba(240, 206, 134, 0.34) 0 1px,
+      transparent 1px 10%
+    )
+    right / 5px 100% no-repeat;
+}
+
+html[data-theme="light"] .nv-ruler-x {
+  background: repeating-linear-gradient(
+      90deg,
+      rgba(154, 107, 31, 0.35) 0 1px,
+      transparent 1px 10%
+    )
+    bottom / 100% 5px no-repeat;
+}
+
+html[data-theme="light"] .nv-ruler-y {
+  background: repeating-linear-gradient(
+      180deg,
+      rgba(154, 107, 31, 0.35) 0 1px,
       transparent 1px 10%
     )
     right / 5px 100% no-repeat;
 }
 
 .nv-board {
-  background: #111113;
+  background: #141419;
 }
 
 /* Warm pointer-following oil lamp spotlight over the lontar board */
@@ -425,17 +560,18 @@
 .nv-picker,
 .nv-dock {
   background: var(--nv-card);
-  border: 1px solid rgba(255, 255, 255, 0.11);
+  border: 1px solid var(--nv-line);
 }
 
-/* ---------- Wordmark Engraving Splash ---------- */
-
-html[data-splash="on"] [data-nav-wordmark] {
-  opacity: 0;
+html[data-theme="light"] .nv-picker,
+html[data-theme="light"] .nv-dock {
+  box-shadow: 0 10px 30px -18px rgba(17, 17, 19, 0.12);
 }
+
+/* ---------- Minimalist Editorial Intro Curtain ---------- */
 
 .nv-splash {
-  animation: nv-splash-failsafe 0.4s ease 7s forwards;
+  animation: nv-splash-failsafe 0.35s ease 3.2s forwards;
 }
 
 @keyframes nv-splash-failsafe {
@@ -443,42 +579,6 @@ html[data-splash="on"] [data-nav-wordmark] {
     opacity: 0;
     visibility: hidden;
   }
-}
-
-.nv-splash-word {
-  font-size: clamp(64px, 11vw, 164px);
-  font-weight: 800;
-  letter-spacing: -0.045em;
-}
-
-.nv-splash-heat {
-  background: radial-gradient(
-    circle,
-    rgba(240, 82, 55, 0.14) 0%,
-    rgba(230, 194, 122, 0.06) 36%,
-    transparent 68%
-  );
-}
-
-.nv-splash-flash {
-  background: radial-gradient(
-    ellipse at center,
-    rgba(255, 250, 240, 0.95) 0%,
-    rgba(240, 82, 55, 0.45) 42%,
-    transparent 74%
-  );
-  filter: blur(2px);
-}
-
-.nv-spark {
-  background: #FFF3DA;
-  box-shadow:
-    0 0 6px 1px rgba(240, 82, 55, 0.85),
-    0 0 14px 2px rgba(230, 194, 122, 0.45);
-}
-
-.nv-ember {
-  text-shadow: 0 0 12px rgba(240, 82, 55, 0.65);
 }
 
 @media (prefers-reduced-motion: reduce) {

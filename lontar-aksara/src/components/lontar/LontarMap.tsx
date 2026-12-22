@@ -104,10 +104,10 @@ export function LontarMap() {
       className="nv-flow-lontar text-chalk scroll-mt-16"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 pb-6 border-b border-white/[0.09]">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 pb-6 border-b border-line">
           <div className="space-y-2 max-w-xl">
             <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-champagne">
-              01–04 · {content.ui.nav.lontarMap}
+              04 · {content.ui.nav.lontarMap}
             </p>
             <h2
               id="peta-lontar-heading"
@@ -120,7 +120,7 @@ export function LontarMap() {
             </p>
           </div>
 
-          <p className="text-xs text-graphite max-w-[280px] md:text-right leading-relaxed border-l md:border-l-0 md:border-r border-white/[0.12] pl-3 md:pl-0 md:pr-3">
+          <p className="text-xs text-graphite max-w-[280px] md:text-right leading-relaxed border-l md:border-l-0 md:border-r border-line pl-3 md:pl-0 md:pr-3">
             {isDesktop
               ? content.ui.lontarMap.desktopHint
               : content.ui.lontarMap.mobileHint}

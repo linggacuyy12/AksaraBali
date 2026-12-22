@@ -38,7 +38,7 @@ export function WianjanaBlocks({
           <p className="text-sm sm:text-base text-graphite">{chapter.tataTitiIntro}</p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 border border-white/[0.09] bg-[#111113]/88 rounded-[10px] overflow-hidden divide-y md:divide-y-0 md:divide-x divide-white/[0.08]">
+        <div className="grid grid-cols-1 md:grid-cols-3 border border-line bg-obsidian-surface rounded-[10px] overflow-hidden divide-y md:divide-y-0 md:divide-x divide-line">
           {chapter.writingRules.map((rule, idx) => (
             <div
               key={rule.id}
@@ -51,7 +51,7 @@ export function WianjanaBlocks({
                   </span>
                   {rule.highlightGlyph && (
                     <span
-                      className="font-balinese text-2xl text-champagne bg-[#0C0C0E] px-2.5 py-0.5 border border-white/[0.1] rounded-[4px]"
+                      className="font-balinese text-2xl text-champagne bg-obsidian-well px-2.5 py-0.5 border border-line rounded-[4px]"
                       lang="ban"
                     >
                       {rule.highlightGlyph}
@@ -64,7 +64,7 @@ export function WianjanaBlocks({
                 <p className="text-sm text-graphite leading-relaxed">{rule.description}</p>
               </div>
               {rule.example && (
-                <div className="pt-3 border-t border-white/[0.08]">
+                <div className="pt-3 border-t border-line">
                   <div className="flex items-baseline gap-2.5">
                     <span className="font-balinese text-2xl text-champagne" lang="ban">
                       {rule.example.glyph}
@@ -81,20 +81,20 @@ export function WianjanaBlocks({
         </div>
       </div>
 
-      <div className="border border-white/[0.09] bg-[#111113]/88 rounded-[10px] overflow-hidden">
-        <div className="px-5 py-3 border-b border-white/[0.08] bg-[#18181B]/80">
+      <div className="border border-line bg-obsidian-surface rounded-[10px] overflow-hidden">
+        <div className="px-5 py-3 border-b border-line bg-obsidian-elevated">
           <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-chalk">
             {chapter.coreMechanism.title}
           </span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2">
-          <div className="p-6 space-y-2.5 border-b md:border-b-0 md:border-r border-white/[0.08]">
-            <span className="inline-block font-mono text-xl px-3 py-1 border border-white/[0.12] bg-[#0C0C0E] text-chalk rounded-[4px]">
+          <div className="p-6 space-y-2.5 border-b md:border-b-0 md:border-r border-line">
+            <span className="inline-block font-mono text-xl px-3 py-1 border border-line bg-obsidian-well text-chalk rounded-[4px]">
               m + a
             </span>
             <p className="text-sm text-chalk/88 leading-relaxed">{chapter.coreMechanism.latinComparison}</p>
           </div>
-          <div className="p-6 space-y-2.5 bg-[#0C0C0E]/80">
+          <div className="p-6 space-y-2.5 bg-obsidian-well">
             <span
               className="inline-block font-balinese text-2xl px-3 py-0.5 bg-chalk text-obsidian rounded-[4px]"
               lang="ban"
@@ -114,11 +114,11 @@ export function WianjanaBlocks({
               <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-champagne font-medium">
                 {language === "en" ? row.labelEn : row.labelId}
               </p>
-              <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 border-t border-l border-white/[0.09]">
+              <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 border-t border-l border-line">
                 {row.chars.map((char) => (
                   <div
                     key={char.id}
-                    className="border-r border-b border-white/[0.09] bg-[#111113]/85 p-3.5 flex items-center justify-between gap-2"
+                    className="border-r border-b border-line bg-obsidian-surface p-3.5 flex items-center justify-between gap-2"
                   >
                     <div>
                       <span className="font-mono text-xs font-semibold text-chalk block">
@@ -154,12 +154,12 @@ export function SuaraBlocks({ chapter }: { chapter: SuaraChapterContent }) {
 
       <div className="space-y-3">
         <h3 className="font-display font-semibold text-2xl text-chalk">{chapter.signsHeading}</h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-t border-l border-white/[0.09]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-t border-l border-line">
           {chapter.signs.map((sign) => (
-            <div key={sign.id} className="border-r border-b border-white/[0.09] bg-[#111113]/88 p-5 space-y-3">
+            <div key={sign.id} className="border-r border-b border-line bg-obsidian-surface p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <PenganggeGlyph kind={suaraIconKey(sign.id)} className="w-9 h-9 text-champagne" />
-                <span className="font-mono text-xs font-semibold px-2 py-0.5 border border-white/[0.12] bg-[#0C0C0E] text-champagne rounded-[4px]">
+                <span className="font-mono text-xs font-semibold px-2 py-0.5 border border-line bg-obsidian-well text-champagne rounded-[4px]">
                   {sign.sound}
                 </span>
               </div>
@@ -170,7 +170,7 @@ export function SuaraBlocks({ chapter }: { chapter: SuaraChapterContent }) {
                 </p>
               </div>
               <p className="text-sm text-graphite leading-relaxed">{sign.description}</p>
-              <div className="pt-2 border-t border-white/[0.08] flex items-baseline gap-2.5">
+              <div className="pt-2 border-t border-line flex items-baseline gap-2.5">
                 <span className="font-balinese text-2xl text-champagne" lang="ban">
                   {sign.sampleOnKa.glyph}
                 </span>
@@ -184,17 +184,17 @@ export function SuaraBlocks({ chapter }: { chapter: SuaraChapterContent }) {
       </div>
 
       {/* Special Characters Ra Repa & La Lenga */}
-      <div className="border border-white/[0.09] bg-[#18181B]/80 rounded-[10px] p-6 space-y-4">
+      <div className="border border-line bg-obsidian-elevated rounded-[10px] p-6 space-y-4">
         <div className="space-y-1">
           <h3 className="font-display font-semibold text-2xl text-chalk">{chapter.specialCharactersNote.title}</h3>
           <p className="text-sm text-graphite leading-relaxed">{chapter.specialCharactersNote.description}</p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {[chapter.specialCharactersNote.raRepa, chapter.specialCharactersNote.laLenga].map((sp) => (
-            <div key={sp.unicode} className="border border-white/[0.09] bg-[#0C0C0E] rounded-[8px] p-4 flex items-center justify-between gap-4">
+            <div key={sp.unicode} className="border border-line bg-obsidian-well rounded-[8px] p-4 flex items-center justify-between gap-4">
               <div className="flex items-center gap-3.5">
                 <span
-                  className="font-balinese text-5xl text-champagne w-14 h-14 bg-[#09090B] border border-white/[0.08] rounded-[6px] flex items-center justify-center"
+                  className="font-balinese text-5xl text-champagne w-14 h-14 bg-obsidian border border-line rounded-[6px] flex items-center justify-center"
                   lang="ban"
                 >
                   {sp.glyph}
@@ -215,7 +215,7 @@ export function SuaraBlocks({ chapter }: { chapter: SuaraChapterContent }) {
 
       <div className="space-y-3 pt-4">
         <h3 className="font-display font-semibold text-2xl text-chalk">{chapter.rulesHeading}</h3>
-        <div className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
+        <div className="divide-y divide-line border-y border-line">
           {chapter.rules.map((r) => (
             <div key={r.number} className="py-4 grid grid-cols-1 md:grid-cols-12 gap-3">
               <span className="md:col-span-1 font-mono text-xs font-semibold text-champagne">
@@ -243,14 +243,14 @@ export function TengenanBlocks({ chapter }: { chapter: TengenanChapterContent })
         ))}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 border border-white/[0.09] bg-[#111113]/88 rounded-[10px] overflow-hidden divide-y md:divide-y-0 md:divide-x divide-white/[0.08]">
+      <div className="grid grid-cols-1 md:grid-cols-2 border border-line bg-obsidian-surface rounded-[10px] overflow-hidden divide-y md:divide-y-0 md:divide-x divide-line">
         {chapter.generalRules.map((rule, idx) => (
           <div key={rule.id} className="p-6 space-y-3">
             <span className="font-mono text-xs font-semibold text-sage-light">0{idx + 1}</span>
             <h3 className="font-display font-semibold text-2xl text-chalk leading-tight">{rule.title}</h3>
             <p className="text-sm text-graphite leading-relaxed">{rule.description}</p>
             {rule.example && (
-              <div className="pt-3 border-t border-white/[0.08] flex items-baseline gap-2.5">
+              <div className="pt-3 border-t border-line flex items-baseline gap-2.5">
                 <span className="font-balinese text-2xl text-champagne" lang="ban">{rule.example.glyph}</span>
                 <span className="font-mono text-xs font-semibold text-chalk">= {rule.example.latin}</span>
                 <span className="text-xs text-graphite">{rule.example.explanation}</span>
@@ -262,12 +262,12 @@ export function TengenanBlocks({ chapter }: { chapter: TengenanChapterContent })
 
       <div className="space-y-3">
         <h3 className="font-display font-semibold text-2xl text-chalk">{chapter.signsHeading}</h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-white/[0.09]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-line">
           {chapter.signs.map((sign) => (
-            <div key={sign.id} className="border-r border-b border-white/[0.09] bg-[#111113]/88 p-5 space-y-3">
+            <div key={sign.id} className="border-r border-b border-line bg-obsidian-surface p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <PenganggeGlyph kind={tengenanIconKey(sign.id)} className="w-9 h-9 text-sage-light" />
-                <span className="font-mono text-xs font-semibold px-2 py-0.5 border border-white/[0.12] bg-[#0C0C0E] text-sage-light rounded-[4px]">
+                <span className="font-mono text-xs font-semibold px-2 py-0.5 border border-line bg-obsidian-well text-sage-light rounded-[4px]">
                   {sign.sound}
                 </span>
               </div>
@@ -278,7 +278,7 @@ export function TengenanBlocks({ chapter }: { chapter: TengenanChapterContent })
                 </p>
               </div>
               <p className="text-sm text-graphite leading-relaxed">{sign.description}</p>
-              <div className="pt-2 border-t border-white/[0.08] flex items-baseline gap-2">
+              <div className="pt-2 border-t border-line flex items-baseline gap-2">
                 <span className="font-balinese text-2xl text-champagne" lang="ban">
                   {sign.sampleOnKa.glyph}
                 </span>
@@ -291,7 +291,7 @@ export function TengenanBlocks({ chapter }: { chapter: TengenanChapterContent })
         </div>
       </div>
 
-      <div className="border-l-2 border-champagne bg-[#111113]/85 rounded-r-[8px] p-4 text-sm text-chalk/88 leading-relaxed">
+      <div className="border-l-2 border-champagne bg-obsidian-surface rounded-r-[8px] p-4 text-sm text-chalk/88 leading-relaxed">
         {chapter.beginnerScopeNote}
       </div>
     </div>

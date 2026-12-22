@@ -105,10 +105,10 @@ export function AksaraLabBuilder({
   }
 
   return (
-    <div className="border border-white/[0.1] bg-[#111113]/92 rounded-[12px] overflow-hidden">
+    <div className="border border-line bg-obsidian-surface rounded-[12px] overflow-hidden">
       {/* Live Output Stage: Recessed Obsidian Workbench Well */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 border-b border-white/[0.09]">
-        <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6 bg-[#09090B]/90 text-chalk border-b lg:border-b-0 lg:border-r border-white/[0.08]">
+      <div className="grid grid-cols-1 lg:grid-cols-12 border-b border-line">
+        <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6 bg-obsidian text-chalk border-b lg:border-b-0 lg:border-r border-line">
           <div className="flex items-center justify-between gap-3">
             <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-graphite">
               {labUi.previewLabel}
@@ -142,7 +142,7 @@ export function AksaraLabBuilder({
           </div>
 
           {/* Syllable Slots Strip */}
-          <div className="space-y-2.5 pt-4 border-t border-white/[0.1]">
+          <div className="space-y-2.5 pt-4 border-t border-line">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-graphite">
                 {labUi.syllablesLabel} ({syllables.length}/{MAX_SYLLABLES})
@@ -162,7 +162,7 @@ export function AksaraLabBuilder({
                       "inline-flex items-stretch border rounded-[6px] overflow-hidden",
                       isActive
                         ? "border-chalk bg-chalk text-obsidian"
-                        : "border-white/[0.12] bg-[#18181B] text-chalk",
+                        : "border-line bg-obsidian-elevated text-chalk",
                     )}
                   >
                     <button
@@ -190,7 +190,7 @@ export function AksaraLabBuilder({
                           "px-2 border-l transition-colors cursor-pointer",
                           isActive
                             ? "border-obsidian/15 text-obsidian/70 hover:text-obsidian hover:bg-champagne"
-                            : "border-white/[0.1] text-graphite hover:text-chalk hover:bg-obsidian-elevated",
+                            : "border-line text-graphite hover:text-chalk hover:bg-obsidian-elevated",
                         )}
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -203,7 +203,7 @@ export function AksaraLabBuilder({
               <button
                 type="button"
                 onClick={handleAddSyllable}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-dashed border-champagne/40 rounded-[6px] font-mono text-[11px] uppercase tracking-[0.1em] text-chalk hover:border-champagne hover:bg-white/[0.06] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-dashed border-champagne/40 rounded-[6px] font-mono text-[11px] uppercase tracking-[0.1em] text-chalk hover:border-champagne hover:bg-tint transition-colors cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{labUi.addSyllable}</span>
@@ -214,7 +214,7 @@ export function AksaraLabBuilder({
               <div
                 role="status"
                 aria-live="polite"
-                className="border-l-2 border-champagne bg-white/[0.06] p-3 flex items-start gap-2.5 text-xs text-chalk leading-relaxed"
+                className="border-l-2 border-champagne bg-tint p-3 flex items-start gap-2.5 text-xs text-chalk leading-relaxed"
               >
                 <AlertTriangle className="w-4 h-4 text-champagne shrink-0 mt-0.5" aria-hidden="true" />
                 <p>{addBlockedMsg}</p>
@@ -224,7 +224,7 @@ export function AksaraLabBuilder({
         </div>
 
         {/* Right Breakdown & Dynamic Rule Notices */}
-        <div className="lg:col-span-5 p-6 flex flex-col justify-between gap-6 bg-[#111113]/80">
+        <div className="lg:col-span-5 p-6 flex flex-col justify-between gap-6 bg-obsidian-surface">
           <div className="space-y-3">
             <h4 className="font-mono text-[11px] uppercase tracking-[0.14em] text-graphite">
               {labUi.breakdownLabel}
@@ -236,8 +236,8 @@ export function AksaraLabBuilder({
                   className={cn(
                     "border rounded-[6px] p-3 flex items-center justify-between gap-3 text-xs",
                     idx === safeIndex
-                      ? "border-champagne/45 bg-[#18181B]"
-                      : "border-white/[0.08] bg-[#0C0C0E]",
+                      ? "border-champagne/45 bg-obsidian-elevated"
+                      : "border-line bg-obsidian-well",
                   )}
                 >
                   <div className="space-y-1">
@@ -278,12 +278,12 @@ export function AksaraLabBuilder({
             </div>
           </div>
 
-          <div className="space-y-2.5 pt-4 border-t border-white/[0.09]">
+          <div className="space-y-2.5 pt-4 border-t border-line">
             <h4 className="font-mono text-[11px] uppercase tracking-[0.14em] text-graphite">
               {labUi.rulesInfoLabel}
             </h4>
             {allNotices.length === 0 ? (
-              <p className="text-xs text-graphite leading-relaxed border border-white/[0.08] bg-[#0C0C0E] rounded-[6px] p-3">
+              <p className="text-xs text-graphite leading-relaxed border border-line bg-obsidian-well rounded-[6px] p-3">
                 {labUi.noRulesActive}
               </p>
             ) : (
@@ -318,7 +318,7 @@ export function AksaraLabBuilder({
       </div>
 
       {/* Controls Section */}
-      <div className="p-5 sm:p-6 space-y-8 bg-[#111113]/90">
+      <div className="p-5 sm:p-6 space-y-8 bg-obsidian-surface">
         {/* 1. Wianjana Selector */}
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -327,7 +327,7 @@ export function AksaraLabBuilder({
             </h4>
           </div>
 
-          <div className="grid grid-cols-3 sm:grid-cols-6 md:grid-cols-9 border-t border-l border-white/[0.09]">
+          <div className="grid grid-cols-3 sm:grid-cols-6 md:grid-cols-9 border-t border-l border-line">
             {WIANJANA_ROWS.flatMap((row) => row.chars).map((char) => {
               const isSelected = activeSyllable.wianjanaId === char.id;
               return (
@@ -337,10 +337,10 @@ export function AksaraLabBuilder({
                   onClick={() => handleSelectWianjana(char.id)}
                   aria-pressed={isSelected}
                   className={cn(
-                    "border-r border-b border-white/[0.09] py-2.5 px-2 flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer",
+                    "border-r border-b border-line py-2.5 px-2 flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer",
                     isSelected
                       ? "bg-chalk text-obsidian"
-                      : "bg-[#0C0C0E] hover:bg-[#18181B] text-chalk",
+                      : "bg-obsidian-well hover:bg-obsidian-elevated text-chalk",
                   )}
                 >
                   <span
@@ -368,11 +368,11 @@ export function AksaraLabBuilder({
 
         {/* 2. Pengangge Suara Selector (Custom SVG icons) */}
         {showSuara && (
-          <div className="space-y-3 pt-4 border-t border-white/[0.09]">
+          <div className="space-y-3 pt-4 border-t border-line">
             <h4 className="font-mono text-[11px] uppercase tracking-[0.14em] text-champagne font-semibold">
               {labUi.suaraPanelTitle} · 0{safeIndex + 1}
             </h4>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 border-t border-l border-white/[0.09]">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 border-t border-l border-line">
               {SUARA_OPTIONS.map((opt) => {
                 const isSelected = activeSyllable.suaraId === opt.id;
                 return (
@@ -382,10 +382,10 @@ export function AksaraLabBuilder({
                     onClick={() => handleSelectSuara(opt.id)}
                     aria-pressed={isSelected}
                     className={cn(
-                      "border-r border-b border-white/[0.09] p-3 text-left flex flex-col justify-between gap-2 transition-colors cursor-pointer",
+                      "border-r border-b border-line p-3 text-left flex flex-col justify-between gap-2 transition-colors cursor-pointer",
                       isSelected
                         ? "bg-chalk text-obsidian"
-                        : "bg-[#0C0C0E] hover:bg-[#18181B] text-chalk",
+                        : "bg-obsidian-well hover:bg-obsidian-elevated text-chalk",
                     )}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -398,7 +398,7 @@ export function AksaraLabBuilder({
                           "font-mono text-xs font-semibold px-1.5 py-0.5 border rounded-[4px]",
                           isSelected
                             ? "border-obsidian/25 text-obsidian"
-                            : "border-white/[0.12] text-champagne",
+                            : "border-line text-champagne",
                         )}
                       >
                         {opt.vowel}
@@ -424,11 +424,11 @@ export function AksaraLabBuilder({
 
         {/* 3. Pengangge Tengenan Selector (Custom SVG icons) */}
         {showTengenan && (
-          <div className="space-y-3 pt-4 border-t border-white/[0.09]">
+          <div className="space-y-3 pt-4 border-t border-line">
             <h4 className="font-mono text-[11px] uppercase tracking-[0.14em] text-sage-light font-semibold">
               {labUi.tengenanPanelTitle} · 0{safeIndex + 1}
             </h4>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 border-t border-l border-white/[0.09]">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 border-t border-l border-line">
               {TENGENAN_OPTIONS.map((opt) => {
                 const isSelected = activeSyllable.tengenanId === opt.id;
                 const isLast = safeIndex === syllables.length - 1;
@@ -440,12 +440,12 @@ export function AksaraLabBuilder({
                     onClick={() => handleSelectTengenan(opt.id)}
                     aria-pressed={isSelected}
                     className={cn(
-                      "border-r border-b border-white/[0.09] p-3 text-left flex flex-col justify-between gap-2 transition-colors cursor-pointer",
+                      "border-r border-b border-line p-3 text-left flex flex-col justify-between gap-2 transition-colors cursor-pointer",
                       isSelected
                         ? "bg-sage-light text-obsidian"
                         : blockedMidWord
-                          ? "bg-[#09090B]/70 text-graphite/70 hover:bg-[#18181B]"
-                          : "bg-[#0C0C0E] hover:bg-[#18181B] text-chalk",
+                          ? "bg-obsidian text-graphite/70 hover:bg-obsidian-elevated"
+                          : "bg-obsidian-well hover:bg-obsidian-elevated text-chalk",
                     )}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -458,7 +458,7 @@ export function AksaraLabBuilder({
                           "font-mono text-xs font-semibold px-1.5 py-0.5 border rounded-[4px]",
                           isSelected
                             ? "border-obsidian/25 text-obsidian"
-                            : "border-white/[0.12] text-sage-light",
+                            : "border-line text-sage-light",
                         )}
                       >
                         {opt.coda}

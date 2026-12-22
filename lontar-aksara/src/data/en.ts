@@ -28,7 +28,6 @@ export const enContent: CurriculumContent = {
       ctaPrimary: "EXPLORE LONTAR",
       ctaHistory: "Read History",
       ctaLab: "Open Script Lab",
-      glyphAlt: "Balinese script Ha silhouette masked with Baligrafi artwork",
     },
     levelSelector: {
       heading: "Choose Your Starting Point",

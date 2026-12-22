@@ -28,7 +28,6 @@ export const idContent: CurriculumContent = {
       ctaPrimary: "JELAJAHI LONTAR",
       ctaHistory: "Baca Sejarah",
       ctaLab: "Buka Lab Aksara",
-      glyphAlt: "Siluet Aksara Bali Ha bermask karya Baligrafi",
     },
     levelSelector: {
       heading: "Pilih Titik Awal Belajarmu",
