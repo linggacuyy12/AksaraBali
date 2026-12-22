@@ -9,7 +9,7 @@ import {
 } from "react";
 import type { ChapterId, UserLevel } from "@/types/curriculum";
 
-const LEARNING_STORAGE_KEY = "navaksara_learning_state";
+const LEARNING_STORAGE_KEY = "navaksara_learning_state_v2";
 
 export interface QuizScoreRecord {
   score: number;
@@ -19,27 +19,26 @@ export interface QuizScoreRecord {
 }
 
 export interface LearningPersistedState {
-  userLevel: UserLevel | null;
+  selectedLevel: UserLevel | null;
   completedChapters: ChapterId[];
   quizScores: Partial<Record<ChapterId, QuizScoreRecord>>;
-  isExamMode: boolean;
+  isExamActive: boolean;
 }
 
 const DEFAULT_LEARNING_STATE: LearningPersistedState = {
-  userLevel: null,
+  selectedLevel: null,
   completedChapters: [],
   quizScores: {},
-  isExamMode: false,
+  isExamActive: false,
 };
 
 interface LearningContextValue extends LearningPersistedState {
-  setUserLevel: (level: UserLevel) => void;
+  setSelectedLevel: (level: UserLevel) => void;
   markChapterCompleted: (chapterId: ChapterId) => void;
   saveQuizScore: (chapterId: ChapterId, score: number, total: number) => void;
-  setExamMode: (active: boolean) => void;
+  setExamActive: (active: boolean) => void;
   isChapterCompleted: (chapterId: ChapterId) => boolean;
   resetProgress: () => void;
-  completedCoreCount: number;
   overallProgress: number;
 }
 
@@ -50,7 +49,7 @@ function isValidUserLevel(value: unknown): value is UserLevel {
 }
 
 function isValidChapterId(value: unknown): value is ChapterId {
-  return value === 1 || value === 2 || value === 3 || value === 4 || value === 5;
+  return value === 1 || value === 2 || value === 3 || value === 4;
 }
 
 function readStoredLearningState(): LearningPersistedState {
@@ -59,14 +58,16 @@ function readStoredLearningState(): LearningPersistedState {
     if (!raw) return DEFAULT_LEARNING_STATE;
 
     const parsed = JSON.parse(raw) as Partial<LearningPersistedState>;
-    const userLevel = isValidUserLevel(parsed.userLevel) ? parsed.userLevel : null;
+    const selectedLevel = isValidUserLevel(parsed.selectedLevel)
+      ? parsed.selectedLevel
+      : null;
     const completedChapters = Array.isArray(parsed.completedChapters)
       ? Array.from(new Set(parsed.completedChapters.filter(isValidChapterId)))
       : [];
     const quizScores: Partial<Record<ChapterId, QuizScoreRecord>> = {};
 
     if (parsed.quizScores && typeof parsed.quizScores === "object") {
-      for (const id of [1, 2, 3, 4, 5] as ChapterId[]) {
+      for (const id of [1, 2, 3, 4] as ChapterId[]) {
         const entry = (parsed.quizScores as Record<string, unknown>)[String(id)];
         if (
           entry &&
@@ -91,10 +92,10 @@ function readStoredLearningState(): LearningPersistedState {
     }
 
     return {
-      userLevel,
+      selectedLevel,
       completedChapters,
       quizScores,
-      isExamMode: false,
+      isExamActive: false,
     };
   } catch {
     return DEFAULT_LEARNING_STATE;
@@ -108,24 +109,24 @@ export function LearningProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(LEARNING_STORAGE_KEY, JSON.stringify(state));
+      const toPersist: Omit<LearningPersistedState, "isExamActive"> = {
+        selectedLevel: state.selectedLevel,
+        completedChapters: state.completedChapters,
+        quizScores: state.quizScores,
+      };
+      window.localStorage.setItem(LEARNING_STORAGE_KEY, JSON.stringify(toPersist));
     } catch {
       // Ignore storage quota / privacy mode errors
     }
-  }, [state]);
+  }, [state.selectedLevel, state.completedChapters, state.quizScores]);
 
-  const setUserLevel = useCallback((level: UserLevel) => {
-    setState((prev) => ({
-      ...prev,
-      userLevel: level,
-    }));
+  const setSelectedLevel = useCallback((level: UserLevel) => {
+    setState((prev) => ({ ...prev, selectedLevel: level }));
   }, []);
 
   const markChapterCompleted = useCallback((chapterId: ChapterId) => {
     setState((prev) => {
-      if (prev.completedChapters.includes(chapterId)) {
-        return prev;
-      }
+      if (prev.completedChapters.includes(chapterId)) return prev;
       return {
         ...prev,
         completedChapters: [...prev.completedChapters, chapterId].sort((a, b) => a - b),
@@ -153,14 +154,8 @@ export function LearningProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
-  const setExamMode = useCallback((active: boolean) => {
-    setState((prev) => {
-      if (prev.isExamMode === active) return prev;
-      return {
-        ...prev,
-        isExamMode: active,
-      };
-    });
+  const setExamActive = useCallback((active: boolean) => {
+    setState((prev) => (prev.isExamActive === active ? prev : { ...prev, isExamActive: active }));
   }, []);
 
   const isChapterCompleted = useCallback(
@@ -172,37 +167,30 @@ export function LearningProvider({ children }: { children: ReactNode }) {
     setState(DEFAULT_LEARNING_STATE);
   }, []);
 
-  const completedCoreCount = useMemo(
-    () => state.completedChapters.filter((id) => id >= 1 && id <= 4).length,
-    [state.completedChapters],
-  );
-
   const overallProgress = useMemo(
-    () => Math.round((state.completedChapters.length / 5) * 100),
+    () => Math.round((state.completedChapters.length / 4) * 100),
     [state.completedChapters.length],
   );
 
   const value = useMemo<LearningContextValue>(
     () => ({
       ...state,
-      setUserLevel,
+      setSelectedLevel,
       markChapterCompleted,
       saveQuizScore,
-      setExamMode,
+      setExamActive,
       isChapterCompleted,
       resetProgress,
-      completedCoreCount,
       overallProgress,
     }),
     [
       state,
-      setUserLevel,
+      setSelectedLevel,
       markChapterCompleted,
       saveQuizScore,
-      setExamMode,
+      setExamActive,
       isChapterCompleted,
       resetProgress,
-      completedCoreCount,
       overallProgress,
     ],
   );

@@ -7,106 +7,101 @@ const LEVEL_ORDER: UserLevel[] = ["beginner", "intermediate", "explorer"];
 
 export function LevelSelector() {
   const { content } = useLanguage();
-  const { userLevel, setUserLevel } = useLearning();
+  const { selectedLevel, setSelectedLevel } = useLearning();
 
   return (
     <section
+      id="mulai-belajar"
       aria-labelledby="level-selector-heading"
-      className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8"
+      className="nv-flow-level text-chalk scroll-mt-16"
     >
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-        <div className="space-y-1.5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-terracotta-dark">
-            <span className="font-mono">00</span> · {content.ui.nav.lontarMap}
-          </p>
-          <h2
-            id="level-selector-heading"
-            className="font-display font-semibold text-2xl sm:text-3xl text-ink tracking-[-0.025em]"
-          >
-            {content.ui.levelSelector.heading}
-          </h2>
-        </div>
-        <p className="text-sm text-ink-muted max-w-md leading-relaxed">
-          {content.ui.levelSelector.subheading}
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 border border-lontar-border bg-parchment">
-        {LEVEL_ORDER.map((levelKey, idx) => {
-          const item = content.ui.levelSelector.options[levelKey];
-          const isSelected = userLevel === levelKey;
-          const indexNum = `0${idx + 1}`;
-
-          return (
-            <button
-              key={levelKey}
-              type="button"
-              onClick={() => setUserLevel(levelKey)}
-              aria-pressed={isSelected}
-              className={cn(
-                "relative text-left p-6 transition-colors cursor-pointer flex flex-col justify-between gap-4",
-                idx > 0 && "border-t md:border-t-0 md:border-l border-lontar-border",
-                isSelected
-                  ? "bg-ink-deep text-parchment"
-                  : "bg-parchment hover:bg-parchment-warm/70 text-ink",
-              )}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div className="space-y-2">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-champagne">
+              03 · {content.ui.nav.lontarMap}
+            </p>
+            <h2
+              id="level-selector-heading"
+              className="font-display font-semibold text-3xl sm:text-4xl text-chalk tracking-[-0.03em] leading-tight"
             >
-              {isSelected && (
-                <span
-                  className="absolute top-0 left-0 right-0 h-[2px] bg-terracotta"
-                  aria-hidden="true"
-                />
-              )}
+              {content.ui.levelSelector.heading}
+            </h2>
+          </div>
+          <p className="text-sm text-graphite max-w-md leading-relaxed">
+            {content.ui.levelSelector.subheading}
+          </p>
+        </div>
 
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {LEVEL_ORDER.map((levelKey, idx) => {
+            const item = content.ui.levelSelector.options[levelKey];
+            const isSelected = selectedLevel === levelKey;
+            const indexNum = `0${idx + 1}`;
+
+            return (
+              <button
+                key={levelKey}
+                type="button"
+                onClick={() => setSelectedLevel(levelKey)}
+                aria-pressed={isSelected}
+                className={cn(
+                  "relative text-left p-6 sm:p-7 rounded-[10px] border transition-colors cursor-pointer flex flex-col justify-between gap-5 focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2",
+                  isSelected
+                    ? "bg-[#18181B] text-chalk border-chalk/55"
+                    : "bg-[#111113] hover:bg-[#18181B] text-chalk border-white/[0.11]",
+                )}
+              >
+                {isSelected && (
                   <span
-                    className={cn(
-                      "font-mono text-xs tracking-widest",
-                      isSelected ? "text-gold-light" : "text-ink-muted",
-                    )}
-                  >
-                    {indexNum}
-                  </span>
-                  <span
-                    className={cn(
-                      "text-[11px] font-medium px-2 py-0.5 border rounded-[4px]",
-                      isSelected
-                        ? "border-gold/50 text-gold-light"
-                        : "border-lontar-border text-ink-muted",
-                    )}
-                  >
-                    {item.badge}
-                  </span>
+                    className="nv-tridatu-bar absolute top-0 left-0 right-0 h-[2px]"
+                    aria-hidden="true"
+                  />
+                )}
+
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={cn(
+                        "font-mono text-[11px] tracking-[0.14em]",
+                        isSelected ? "text-champagne font-semibold" : "text-graphite",
+                      )}
+                    >
+                      {indexNum}
+                    </span>
+                    <span
+                      className={cn(
+                        "font-mono text-[10px] uppercase tracking-[0.1em] px-2.5 py-0.5 border rounded-[4px]",
+                        isSelected
+                          ? "border-champagne/45 bg-champagne/10 text-champagne"
+                          : "border-white/[0.12] text-graphite",
+                      )}
+                    >
+                      {item.badge}
+                    </span>
+                  </div>
+
+                  <h3 className="font-display font-semibold text-2xl leading-tight text-chalk">
+                    {item.title}
+                  </h3>
+
+                  <p className="text-sm leading-relaxed text-graphite">
+                    {item.description}
+                  </p>
                 </div>
-
-                <h3 className="font-display font-semibold text-xl tracking-[-0.02em]">
-                  {item.title}
-                </h3>
 
                 <p
                   className={cn(
-                    "text-sm leading-relaxed",
-                    isSelected ? "text-parchment/85" : "text-ink-muted",
+                    "font-mono text-[11px] pt-3.5 border-t border-white/[0.09]",
+                    isSelected ? "text-champagne" : "text-champagne/85",
                   )}
                 >
-                  {item.description}
+                  {item.recommendation}
                 </p>
-              </div>
-
-              <p
-                className={cn(
-                  "text-xs font-medium pt-3 border-t",
-                  isSelected
-                    ? "border-parchment/20 text-gold-light"
-                    : "border-lontar-border text-terracotta-dark",
-                )}
-              >
-                {item.recommendation}
-              </p>
-            </button>
-          );
-        })}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

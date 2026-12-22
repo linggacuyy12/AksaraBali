@@ -2,9 +2,15 @@ export type Language = "id" | "en";
 
 export type UserLevel = "beginner" | "intermediate" | "explorer";
 
-export type ChapterId = 1 | 2 | 3 | 4 | 5;
+/** 4 Lontar Blades: 1=Wianjana, 2=Pengangge Suara, 3=Pengangge Tengenan, 4=Ujian Lontar */
+export type ChapterId = 1 | 2 | 3 | 4;
 
-export type CoreChapterId = 1 | 2 | 3 | 4;
+/** 3 Core Learning Chapters (/bab/:slug) */
+export type CoreChapterId = 1 | 2 | 3;
+
+export type ChapterSlug = "wianjana" | "pengangge-suara" | "pengangge-tengenan";
+
+export type DiagnosticCategoryId = "history" | "wianjana" | "suara" | "tengenan";
 
 export type WianjanaRow = 1 | 2 | 3 | 4;
 
@@ -16,6 +22,8 @@ export interface WianjanaChar {
   latin: string;
   phoneticId: string;
   phoneticEn: string;
+  analogyId: string;
+  analogyEn: string;
   row: WianjanaRow;
   rowLabel: string;
   noteId: string;
@@ -30,11 +38,15 @@ export interface WianjanaChar {
 
 export interface HistoryEra {
   id: string;
+  index: string;
   period: string;
   title: string;
   summary: string;
   keyArtifact: string;
   significance: string;
+  image: string;
+  imageAlt: string;
+  credit: string;
 }
 
 export interface WordExample {
@@ -95,6 +107,7 @@ export interface MultipleChoiceQuestion {
   id: string;
   type: "multiple-choice";
   chapterId: CoreChapterId;
+  diagnosticCategory: DiagnosticCategoryId;
   prompt: string;
   promptGlyph?: string;
   options: string[];
@@ -107,6 +120,7 @@ export interface ReadingQuestion {
   id: string;
   type: "reading";
   chapterId: CoreChapterId;
+  diagnosticCategory: DiagnosticCategoryId;
   prompt: string;
   balinesePrompt: string;
   correctAnswer: string;
@@ -119,7 +133,7 @@ export interface ReadingQuestion {
 
 export interface QuizAnswerRecord {
   questionId: string;
-  chapterId: CoreChapterId;
+  diagnosticCategory: DiagnosticCategoryId;
   isCorrect: boolean;
   userAnswer: string;
   selectedOptionIndex?: number;
@@ -137,33 +151,33 @@ export interface LontarBladeMeta {
   recommendedFor: UserLevel[];
   badgeLabel: string;
   shortDescription: string;
+  accentGlyphs: string;
 }
 
-export interface Chapter1Content {
-  id: 1;
-  title: string;
-  subtitle: string;
-  introHeading: string;
-  introParagraphs: string[];
+export interface HistoryContent {
+  eyebrow: string;
+  heading: string;
+  subheading: string;
   dualRoles: {
     secularTitle: string;
     secularDescription: string;
     sacredTitle: string;
     sacredDescription: string;
   };
-  historyHeading: string;
-  historyIntro: string;
+  inherentVowelTitle: string;
+  inherentVowelNote: string;
+  eraCountLabel: string;
+  artifactLabel: string;
+  significanceLabel: string;
+  prevEraLabel: string;
+  nextEraLabel: string;
   eras: HistoryEra[];
-  publicSignsHeading: string;
-  publicSignsIntro: string;
   publicExamples: PublicSignExample[];
-  quizHeading: string;
-  quizIntro: string;
-  quiz: QuizQuestion[];
 }
 
-export interface Chapter2Content {
-  id: 2;
+export interface WianjanaChapterContent {
+  id: 1;
+  slug: "wianjana";
   title: string;
   subtitle: string;
   tataTitiHeading: string;
@@ -176,17 +190,20 @@ export interface Chapter2Content {
     latinComparison: string;
     balineseComparison: string;
   };
-  memorizationTip: string;
-  summaryTakeaway: string;
+  labHeading: string;
+  labIntro: string;
   examplesHeading: string;
   examples: WordExample[];
+  publicSignsHeading: string;
+  publicSignsIntro: string;
   quizHeading: string;
   quizIntro: string;
   quiz: QuizQuestion[];
 }
 
-export interface Chapter3Content {
-  id: 3;
+export interface SuaraChapterContent {
+  id: 2;
+  slug: "pengangge-suara";
   title: string;
   subtitle: string;
   introHeading: string;
@@ -201,15 +218,20 @@ export interface Chapter3Content {
   };
   rulesHeading: string;
   rules: RuleItem[];
+  labHeading: string;
+  labIntro: string;
   examplesHeading: string;
   examples: WordExample[];
+  publicSignsHeading: string;
+  publicSignsIntro: string;
   quizHeading: string;
   quizIntro: string;
   quiz: QuizQuestion[];
 }
 
-export interface Chapter4Content {
-  id: 4;
+export interface TengenanChapterContent {
+  id: 3;
+  slug: "pengangge-tengenan";
   title: string;
   subtitle: string;
   introHeading: string;
@@ -220,21 +242,26 @@ export interface Chapter4Content {
   signs: DiacriticSign[];
   perSignRulesHeading: string;
   perSignRules: RuleItem[];
+  beginnerScopeNote: string;
+  labHeading: string;
+  labIntro: string;
   examplesHeading: string;
   examples: WordExample[];
+  publicSignsHeading: string;
+  publicSignsIntro: string;
   quizHeading: string;
   quizIntro: string;
   quiz: QuizQuestion[];
 }
 
 export interface FinalQuizContent {
-  id: 5;
+  id: 4;
   title: string;
   subtitle: string;
   introHeading: string;
   introDescription: string;
   examModeNotice: string;
-  chapterLabels: Record<CoreChapterId, string>;
+  categoryLabels: Record<DiagnosticCategoryId, { title: string; href: string }>;
   questions: QuizQuestion[];
 }
 
@@ -246,18 +273,24 @@ export interface CurriculumUiLabels {
   };
   nav: {
     home: string;
+    history: string;
     lontarMap: string;
+    lab: string;
     finalExam: string;
+    lockedDuringExam: string;
     progressLabel: string;
     languageLabel: string;
   };
   hero: {
     eyebrow: string;
-    headline: string;
-    subheadline: string;
+    line1: string;
+    line2Start: string;
+    line2Em: string;
+    description: string;
     ctaPrimary: string;
-    ctaSecondary: string;
-    openAccessNote: string;
+    ctaHistory: string;
+    ctaLab: string;
+    glyphAlt: string;
   };
   levelSelector: {
     heading: string;
@@ -283,27 +316,40 @@ export interface CurriculumUiLabels {
     minutesUnit: string;
     openBladeAction: string;
   };
+  labUi: {
+    pageEyebrow: string;
+    pageTitle: string;
+    pageSubtitle: string;
+    presetsLabel: string;
+    syllablesLabel: string;
+    addSyllable: string;
+    removeSyllable: string;
+    clearAll: string;
+    previewLabel: string;
+    phoneticLabel: string;
+    breakdownLabel: string;
+    rulesInfoLabel: string;
+    noRulesActive: string;
+    wianjanaPanelTitle: string;
+    suaraPanelTitle: string;
+    tengenanPanelTitle: string;
+    scopeTitle: string;
+    scopeBody: string;
+    maxSyllablesNote: string;
+    openFullLab: string;
+  };
   chapterUi: {
     backToMap: string;
     nextChapter: string;
     prevChapter: string;
     goToFinalQuiz: string;
-    markCompleted: string;
     completedBadge: string;
     phoneticLabel: string;
     exampleLabel: string;
-    ruleLabel: string;
-    publicSignLabel: string;
     chapterIndicator: string;
     coreMaterialHeading: string;
     implementationHeading: string;
-    positionMiddleAndEnd: string;
-    positionEndOnly: string;
-    tapVowelHint: string;
-    tapTengenanHint: string;
-    baseLetterLabel: string;
-    selectLetterHint: string;
-    ruleWarningRaLa: string;
+    labMiniBadge: string;
   };
   quizUi: {
     questionOf: string;
@@ -332,7 +378,7 @@ export interface CurriculumUiLabels {
     diagnosticSubheading: string;
     masteryBadge: string;
     needsReviewBadge: string;
-    reviewChapterAction: string;
+    reviewSectionAction: string;
     retakeExam: string;
     backToLontar: string;
     exitExam: string;
@@ -342,7 +388,6 @@ export interface CurriculumUiLabels {
     panelTitle: string;
     panelSubtitle: string;
     closeLabel: string;
-    lockedLabel: string;
   };
   footer: {
     credit: string;
@@ -353,10 +398,12 @@ export interface CurriculumUiLabels {
 export interface CurriculumContent {
   language: Language;
   ui: CurriculumUiLabels;
+  history: HistoryContent;
   blades: LontarBladeMeta[];
-  chapter1: Chapter1Content;
-  chapter2: Chapter2Content;
-  chapter3: Chapter3Content;
-  chapter4: Chapter4Content;
+  chapters: {
+    wianjana: WianjanaChapterContent;
+    "pengangge-suara": SuaraChapterContent;
+    "pengangge-tengenan": TengenanChapterContent;
+  };
   finalQuiz: FinalQuizContent;
 }

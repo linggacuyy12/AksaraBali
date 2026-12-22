@@ -8,35 +8,35 @@ export function PublicImplementationCard({
   example,
 }: PublicImplementationCardProps) {
   return (
-    <article className="border border-lontar-border bg-parchment flex flex-col justify-between">
-      {/* Clean Editorial Signboard Mock */}
-      <div className="bg-ink-deep p-4">
-        <div className="border border-gold-dark p-4 text-center space-y-2">
+    <article className="border border-white/[0.11] bg-[#111113] rounded-[10px] overflow-hidden flex flex-col justify-between">
+      {/* Recessed Obsidian Signboard Mock */}
+      <div className="bg-[#09090B] border-b border-white/[0.08] p-4">
+        <div className="border border-champagne/40 rounded-[4px] p-4 text-center space-y-2">
           <p
-            className="font-balinese text-2xl sm:text-3xl text-parchment leading-relaxed"
+            className="font-balinese text-2xl sm:text-3xl text-chalk leading-relaxed"
             lang="ban"
           >
             {example.balineseText}
           </p>
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-gold-light">
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-champagne">
             {example.latinText}
           </p>
         </div>
       </div>
 
-      {/* Specimen Metadata */}
+      {/* Archival Metadata Footer */}
       <div className="p-4 sm:p-5 space-y-2 flex-1 flex flex-col justify-between">
         <div className="space-y-1">
-          <span className="text-[11px] font-semibold uppercase tracking-wide text-terracotta-dark block">
+          <span className="text-[11px] font-semibold uppercase tracking-wide text-champagne block">
             {example.location}
           </span>
-          <h4 className="font-display font-semibold text-lg text-ink tracking-[-0.015em] leading-snug">
+          <h4 className="font-display font-semibold text-lg text-chalk tracking-[-0.015em] leading-snug">
             {example.title}
           </h4>
-          <p className="text-xs font-medium text-ink">{example.context}</p>
+          <p className="text-xs font-medium text-chalk/88">{example.context}</p>
         </div>
 
-        <p className="text-xs text-ink-muted leading-relaxed pt-2.5 border-t border-lontar-border">
+        <p className="text-xs text-graphite leading-relaxed pt-2.5 border-t border-white/[0.08]">
           {example.note}
         </p>
       </div>

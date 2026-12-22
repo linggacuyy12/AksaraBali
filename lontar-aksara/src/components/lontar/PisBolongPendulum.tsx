@@ -273,8 +273,8 @@ export function PisBolongPendulum({
 
   const tooltipLabel =
     language === "id"
-      ? "Pis Bolong — sentuh atau arahkan kursor secara halus"
-      : "Pis Bolong — gently touch or guide with cursor";
+      ? "Pis Bolong · sentuh atau arahkan kursor secara halus"
+      : "Pis Bolong · gently touch or guide with cursor";
 
   return (
     <div
@@ -291,7 +291,7 @@ export function PisBolongPendulum({
         <motion.path
           d={cordPath}
           fill="none"
-          stroke="rgba(22, 20, 18, 0.2)"
+          stroke="rgba(0, 0, 0, 0.42)"
           strokeWidth="4"
           strokeLinecap="round"
           transform="translate(1.2, 1.8)"
@@ -306,7 +306,7 @@ export function PisBolongPendulum({
         <motion.path
           d={cordPath}
           fill="none"
-          stroke="#C79E5E"
+          stroke="#DEC08A"
           strokeWidth="1.3"
           strokeDasharray="3 4"
           strokeLinecap="round"
@@ -342,7 +342,7 @@ export function PisBolongPendulum({
               : { scale: isActive ? 1.04 : 1 }
           }
           transition={{ duration: 0.25, ease: "easeOut" }}
-          className="group relative flex items-center justify-center p-2 -m-2 rounded-full touch-none cursor-grab active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-dark"
+          className="group relative flex items-center justify-center p-2 -m-2 rounded-full touch-none cursor-grab active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
         >
           <svg
             width="54"
@@ -388,11 +388,11 @@ export function PisBolongPendulum({
               y="21"
               width="12"
               height="12"
-              fill="#F5F2EB"
+              fill="#09090B"
               stroke="#6E4E25"
               strokeWidth="1.6"
             />
-            <circle cx="27" cy="21" r="2.2" fill="#59534B" />
+            <circle cx="27" cy="21" r="2.2" fill="#E6C27A" />
           </svg>
         </motion.button>
       </motion.div>

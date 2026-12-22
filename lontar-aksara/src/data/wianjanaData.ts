@@ -10,6 +10,8 @@ export const WIANJANA_DATA: WianjanaChar[] = [
     latin: "ha / a",
     phoneticId: "[ha] atau [a] halus (sering berbunyi 'a' di awal kata)",
     phoneticEn: "[ha] or glottal [a] (often silent 'h' at word start)",
+    analogyId: "seperti 'ha' pada hari, atau 'a' di awal kata",
+    analogyEn: "like 'ha' in harbor, or soft 'a' at word start",
     row: 1,
     rowLabel: "Ha – Ka",
     noteId:
@@ -29,8 +31,10 @@ export const WIANJANA_DATA: WianjanaChar[] = [
     glyph: "ᬦ",
     unicode: "U+1B26",
     latin: "na",
-    phoneticId: "[na] konsonan nasal apiko-alveolar + vokal inheren 'a'",
+    phoneticId: "[na] konsonan nasal + vokal inheren 'a'",
     phoneticEn: "[na] like 'n' in 'nah' with inherent 'a'",
+    analogyId: "seperti 'na' pada nasi",
+    analogyEn: "like 'na' in nap",
     row: 1,
     rowLabel: "Ha – Ka",
     noteId:
@@ -50,8 +54,10 @@ export const WIANJANA_DATA: WianjanaChar[] = [
     glyph: "ᬘ",
     unicode: "U+1B18",
     latin: "ca",
-    phoneticId: "[tʃa] seperti 'ca' pada kata 'cahaya'",
+    phoneticId: "[tʃa] seperti 'ca' pada cahaya",
     phoneticEn: "[tʃa] like 'cha' in 'chart' (never 'ka' or 'sa')",
+    analogyId: "seperti 'ca' pada cahaya",
+    analogyEn: "like 'cha' in charm",
     row: 1,
     rowLabel: "Ha – Ka",
     noteId:
@@ -73,6 +79,8 @@ export const WIANJANA_DATA: WianjanaChar[] = [
     latin: "ra",
     phoneticId: "[ra] getar lidah ringan + vokal 'a'",
     phoneticEn: "[ra] lightly rolled 'r' + 'a' (like Spanish 'ra')",
+    analogyId: "seperti 'ra' pada rasa",
+    analogyEn: "like rolled 'ra' in drama",
     row: 1,
     rowLabel: "Ha – Ka",
     noteId:
@@ -94,6 +102,8 @@ export const WIANJANA_DATA: WianjanaChar[] = [
     latin: "ka",
     phoneticId: "[ka] konsonan velar tak bersuara + 'a'",
     phoneticEn: "[ka] crisp unaspirated 'k' + 'a' (as in 'karma')",
+    analogyId: "seperti 'ka' pada kaca",
+    analogyEn: "like 'ka' in karma",
     row: 1,
     rowLabel: "Ha – Ka",
     noteId:
@@ -117,6 +127,8 @@ export const WIANJANA_DATA: WianjanaChar[] = [
     latin: "da",
     phoneticId: "[da] konsonan bersuara + vokal 'a'",
     phoneticEn: "[da] voiced dental-alveolar 'd' + 'a'",
+    analogyId: "seperti 'da' pada dada",
+    analogyEn: "like 'da' in dance",
     row: 2,
     rowLabel: "Da – La",
     noteId:
@@ -138,6 +150,8 @@ export const WIANJANA_DATA: WianjanaChar[] = [
     latin: "ta",
     phoneticId: "[ta] konsonan dental tak bersuara + 'a'",
     phoneticEn: "[ta] crisp unaspirated dental 't' + 'a'",
+    analogyId: "seperti 'ta' pada taman",
+    analogyEn: "like soft 'ta' in pasta",
     row: 2,
     rowLabel: "Da – La",
     noteId:
@@ -159,6 +173,8 @@ export const WIANJANA_DATA: WianjanaChar[] = [
     latin: "sa",
     phoneticId: "[sa] bunyi desis 's' + vokal 'a'",
     phoneticEn: "[sa] voiceless 's' in 'sun' + 'a'",
+    analogyId: "seperti 'sa' pada satu",
+    analogyEn: "like 'sa' in salsa",
     row: 2,
     rowLabel: "Da – La",
     noteId:
@@ -178,8 +194,10 @@ export const WIANJANA_DATA: WianjanaChar[] = [
     glyph: "ᬯ",
     unicode: "U+1B2F",
     latin: "wa",
-    phoneticId: "[wa] hampiran bibir-velar + vokal 'a'",
+    phoneticId: "[wa] hampiran bibir + vokal 'a'",
     phoneticEn: "[wa] rounded 'w' as in 'water' + 'a'",
+    analogyId: "seperti 'wa' pada warna",
+    analogyEn: "like 'wa' in water",
     row: 2,
     rowLabel: "Da – La",
     noteId:
@@ -201,6 +219,8 @@ export const WIANJANA_DATA: WianjanaChar[] = [
     latin: "la",
     phoneticId: "[la] konsonan lateral + vokal 'a'",
     phoneticEn: "[la] clear 'l' as in 'lotus' + 'a'",
+    analogyId: "seperti 'la' pada lampu",
+    analogyEn: "like 'la' in lantern",
     row: 2,
     rowLabel: "Da – La",
     noteId:
@@ -224,6 +244,8 @@ export const WIANJANA_DATA: WianjanaChar[] = [
     latin: "ma",
     phoneticId: "[ma] konsonan nasal dwibibir + vokal 'a'",
     phoneticEn: "[ma] bilabial 'm' as in 'mama' + 'a'",
+    analogyId: "seperti 'ma' pada mata",
+    analogyEn: "like 'ma' in mango",
     row: 3,
     rowLabel: "Ma – Nga",
     noteId:
@@ -243,8 +265,10 @@ export const WIANJANA_DATA: WianjanaChar[] = [
     glyph: "ᬕ",
     unicode: "U+1B15",
     latin: "ga",
-    phoneticId: "[ga] bunyi keras 'g' seperti 'gajah' + 'a'",
+    phoneticId: "[ga] bunyi keras 'g' seperti gajah + 'a'",
     phoneticEn: "[ga] hard 'g' as in 'garden' + 'a' (never 'ja')",
+    analogyId: "seperti 'ga' pada gajah",
+    analogyEn: "like hard 'ga' in garden",
     row: 3,
     rowLabel: "Ma – Nga",
     noteId:
@@ -266,6 +290,8 @@ export const WIANJANA_DATA: WianjanaChar[] = [
     latin: "ba",
     phoneticId: "[ba] konsonan dwibibir bersuara + vokal 'a'",
     phoneticEn: "[ba] voiced 'b' as in 'Bali' + 'a'",
+    analogyId: "seperti 'ba' pada Bali",
+    analogyEn: "like 'ba' in Bali",
     row: 3,
     rowLabel: "Ma – Nga",
     noteId:
@@ -285,8 +311,10 @@ export const WIANJANA_DATA: WianjanaChar[] = [
     glyph: "ᬗ",
     unicode: "U+1B17",
     latin: "nga",
-    phoneticId: "[ŋa] bunyi sengau 'ng' seperti 'ngopi' + 'a'",
+    phoneticId: "[ŋa] bunyi sengau 'ng' seperti ngopi + 'a'",
     phoneticEn: "[ŋa] nasal 'ng' as in 'singer' + 'a' (no hard 'g')",
+    analogyId: "seperti 'nga' pada ngarai",
+    analogyEn: "like 'nga' in sing-along",
     row: 3,
     rowLabel: "Ma – Nga",
     noteId:
@@ -310,6 +338,8 @@ export const WIANJANA_DATA: WianjanaChar[] = [
     latin: "pa",
     phoneticId: "[pa] konsonan dwibibir tak bersuara + 'a'",
     phoneticEn: "[pa] crisp unaspirated 'p' as in 'palm' + 'a'",
+    analogyId: "seperti 'pa' pada padi",
+    analogyEn: "like 'pa' in palm",
     row: 4,
     rowLabel: "Pa – Nya",
     noteId:
@@ -329,8 +359,10 @@ export const WIANJANA_DATA: WianjanaChar[] = [
     glyph: "ᬚ",
     unicode: "U+1B1A",
     latin: "ja",
-    phoneticId: "[dʒa] seperti 'ja' pada kata 'jalan'",
+    phoneticId: "[dʒa] seperti 'ja' pada jalan",
     phoneticEn: "[dʒa] like 'ja' in 'jar'",
+    analogyId: "seperti 'ja' pada jalan",
+    analogyEn: "like 'ja' in jasmine",
     row: 4,
     rowLabel: "Pa – Nya",
     noteId:
@@ -352,6 +384,8 @@ export const WIANJANA_DATA: WianjanaChar[] = [
     latin: "ya",
     phoneticId: "[ja] semivokal palatal + vokal 'a'",
     phoneticEn: "[ja] 'ya' as in 'yard'",
+    analogyId: "seperti 'ya' pada yakin",
+    analogyEn: "like 'ya' in yard",
     row: 4,
     rowLabel: "Pa – Nya",
     noteId:
@@ -371,8 +405,10 @@ export const WIANJANA_DATA: WianjanaChar[] = [
     glyph: "ᬜ",
     unicode: "U+1B1C",
     latin: "nya",
-    phoneticId: "[ɲa] bunyi sengau palatal 'ny' seperti 'nyanyi' + 'a'",
+    phoneticId: "[ɲa] bunyi sengau palatal 'ny' seperti nyanyi + 'a'",
     phoneticEn: "[ɲa] palatal 'ny' as in 'canyon' or Spanish 'ñ' + 'a'",
+    analogyId: "seperti 'nya' pada nyanyi",
+    analogyEn: "like 'nya' in canyon",
     row: 4,
     rowLabel: "Pa – Nya",
     noteId:

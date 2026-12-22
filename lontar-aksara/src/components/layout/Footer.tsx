@@ -1,41 +1,110 @@
+import { ArrowUp, Lock } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useLanguage } from "@/context/LanguageContext";
+import { useLearning } from "@/context/LearningContext";
 
 export function Footer() {
-  const { content } = useLanguage();
+  const { language, content } = useLanguage();
+  const { isExamActive } = useLearning();
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
-    <footer className="border-t border-lontar-border bg-parchment-warm/40 mt-16">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
-        <div className="space-y-2">
+    <footer className="nv-flow-footer border-t border-white/[0.07] text-chalk">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+        <div className="space-y-3">
           <div className="flex items-center gap-2.5">
-            <span className="font-display font-semibold text-lg tracking-[-0.025em] text-ink">
+            <img
+              src="/images/logo-mark.png"
+              alt=""
+              width={28}
+              height={28}
+              className="w-7 h-7 object-contain shrink-0"
+            />
+            <span className="font-display text-2xl text-chalk leading-none">
               {content.ui.brand.name}
             </span>
-            <span className="font-balinese text-base text-ink-muted" lang="ban">
+            <span className="font-balinese text-base text-champagne" lang="ban">
               ᬦᬯᬓ᭄ᬱᬭ
             </span>
           </div>
-          <p className="text-xs text-ink-muted leading-relaxed">
+          <p className="text-xs text-graphite leading-relaxed max-w-xs">
             {content.ui.footer.credit}
           </p>
         </div>
 
-        <div className="space-y-1.5">
-          <p className="text-xs font-semibold text-ink">
-            {content.ui.brand.tagline}
-          </p>
-          <p className="text-xs text-ink-muted leading-relaxed">
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[11px] uppercase tracking-[0.14em] text-chalk/90">
+            <Link
+              to="/"
+              state={{ scrollTo: "sejarah" }}
+              className="hover:text-champagne transition-colors"
+            >
+              {content.ui.nav.history}
+            </Link>
+            <Link
+              to="/"
+              state={{ scrollTo: "kertu-aksara" }}
+              className="hover:text-champagne transition-colors"
+            >
+              {language === "en" ? "Name Card" : "Kertu Aksara"}
+            </Link>
+            <Link
+              to="/"
+              state={{ scrollTo: "peta-lontar" }}
+              className="hover:text-champagne transition-colors"
+            >
+              {content.ui.nav.lontarMap}
+            </Link>
+            {isExamActive ? (
+              <span
+                aria-disabled="true"
+                title={content.ui.nav.lockedDuringExam}
+                className="inline-flex items-center gap-1.5 text-graphite/70 cursor-not-allowed select-none"
+              >
+                <Lock className="w-3 h-3 text-champagne" aria-hidden="true" />
+                <span>{content.ui.nav.lab}</span>
+              </span>
+            ) : (
+              <Link
+                to="/lab"
+                className="hover:text-champagne transition-colors"
+              >
+                {content.ui.nav.lab}
+              </Link>
+            )}
+            <Link
+              to="/ujian"
+              className="hover:text-champagne transition-colors"
+            >
+              {content.ui.nav.finalExam}
+            </Link>
+          </div>
+          <p className="text-xs text-graphite leading-relaxed">
             {content.ui.footer.storageNote}
           </p>
         </div>
 
-        <div className="space-y-1.5 md:text-right">
-          <p className="text-xs font-semibold text-terracotta-dark">
+        <div className="space-y-3 md:text-right flex flex-col md:items-end">
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] font-medium text-champagne">
             {content.ui.brand.competitionContext}
           </p>
-          <p className="font-mono text-xs text-ink-muted">
-            Unicode Balinese · U+1B00–U+1B7F
-          </p>
+          <div className="flex items-center gap-3">
+            <p className="font-mono text-[11px] text-graphite">
+              Unicode Balinese · U+1B00–U+1B7F
+            </p>
+            <button
+              type="button"
+              onClick={scrollToTop}
+              aria-label={language === "id" ? "Kembali ke atas" : "Back to top"}
+              title={language === "id" ? "Kembali ke atas" : "Back to top"}
+              className="inline-flex items-center justify-center w-9 h-9 border border-white/[0.14] rounded-[4px] bg-obsidian-surface text-chalk hover:border-champagne hover:text-champagne transition-colors cursor-pointer"
+            >
+              <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </div>
     </footer>

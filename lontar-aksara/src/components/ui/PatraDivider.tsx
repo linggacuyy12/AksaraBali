@@ -7,18 +7,18 @@ interface PatraDividerProps {
 export function PatraDivider({ className }: PatraDividerProps) {
   return (
     <div
-      className={cn("relative w-full flex items-center justify-center py-6", className)}
+      className={cn("relative w-full flex items-center justify-center gap-4 py-6", className)}
       aria-hidden="true"
     >
-      <div className="h-[1px] w-full bg-lontar-border" />
-      <div className="bg-parchment px-4 flex-shrink-0">
+      <div className="h-[1px] flex-1 bg-white/[0.1]" />
+      <div className="flex-shrink-0">
         <svg
           width="56"
           height="20"
           viewBox="0 0 56 20"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="text-gold-dark"
+          className="text-champagne/80"
         >
           <path
             d="M2 10H16C19 10 21 4 25 4C27.5 4 28 7 28 10C28 13 28.5 16 31 16C35 16 37 10 40 10H54"
@@ -41,7 +41,7 @@ export function PatraDivider({ className }: PatraDividerProps) {
           <circle cx="28" cy="10" r="1.5" fill="currentColor" />
         </svg>
       </div>
-      <div className="h-[1px] w-full bg-lontar-border" />
+      <div className="h-[1px] flex-1 bg-white/[0.1]" />
     </div>
   );
 }

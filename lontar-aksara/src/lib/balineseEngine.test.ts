@@ -1,0 +1,143 @@
+import { describe, expect, it } from "vitest";
+import {
+  canAddSyllable,
+  composeWord,
+  transliterateLatinToBalinese,
+  updateSyllable,
+  type SyllableInput,
+} from "@/lib/balineseEngine";
+
+describe("balineseEngine", () => {
+  it("substitutes ra + pepet into Ra Repa (ᬋ) for rega", () => {
+    const res = composeWord([
+      { wianjanaId: "ra", suaraId: "e_pepet", tengenanId: "none" },
+      { wianjanaId: "ga", suaraId: "a", tengenanId: "none" },
+    ]);
+    expect(res.balineseText).toBe("ᬋᬕ");
+    expect(res.latinText.toLowerCase()).toBe("rega");
+    expect(res.activeRules.some((r) => r.id === "ra_repa")).toBe(true);
+  });
+
+  it("substitutes la + pepet into La Lenga (ᬍ) for lega", () => {
+    const res = composeWord([
+      { wianjanaId: "la", suaraId: "e_pepet", tengenanId: "none" },
+      { wianjanaId: "ga", suaraId: "a", tengenanId: "none" },
+    ]);
+    expect(res.balineseText).toBe("ᬍᬕ");
+    expect(res.latinText.toLowerCase()).toBe("lega");
+    expect(res.activeRules.some((r) => r.id === "la_lenga")).toBe(true);
+  });
+
+  it("uses single Unicode codepoint U+1B40 (ᭀ) for Taleng Tedong in kopi", () => {
+    const res = composeWord([
+      { wianjanaId: "ka", suaraId: "o", tengenanId: "none" },
+      { wianjanaId: "pa", suaraId: "i", tengenanId: "none" },
+    ]);
+    expect(res.balineseText).toBe("ᬓᭀᬧᬶ");
+    expect(res.balineseText.includes("\u1B40")).toBe(true);
+    expect(res.balineseText.includes("\u1B3E\u1B35")).toBe(false);
+  });
+
+  it("supports surang (-r) at word-final (pasar) and mid-word (kursi)", () => {
+    const pasar = composeWord([
+      { wianjanaId: "pa", suaraId: "a", tengenanId: "none" },
+      { wianjanaId: "sa", suaraId: "a", tengenanId: "r" },
+    ]);
+    expect(pasar.balineseText).toBe("ᬧᬲᬃ");
+    expect(pasar.latinText.toLowerCase()).toBe("pasar");
+
+    const kursi = composeWord([
+      { wianjanaId: "ka", suaraId: "u", tengenanId: "r" },
+      { wianjanaId: "sa", suaraId: "i", tengenanId: "none" },
+    ]);
+    expect(kursi.balineseText).toBe("ᬓᬸᬃᬲᬶ");
+    expect(kursi.latinText.toLowerCase()).toBe("kursi");
+  });
+
+  it("applies bisah (-h) for sawah", () => {
+    const res = composeWord([
+      { wianjanaId: "sa", suaraId: "a", tengenanId: "none" },
+      { wianjanaId: "wa", suaraId: "a", tengenanId: "h" },
+    ]);
+    expect(res.balineseText).toBe("ᬲᬯᬄ");
+    expect(res.latinText.toLowerCase()).toBe("sawah");
+  });
+
+  it("applies adeg-adeg (᭄) for kapal", () => {
+    const res = composeWord([
+      { wianjanaId: "ka", suaraId: "a", tengenanId: "none" },
+      { wianjanaId: "pa", suaraId: "a", tengenanId: "none" },
+      { wianjanaId: "la", suaraId: "a", tengenanId: "adeg" },
+    ]);
+    expect(res.balineseText).toBe("ᬓᬧᬮ᭄");
+    expect(res.latinText.toLowerCase()).toBe("kapal");
+  });
+
+  it("auto-resets vowel to 'a' when selecting adeg-adeg", () => {
+    const initial: SyllableInput[] = [
+      { wianjanaId: "ka", suaraId: "a", tengenanId: "none" },
+      { wianjanaId: "ta", suaraId: "i", tengenanId: "none" },
+    ];
+    const { next, notice } = updateSyllable(initial, 1, { tengenanId: "adeg" });
+    expect(next[1].suaraId).toBe("a");
+    expect(next[1].tengenanId).toBe("adeg");
+    expect(notice?.id).toBe("adeg_no_vowel");
+  });
+
+  it("prevents adding a syllable after cecek, bisah, or adeg-adeg", () => {
+    expect(
+      canAddSyllable([{ wianjanaId: "pa", suaraId: "a", tengenanId: "ng" }]).allowed,
+    ).toBe(false);
+    expect(
+      canAddSyllable([{ wianjanaId: "sa", suaraId: "a", tengenanId: "h" }]).allowed,
+    ).toBe(false);
+    expect(
+      canAddSyllable([{ wianjanaId: "la", suaraId: "a", tengenanId: "adeg" }]).allowed,
+    ).toBe(false);
+
+    expect(
+      canAddSyllable([{ wianjanaId: "ka", suaraId: "u", tengenanId: "r" }]).allowed,
+    ).toBe(true);
+    expect(
+      canAddSyllable([{ wianjanaId: "ba", suaraId: "a", tengenanId: "none" }]).allowed,
+    ).toBe(true);
+  });
+});
+
+describe("transliterateLatinToBalinese", () => {
+  it("transliterates classic Balinese names accurately", () => {
+    expect(transliterateLatinToBalinese("Putu").balineseText).toBe("ᬧᬸᬢᬸ");
+    expect(transliterateLatinToBalinese("Made").balineseText).toBe("ᬫᬤᬾ");
+    expect(transliterateLatinToBalinese("Nyoman").balineseText).toBe("ᬜᭀᬫᬦ᭄");
+    expect(transliterateLatinToBalinese("Ketut").balineseText).toBe("ᬓᭂᬢᬸᬢ᭄");
+    expect(transliterateLatinToBalinese("Ayu").balineseText).toBe("ᬳᬬᬸ");
+  });
+
+  it("handles surang, bisah, cecek, and internal pepet rules", () => {
+    expect(transliterateLatinToBalinese("Surya").balineseText).toBe("ᬲᬸᬃᬬ");
+    expect(transliterateLatinToBalinese("Luh").balineseText).toBe("ᬮᬸᬄ");
+    expect(transliterateLatinToBalinese("Rahajeng").balineseText).toBe("ᬭᬳᬚᭂᬂ");
+    expect(transliterateLatinToBalinese("Kerta").balineseText).toBe("ᬓᭂᬃᬢ");
+  });
+
+  it("applies Ra Repa and La Lenga for weak re/le syllables", () => {
+    expect(transliterateLatinToBalinese("Rega").balineseText).toBe("ᬋᬕ");
+    expect(transliterateLatinToBalinese("Lega").balineseText).toBe("ᬍᬕ");
+  });
+
+  it("preserves spaces for multi-word phrases and adapts loan letters", () => {
+    const multi = transliterateLatinToBalinese("Putu Ayu");
+    expect(multi.balineseText).toBe("ᬧᬸᬢᬸ ᬳᬬᬸ");
+
+    const adapted = transliterateLatinToBalinese("Fani");
+    expect(adapted.hasAdaptedLetter).toBe(true);
+    expect(adapted.balineseText).toBe("ᬧᬦᬶ");
+  });
+
+  it("inserts ya/wa vowel glides after i and u, keeping ha bridge after a", () => {
+    expect(transliterateLatinToBalinese("Biu").balineseText).toBe("ᬩᬶᬬᬸ");
+    expect(transliterateLatinToBalinese("Dian").balineseText).toBe("ᬤᬶᬬᬦ᭄");
+    expect(transliterateLatinToBalinese("Tua").balineseText).toBe("ᬢᬸᬯ");
+    expect(transliterateLatinToBalinese("Mai").balineseText).toBe("ᬫᬳᬶ");
+  });
+});

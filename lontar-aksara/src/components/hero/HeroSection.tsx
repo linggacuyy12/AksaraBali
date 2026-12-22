@@ -1,247 +1,300 @@
-import { useId, useRef } from "react";
+import { memo, useCallback, useMemo, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowDown, BookOpen, Compass, Layers } from "lucide-react";
+import { LontarSunbeam } from "@/components/hero/LontarSunbeam";
 import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-} from "framer-motion";
-import { ArrowDown } from "lucide-react";
+  LontarBoard,
+  LontarDock,
+  PresetPicker,
+} from "@/components/hero/LontarWorkbench";
+import {
+  DEFAULT_PRESET_ID,
+  WORKBENCH_PRESETS,
+  resolveWorkbenchSyllables,
+} from "@/components/hero/workbenchData";
 import { useLanguage } from "@/context/LanguageContext";
+import { useLearning } from "@/context/LearningContext";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { cn } from "@/lib/utils";
 
-const HERO_COPY = {
-  id: {
-    eyebrow: "[ NAVAKSARA // BALI HERITAGE ]",
-    line1: "Aksara yang",
-    line2Start: "hidup",
-    line2Em: "kembali",
-    description:
-      "Pelajari 18 aksara Wianjana, pengangge suara, dan kaidah pasang aksara Bali melalui pengalaman lontar digital yang interaktif dan terbuka.",
-    cta: "JELAJAHI LONTAR",
-    scrollHint: "GULIR KE LONTAR",
-    glyphAlt: "Siluet Aksara Bali Ha bermask karya Baligrafi",
-  },
-  en: {
-    eyebrow: "[ NAVAKSARA // BALI HERITAGE ]",
-    line1: "Heritage",
-    line2Start: "that",
-    line2Em: "moves",
-    description:
-      "Explore the 18 Wianjana syllables, vocal diacritics, and Balinese orthography through an open, tactile digital lontar experience.",
-    cta: "EXPLORE LONTAR",
-    scrollHint: "SCROLL TO ENTER",
-    glyphAlt: "Balinese script Ha silhouette masked with Baligrafi artwork",
-  },
-} as const;
+const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
-const HA_GLYPH_PROPS = {
-  x: 240,
-  y: 198,
-  textAnchor: "middle" as const,
-  dominantBaseline: "central" as const,
-  fontFamily: "'Noto Sans Balinese', sans-serif",
-  fontWeight: 700,
-  fontSize: 232,
-  strokeLinejoin: "round" as const,
-  strokeLinecap: "round" as const,
-  paintOrder: "stroke fill",
-  lang: "ban",
-};
+function lineReveal(index: number, go: boolean) {
+  return {
+    initial: { y: "108%" },
+    animate: { y: go ? "0%" : "108%" },
+    transition: { delay: 0.14 + index * 0.1, duration: 0.72, ease: EASE_OUT },
+  };
+}
+
+function fadeUp(delay: number, go: boolean) {
+  return {
+    initial: { opacity: 0, y: 14 },
+    animate: go ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 },
+    transition: { delay, duration: 0.6, ease: EASE_OUT },
+  };
+}
+
+function RollingLine({ text, delay }: { text: string; delay: number }) {
+  const words = text.split(" ");
+
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.span key={text} className="inline-flex flex-wrap gap-x-[0.26em]">
+        {words.map((word, wIdx) => {
+          const offset = words
+            .slice(0, wIdx)
+            .reduce((sum, prev) => sum + prev.length, 0);
+          return (
+            <span key={`${word}-${wIdx}`} className="inline-block whitespace-nowrap">
+              {word.split("").map((char, cIdx) => {
+                const idx = offset + cIdx;
+                return (
+                  <motion.span
+                    key={`${char}-${cIdx}`}
+                    initial={{ y: "110%" }}
+                    animate={{
+                      y: "0%",
+                      transition: { delay: delay + idx * 0.025, duration: 0.45, ease: EASE_OUT },
+                    }}
+                    exit={{
+                      y: "-110%",
+                      transition: { delay: idx * 0.015, duration: 0.22, ease: [0.55, 0, 1, 0.45] },
+                    }}
+                    className="inline-block"
+                  >
+                    <span className="nv-letter">{char}</span>
+                  </motion.span>
+                );
+              })}
+            </span>
+          );
+        })}
+      </motion.span>
+    </AnimatePresence>
+  );
+}
+
+interface VerifiedFactRowProps {
+  language: "id" | "en";
+}
+
+const VerifiedFactRow = memo(function VerifiedFactRow({ language }: VerifiedFactRowProps) {
+  const facts =
+    language === "en"
+      ? [
+          { icon: BookOpen, label: "18 Wianjana Syllables" },
+          { icon: Layers, label: "4 Lontar Blades" },
+          { icon: Compass, label: "Open Syllable Lab" },
+        ]
+      : [
+          { icon: BookOpen, label: "18 Aksara Wianjana" },
+          { icon: Layers, label: "4 Bilah Lontar" },
+          { icon: Compass, label: "Lab Suku Kata Terbuka" },
+        ];
+
+  return (
+    <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[12.5px] text-graphite">
+      {facts.map(({ icon: Icon, label }) => (
+        <li key={label} className="flex items-center gap-1.5">
+          <Icon className="size-[15px] text-champagne" strokeWidth={1.65} aria-hidden="true" />
+          <span>{label}</span>
+        </li>
+      ))}
+    </ul>
+  );
+});
 
 interface HeroSectionProps {
   onExplore: () => void;
+  onReadHistory: () => void;
+  opened: boolean;
 }
 
-export function HeroSection({ onExplore }: HeroSectionProps) {
-  const { language } = useLanguage();
-  const isDesktop = useMediaQuery("(min-width: 768px)");
-  const reduce = Boolean(useReducedMotion());
-  const containerRef = useRef<HTMLElement | null>(null);
+export function HeroSection({ onExplore, onReadHistory, opened }: HeroSectionProps) {
+  const { language, content } = useLanguage();
+  const { isExamActive } = useLearning();
+  const reduceMotion = Boolean(useReducedMotion());
+  const finePointer = useMediaQuery("(hover: hover) and (pointer: fine)");
 
-  const uid = useId().replace(/:/g, "");
-  const maskId = `ha-mask-${uid}`;
-  const fallbackId = `ha-fallback-${uid}`;
-  const t = HERO_COPY[language];
+  const defaultPreset =
+    WORKBENCH_PRESETS.find((item) => item.id === DEFAULT_PRESET_ID) ?? WORKBENCH_PRESETS[0];
 
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end end"],
-  });
+  const [presetId, setPresetId] = useState<string>(defaultPreset.id);
+  const [selectedTiles, setSelectedTiles] = useState<string[]>(defaultPreset.tiles);
+  const [hoveredTile, setHoveredTile] = useState<string | null>(null);
+  const [peekPresetId, setPeekPresetId] = useState<string | null>(null);
 
-  const progress = useSpring(scrollYProgress, {
-    stiffness: 110,
-    damping: 24,
-    mass: 0.35,
-  });
+  const preset =
+    WORKBENCH_PRESETS.find((item) => item.id === presetId) ?? WORKBENCH_PRESETS[0];
+  const preview = peekPresetId
+    ? (WORKBENCH_PRESETS.find((item) => item.id === peekPresetId) ?? null)
+    : null;
 
-  const sideOpacity = useTransform(progress, [0, 0.35], [1, 0]);
-  const leftX = useTransform(progress, [0, 0.35], [0, -40]);
-  const rightX = useTransform(progress, [0, 0.35], [0, 40]);
-  const glyphScale = useTransform(progress, [0.05, 0.85], [1, isDesktop ? 12 : 6]);
-  const glyphOpacity = useTransform(progress, [0.7, 0.98], [1, 0]);
-  const photoScale = useTransform(progress, [0.05, 0.85], [1.18, 0.96]);
+  const customised =
+    selectedTiles.length !== preset.tiles.length ||
+    selectedTiles.some((id) => !preset.tiles.includes(id));
+
+  const syllables = useMemo(
+    () => resolveWorkbenchSyllables(presetId, selectedTiles, customised),
+    [presetId, selectedTiles, customised],
+  );
+
+  const handlePickPreset = useCallback((id: string) => {
+    const next = WORKBENCH_PRESETS.find((item) => item.id === id);
+    if (!next) return;
+    setPresetId(id);
+    setSelectedTiles(next.tiles);
+    setPeekPresetId(null);
+  }, []);
+
+  const handleToggleTile = useCallback((id: string) => {
+    setSelectedTiles((current) =>
+      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
+    );
+  }, []);
+
+  const handleRemoveTile = useCallback((id: string) => {
+    setSelectedTiles((current) => current.filter((item) => item !== id));
+  }, []);
+
+  const handleReset = useCallback(() => {
+    setSelectedTiles(preset.tiles);
+  }, [preset.tiles]);
+
+  const titleLines = language === "en" ? preset.titleEn : preset.titleId;
+  const lastLineIndex = titleLines.length - 1;
+  const heroCopy = content.ui.hero;
 
   return (
     <section
-      ref={containerRef}
       aria-label="Navaksara Hero"
-      className="relative -mt-16 h-[160vh] md:h-[220vh] bg-[#F5F2EB] select-none"
+      className="nv-hero-root relative isolate -mt-16 pt-16 bg-obsidian text-chalk overflow-x-clip"
     >
-      <div className="sticky top-0 h-screen overflow-hidden flex flex-col justify-between pt-16 bg-[#F5F2EB]">
-        {/* Subtle dot-grid texture in negative space */}
-        <motion.div
-          aria-hidden="true"
-          style={{
-            opacity: reduce ? 1 : sideOpacity,
-            backgroundImage:
-              "radial-gradient(rgba(138, 99, 56, 0.28) 1px, transparent 1px)",
-            backgroundSize: "28px 28px",
-          }}
-          className="absolute inset-0 pointer-events-none"
-        />
+      <LontarSunbeam
+        reduceMotion={reduceMotion}
+        finePointer={finePointer}
+        lit={opened}
+      />
 
-        {/* 3-Zone Editorial Grid */}
-        <div className="relative z-10 flex-1 flex items-center w-full">
-          <div className="w-full max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-12 py-4 md:py-0">
-            <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 sm:gap-8 lg:gap-12">
-              {/* Zone 1: Headline */}
-              <motion.div
-                style={{
-                  opacity: reduce ? 1 : sideOpacity,
-                  x: reduce ? 0 : leftX,
-                  willChange: "transform, opacity",
-                }}
-                className="flex flex-col items-start text-left"
-              >
-                <p className="font-hero-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#59534B] mb-3 md:mb-4">
-                  {t.eyebrow}
-                </p>
-                <h1 className="font-hero-display font-extrabold text-[clamp(2.4rem,8vw,3.1rem)] md:text-[clamp(2.75rem,4.8vw,4.75rem)] leading-[0.95] tracking-[-0.04em] text-[#161412]">
-                  <span className="block">{t.line1}</span>
-                  <span className="block">
-                    {t.line2Start}{" "}
-                    <em className="italic font-bold">{t.line2Em}</em>
-                    <span className="text-[#B85A3A]">.</span>
-                  </span>
-                </h1>
-              </motion.div>
+      {/* Quiet architectural guide hairlines */}
+      <div
+        aria-hidden="true"
+        className="nv-arch-grid-dark pointer-events-none absolute inset-0 max-w-7xl mx-auto z-0"
+      />
 
-              {/* Zone 2: Masked Aksara Bali "Ha" (ᬳ) + Baligrafi */}
-              <motion.div
-                style={{
-                  scale: reduce ? 1 : glyphScale,
-                  opacity: reduce ? 1 : glyphOpacity,
-                  transformOrigin: "50% 50%",
-                  willChange: "transform, opacity",
-                }}
-                className="mx-auto w-[240px] sm:w-[270px] md:w-[350px] lg:w-[410px] xl:w-[440px] aspect-[480/380] pointer-events-none"
-              >
-                <svg
-                  viewBox="0 0 480 380"
-                  className="w-full h-full overflow-visible"
-                  role="img"
-                  aria-label={t.glyphAlt}
+      {/* Seamless feathered melt into #sejarah (#0A0A0C) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-[#0A0A0C] z-0"
+      />
+
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)] lg:items-center gap-10 lg:gap-12 xl:gap-14 py-10 md:py-12 lg:min-h-[100svh] lg:py-8">
+        {/* Left Column: Rolling Editorial Headline & Actions */}
+        <div className="flex min-w-0 flex-col">
+          <motion.p
+            {...fadeUp(0.08, opened)}
+            className="font-mono text-[11px] font-medium tracking-[0.18em] uppercase text-graphite flex items-center gap-3"
+          >
+            <span aria-hidden="true" className="nv-tridatu-bar block h-[2px] w-8 shrink-0" />
+            <span>{heroCopy.eyebrow}</span>
+          </motion.p>
+
+          <h1 className="font-hero font-semibold text-[clamp(2.15rem,7.2vw,3.1rem)] lg:text-[clamp(2.35rem,3.6vw,3.55rem)] leading-[1.02] tracking-[-0.038em] text-chalk mt-5">
+            <span className="sr-only">{titleLines.join(" ")}</span>
+            {titleLines.map((line, index) => (
+              <span key={index} aria-hidden="true" className="nv-mask block">
+                <motion.span
+                  {...lineReveal(index, opened)}
+                  className={cn("block", index === lastLineIndex && "text-champagne")}
                 >
-                  <defs>
-                    <linearGradient id={fallbackId} x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#DEC08A" />
-                      <stop offset="52%" stopColor="#C79E5E" />
-                      <stop offset="100%" stopColor="#9C7332" />
-                    </linearGradient>
+                  <RollingLine text={line} delay={index * 0.08} />
+                </motion.span>
+              </span>
+            ))}
+          </h1>
 
-                    <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="480" height="380">
-                      <rect width="480" height="380" fill="black" />
-                      <text {...HA_GLYPH_PROPS} fill="white" stroke="white" strokeWidth={15}>
-                        ᬳ
-                      </text>
-                    </mask>
-                  </defs>
+          <motion.p
+            {...fadeUp(0.45, opened)}
+            className="mt-6 max-w-[30rem] text-[15.5px] sm:text-[16.5px] leading-[1.68] text-graphite"
+          >
+            {heroCopy.description}
+          </motion.p>
 
-                  {/* Outer crisp contour + soft shadow */}
-                  <text
-                    {...HA_GLYPH_PROPS}
-                    fill="#161412"
-                    stroke="#161412"
-                    strokeWidth={18}
-                    style={{ filter: "drop-shadow(0 18px 28px rgba(22, 20, 18, 0.16))" }}
-                  >
-                    ᬳ
-                  </text>
+          <motion.div
+            {...fadeUp(0.56, opened)}
+            className="mt-8 flex flex-wrap items-center gap-4"
+          >
+            <button
+              type="button"
+              onClick={onExplore}
+              className="nv-sheen group relative inline-flex h-12 items-center gap-2.5 overflow-hidden rounded-[4px] bg-chalk px-6 font-mono text-[11.5px] font-semibold uppercase tracking-[0.14em] text-obsidian transition-colors duration-250 hover:bg-champagne cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
+            >
+              <span className="relative">{heroCopy.ctaPrimary}</span>
+              <ArrowDown
+                className="relative size-4 transition-transform duration-250 group-hover:translate-y-0.5"
+                aria-hidden="true"
+              />
+            </button>
 
-                  {/* Masked Baligrafi artwork + golden fallback */}
-                  <g mask={`url(#${maskId})`}>
-                    <rect width="480" height="380" fill={`url(#${fallbackId})`} />
-                    <motion.g
-                      style={{
-                        scale: reduce ? 1.1 : photoScale,
-                        transformOrigin: "240px 190px",
-                        willChange: "transform",
-                      }}
-                    >
-                      <image
-                        href="/images/baligrafi.jpg"
-                        x="-20"
-                        y="-10"
-                        width="520"
-                        height="400"
-                        preserveAspectRatio="xMidYMid slice"
-                        style={{ filter: "contrast(1.12) saturate(1.08) brightness(0.96)" }}
-                      />
-                    </motion.g>
-                    <rect width="480" height="380" fill="#161412" fillOpacity="0.08" />
-                  </g>
-                </svg>
-              </motion.div>
+            <button
+              type="button"
+              onClick={onReadHistory}
+              className="nv-bracket-btn h-12 font-mono text-[11.5px] font-medium uppercase tracking-[0.14em] text-chalk/85 hover:text-chalk cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
+            >
+              {heroCopy.ctaHistory}
+            </button>
+          </motion.div>
 
-              {/* Zone 3: Description + Architectural CTA */}
-              <motion.div
-                style={{
-                  opacity: reduce ? 1 : sideOpacity,
-                  x: reduce ? 0 : rightX,
-                  willChange: "transform, opacity",
-                }}
-                className="flex flex-col items-start md:items-end text-left md:text-right"
-              >
-                <p className="font-hero-display text-[15px] sm:text-[16px] leading-[1.6] text-[#4A443D] max-w-[330px] mb-5 md:mb-6">
-                  {t.description}
-                </p>
-                <button
-                  type="button"
-                  onClick={onExplore}
-                  className="group inline-flex items-stretch bg-[#161412] text-[#F5F2EB] rounded-[4px] overflow-hidden border border-[#161412] transition-colors duration-200 hover:bg-[#24201C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B85A3A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F2EB] cursor-pointer"
-                >
-                  <span className="font-hero-mono text-[11px] sm:text-xs font-medium uppercase tracking-[0.14em] px-5 py-3.5 flex items-center">
-                    {t.cta}
-                  </span>
-                  <span className="w-11 bg-[#B85A3A] text-[#F5F2EB] flex items-center justify-center transition-colors duration-200 group-hover:bg-[#9A462A]">
-                    <ArrowDown className="w-4 h-4 transition-transform duration-200 group-hover:translate-y-0.5" />
-                  </span>
-                </button>
-              </motion.div>
-            </div>
-          </div>
+          <motion.div {...fadeUp(0.68, opened)} className="mt-10 hidden lg:block">
+            <VerifiedFactRow language={language} />
+          </motion.div>
         </div>
 
-        {/* Minimalist Bottom Scroll Indicator */}
-        <motion.div
-          aria-hidden="true"
-          style={{ opacity: reduce ? 1 : sideOpacity }}
-          className="relative z-10 pb-5 md:pb-6 flex flex-col items-center gap-2 pointer-events-none"
-        >
-          <span className="font-hero-mono text-[10px] uppercase tracking-[0.18em] text-[#59534B]">
-            {t.scrollHint}
-          </span>
-          <div className="relative w-px h-6 bg-[#D4CBB8] overflow-hidden">
-            {!reduce && (
-              <motion.span
-                className="absolute top-0 left-0 w-full h-3 bg-[#B85A3A]"
-                animate={{ y: ["-100%", "220%"] }}
-                transition={{ duration: 1.7, repeat: Number.POSITIVE_INFINITY, ease: "easeInOut" }}
-              />
-            )}
-          </div>
-        </motion.div>
+        {/* Right Column: Interactive Meja Nyurat Lontar Workbench */}
+        <div className="flex w-full min-w-0 flex-col gap-3.5">
+          <motion.div {...fadeUp(0.24, opened)}>
+            <PresetPicker
+              language={language}
+              active={presetId}
+              hoveredTile={hoveredTile}
+              onPick={handlePickPreset}
+              onPeek={setPeekPresetId}
+            />
+          </motion.div>
+
+          <motion.div {...fadeUp(0.36, opened)}>
+            <LontarBoard
+              language={language}
+              presetId={presetId}
+              selectedTiles={selectedTiles}
+              preview={preview}
+              hoveredTile={hoveredTile}
+              finePointer={finePointer}
+              reduceMotion={reduceMotion}
+              opened={opened}
+              onToggleTile={handleToggleTile}
+              onHoverTile={setHoveredTile}
+            />
+          </motion.div>
+
+          <motion.div {...fadeUp(0.54, opened)}>
+            <LontarDock
+              language={language}
+              preset={preset}
+              selectedTiles={selectedTiles}
+              syllables={syllables}
+              customised={customised}
+              isExamActive={isExamActive}
+              onRemoveTile={handleRemoveTile}
+              onReset={handleReset}
+            />
+          </motion.div>
+        </div>
+
+        <div className="lg:hidden">
+          <VerifiedFactRow language={language} />
+        </div>
       </div>
     </section>
   );

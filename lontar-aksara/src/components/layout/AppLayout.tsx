@@ -11,25 +11,24 @@ interface LocationState {
 
 export function AppLayout() {
   const location = useLocation();
-  const { isExamMode, setExamMode } = useLearning();
-  const isHome = location.pathname === "/";
+  const { isExamActive, setExamActive } = useLearning();
 
   useEffect(() => {
     const state = location.state as LocationState | null;
-    if (!state?.scrollTo) {
+    if (!state?.scrollTo && !location.hash) {
       window.scrollTo(0, 0);
     }
-  }, [location.pathname, location.state]);
+  }, [location.pathname, location.state, location.hash]);
 
   useEffect(() => {
-    if (isExamMode && location.pathname !== "/final-quiz") {
-      setExamMode(false);
+    if (isExamActive && location.pathname !== "/ujian") {
+      setExamActive(false);
     }
-  }, [isExamMode, location.pathname, setExamMode]);
+  }, [isExamActive, location.pathname, setExamActive]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-parchment text-ink">
-      {isHome && <Navbar />}
+    <div className="min-h-screen flex flex-col bg-sanggar text-cream">
+      <Navbar />
       <div className="flex-1 flex flex-col">
         <Outlet />
       </div>

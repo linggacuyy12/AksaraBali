@@ -1,7 +1,15 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Noto Sans Balinese Local";
+  src: url("/fonts/NotoSansBalinese-Regular.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme {
-  /* Navaksara WCAG Color Tokens */
+  /* Navaksara PRD WCAG Palette Tokens (preserved for golden lontar blades) */
   --color-parchment: #F5F2EB;
   --color-parchment-warm: #EAE3D5;
   --color-lontar-border: #D4CBB8;
@@ -14,36 +22,70 @@
   --color-gold-light: #DEC08A;
   --color-gold: #C79E5E;
   --color-gold-dark: #A88138;
+  --color-lontar-edge: #8A6338;
+  --color-lontar-line: #6E4E2B;
 
-  /* Modern Neo-Grotesque Typography Tokens */
-  --font-display: "Inter Tight", "Geist", system-ui, -apple-system, sans-serif;
-  --font-serif: "Inter Tight", "Geist", system-ui, -apple-system, sans-serif;
-  --font-sans: "Geist", system-ui, -apple-system, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
-  --font-balinese: "Noto Sans Balinese", sans-serif;
-  --font-hero-display: "Plus Jakarta Sans", "Inter Tight", system-ui, -apple-system, sans-serif;
-  --font-hero-mono: "IBM Plex Mono", "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+  /* Sharp Tridatu Monochrome Obsidian System Tokens */
+  --color-sanggar: #09090B;
+  --color-sanggar-deep: #050506;
+  --color-sanggar-surface: #111113;
+  --color-sanggar-elevated: #18181B;
+  --color-sanggar-border: #242429;
+  --color-cream: #FAFAFA;
+  --color-sand: #A1A1AA;
+  --color-ember: #E6C27A;
+  --color-ember-deep: #D4AE63;
+  --color-sage: #7AD4A6;
+
+  /* Sharp Tridatu Editorial Tokens */
+  --color-obsidian: #09090B;
+  --color-obsidian-surface: #111113;
+  --color-obsidian-elevated: #18181B;
+  --color-obsidian-border: #242429;
+  --color-alabaster: #F4F4F5;
+  --color-stone: #E4E4E7;
+  --color-sage-tint: #E4EAE6;
+  --color-hairline: #27272A;
+  --color-chalk: #FAFAFA;
+  --color-graphite: #A1A1AA;
+  --color-graphite-dark: #52525B;
+  --color-champagne: #E6C27A;
+  --color-brass: #7A6338;
+  --color-sage-deep: #243C30;
+  --color-sage-light: #7AD4A6;
+  --color-tridatu: #F05237;
+  --color-rust: #B93822;
+  --color-rust-light: #F05237;
+
+  /* Modern Editorial Sans + Mono Typography Tokens */
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-serif: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-hero: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-balinese: "Noto Sans Balinese Local", "Noto Sans Balinese", sans-serif;
 }
 
 :root {
-  --bg-primary: #F5F2EB;
-  --bg-secondary: #EAE3D5;
-  --border-lontar: #D4CBB8;
-  --text-primary: #1E1C1A;
-  --bg-dark: #161412;
-  --text-muted: #59534B;
-  --accent-terracotta: #B85A3A;
-  --accent-terracotta-dark: #9A462A;
-  --accent-forest: #3D4F42;
-  --gold-light: #DEC08A;
+  --bg-primary: #09090B;
+  --bg-secondary: #111113;
+  --border-lontar: #242429;
+  --text-primary: #FAFAFA;
+  --bg-dark: #09090B;
+  --text-muted: #A1A1AA;
+  --accent-terracotta: #E6C27A;
+  --accent-terracotta-dark: #D4AE63;
+  --accent-forest: #243C30;
+  --gold-light: #E6C27A;
   --gold-base: #C79E5E;
-  --gold-dark: #A88138;
+  --gold-dark: #7A6338;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
     font-optical-sizing: auto;
+    background-color: var(--bg-primary);
   }
 
   body {
@@ -55,14 +97,392 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+
+  ::selection {
+    background: #E6C27A;
+    color: #09090B;
+  }
 }
 
 .font-display {
   font-family: var(--font-display);
+  font-weight: 600;
   letter-spacing: -0.025em;
+}
+
+.font-hero {
+  font-family: var(--font-hero);
 }
 
 .font-balinese {
   font-family: var(--font-balinese);
-  line-height: 1.8;
+  line-height: 1.75;
+}
+
+/* Razor-sharp contrast grading for archival photography */
+.editorial-photo {
+  filter: contrast(1.07) saturate(0.92);
+}
+
+/* Balinese Tridatu hairline signature (Barak vermilion, Putih chalk, Selem obsidian) */
+.nv-tridatu-bar {
+  background: linear-gradient(
+    90deg,
+    #F05237 0% 33.3%,
+    #FAFAFA 33.3% 66.6%,
+    #3F3F46 66.6% 100%
+  );
+}
+
+/* Continuous vertical obsidian tonal flow (zero hard color breaks on scroll) */
+.nv-flow-history {
+  background: linear-gradient(180deg, #0A0A0C 0%, #0D0D10 55%, #0C0C0F 100%);
+}
+
+.nv-flow-studio {
+  background: linear-gradient(180deg, #0C0C0F 0%, #0F0F12 52%, #0B0B0D 100%);
+}
+
+.nv-flow-level {
+  background: linear-gradient(180deg, #0B0B0D 0%, #0A0A0C 52%, #09090B 100%);
+}
+
+.nv-flow-lontar {
+  background: linear-gradient(180deg, #09090B 0%, #08080A 54%, #050506 100%);
+}
+
+.nv-flow-footer {
+  background: linear-gradient(180deg, #050506 0%, #030304 100%);
+}
+
+/* Single continuous gradient canvas for all inner pages (/bab/*, /lab, /ujian) */
+.nv-page-canvas {
+  background-color: #09090B;
+  background-image:
+    radial-gradient(ellipse 68% 36% at 18% 0%, rgba(230, 194, 122, 0.065) 0%, rgba(250, 250, 250, 0.02) 42%, transparent 72%),
+    linear-gradient(180deg, #09090B 0%, #0D0D10 34%, #0B0B0D 72%, #050506 100%);
+}
+
+/* Subtle architectural guide lines echoing Loire & Urbanova editorial layouts */
+.nv-arch-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(245, 243, 238, 0.055) 1px, transparent 1px),
+    linear-gradient(to right, rgba(245, 243, 238, 0.055) 1px, transparent 1px);
+  background-size: 1px 100%, 1px 100%;
+  background-position: 33.333% 0, 66.666% 0;
+  background-repeat: no-repeat;
+}
+
+.nv-arch-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(20, 21, 19, 0.05) 1px, transparent 1px),
+    linear-gradient(to right, rgba(20, 21, 19, 0.05) 1px, transparent 1px);
+  background-size: 1px 100%, 1px 100%;
+  background-position: 33.333% 0, 66.666% 0;
+  background-repeat: no-repeat;
+}
+
+/* Loire-inspired architectural corner-bracket button */
+.nv-bracket-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.72rem 1.35rem;
+  background-image:
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor);
+  background-size:
+    7px 1px, 1px 7px,
+    7px 1px, 1px 7px,
+    7px 1px, 1px 7px,
+    7px 1px, 1px 7px;
+  background-position:
+    0 0, 0 0,
+    100% 0, 100% 0,
+    0 100%, 0 100%,
+    100% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease;
+}
+
+.nv-bracket-btn:hover {
+  background-size:
+    12px 1px, 1px 12px,
+    12px 1px, 1px 12px,
+    12px 1px, 1px 12px,
+    12px 1px, 1px 12px;
+}
+
+/* Subtle top-header atmospheric light echoing the Hero sunbeam on inner pages */
+.nv-page-glow {
+  background-image: radial-gradient(
+    ellipse 62% 52% at 16% 0%,
+    rgba(230, 194, 122, 0.07) 0%,
+    rgba(250, 250, 250, 0.02) 42%,
+    transparent 74%
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 420px;
+}
+
+/* Clean scrollbar hiding for horizontal scroll gallery */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- Navaksara "Meja Nyurat Lontar" Hero ---------- */
+
+.nv-hero-root {
+  --nv-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --nv-accent: #E6C27A;
+  --nv-accent-deep: #D4AE63;
+  --nv-ink: #FAFAFA;
+  --nv-muted: #A1A1AA;
+  --nv-page: #09090B;
+  --nv-card: #111113;
+  --nv-gold: #E6C27A;
+  --nv-line: rgba(255, 255, 255, 0.12);
+}
+
+.nv-hero-root ::selection {
+  background: var(--nv-accent);
+  color: var(--nv-page);
+}
+
+.nv-mask {
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+/* Tactile pengrupak-chisel hover press on individual headline letters */
+.nv-letter {
+  display: inline-block;
+  transition:
+    translate 0.65s cubic-bezier(0.34, 1.56, 0.64, 1),
+    scale 0.65s cubic-bezier(0.34, 1.56, 0.64, 1),
+    color 0.8s var(--nv-ease);
+  transform-origin: 50% 100%;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .nv-letter:hover {
+    translate: 0 0.06em;
+    scale: 1.03 0.91;
+    color: var(--nv-accent);
+    transition:
+      translate 0.07s ease-in,
+      scale 0.07s ease-in,
+      color 0.07s;
+  }
+}
+
+/* Highlight sheen sweep on primary hero CTA */
+.nv-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.34) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+.nv-sheen:hover::after {
+  transform: translateX(120%);
+  transition: transform 0.7s var(--nv-ease);
+}
+
+/* Atmospheric temple sunbeam backdrop & fallback */
+.nv-light-fallback {
+  background:
+    radial-gradient(
+      ellipse 70% 60% at 22% 10%,
+      rgba(230, 194, 122, 0.1) 0%,
+      rgba(250, 250, 250, 0.025) 40%,
+      transparent 74%
+    ),
+    linear-gradient(
+      148deg,
+      transparent 6%,
+      rgba(230, 194, 122, 0.065) 24%,
+      rgba(230, 194, 122, 0.02) 44%,
+      transparent 64%
+    );
+}
+
+.nv-light-canvas {
+  opacity: 0;
+  transition: opacity 1.1s var(--nv-ease);
+}
+
+.nv-light-canvas[data-ready="true"] {
+  opacity: 1;
+}
+
+/* Meja Nyurat Lontar cutting-mat frame & archival rulers */
+.nv-mat {
+  background: var(--nv-card);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 36px 76px -36px rgba(0, 0, 0, 0.9);
+}
+
+.nv-ruler-x,
+.nv-ruler-y {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: rgba(250, 250, 250, 0.42);
+}
+
+.nv-ruler-x {
+  background: repeating-linear-gradient(
+      90deg,
+      rgba(230, 194, 122, 0.28) 0 1px,
+      transparent 1px 10%
+    )
+    bottom / 100% 5px no-repeat;
+}
+
+.nv-ruler-y {
+  background: repeating-linear-gradient(
+      180deg,
+      rgba(230, 194, 122, 0.28) 0 1px,
+      transparent 1px 10%
+    )
+    right / 5px 100% no-repeat;
+}
+
+.nv-board {
+  background: #111113;
+}
+
+/* Warm pointer-following oil lamp spotlight over the lontar board */
+.nv-lamp {
+  z-index: 10;
+  background: radial-gradient(
+    circle at calc(var(--lx) * 1%) calc(var(--ly) * 1%),
+    rgba(255, 224, 178, 0.24) 0%,
+    rgba(222, 192, 138, 0.09) 24%,
+    transparent 52%
+  );
+  mix-blend-mode: soft-light;
+}
+
+/* Directional drop-shadow cast away from the pointer lamp */
+.nv-lifted {
+  filter: drop-shadow(
+      calc((var(--tx) - var(--lx)) * var(--nv-reach))
+        calc((var(--ty) - var(--ly)) * var(--nv-reach) + 6px)
+        12px
+        rgba(0, 0, 0, 0.82)
+    )
+    brightness(1.06);
+}
+
+.nv-preview {
+  filter: brightness(0.95) saturate(0.95);
+}
+
+.nv-board[data-bright="true"] .nv-preview {
+  filter: none;
+}
+
+.nv-sweep {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 232, 198, 0.16) 50%,
+    transparent
+  );
+  mix-blend-mode: screen;
+}
+
+.nv-tag {
+  background: rgba(9, 9, 11, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.85);
+}
+
+.nv-picker,
+.nv-dock {
+  background: var(--nv-card);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+}
+
+/* ---------- Wordmark Engraving Splash ---------- */
+
+html[data-splash="on"] [data-nav-wordmark] {
+  opacity: 0;
+}
+
+.nv-splash {
+  animation: nv-splash-failsafe 0.4s ease 7s forwards;
+}
+
+@keyframes nv-splash-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.nv-splash-word {
+  font-size: clamp(64px, 11vw, 164px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+
+.nv-splash-heat {
+  background: radial-gradient(
+    circle,
+    rgba(240, 82, 55, 0.14) 0%,
+    rgba(230, 194, 122, 0.06) 36%,
+    transparent 68%
+  );
+}
+
+.nv-splash-flash {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 250, 240, 0.95) 0%,
+    rgba(240, 82, 55, 0.45) 42%,
+    transparent 74%
+  );
+  filter: blur(2px);
+}
+
+.nv-spark {
+  background: #FFF3DA;
+  box-shadow:
+    0 0 6px 1px rgba(240, 82, 55, 0.85),
+    0 0 14px 2px rgba(230, 194, 122, 0.45);
+}
+
+.nv-ember {
+  text-shadow: 0 0 12px rgba(240, 82, 55, 0.65);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nv-sheen::after {
+    display: none;
+  }
 }
