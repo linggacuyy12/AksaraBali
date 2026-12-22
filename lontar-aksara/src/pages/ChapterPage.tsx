@@ -95,21 +95,21 @@ export function ChapterPage() {
   return (
     <main
       id="main-content"
-      className="flex-1 -mt-16 pt-24 sm:pt-28 pb-20 text-chalk nv-page-canvas relative"
+      className="flex-1 -mt-16 pt-22 sm:pt-28 pb-24 sm:pb-20 text-chalk nv-page-canvas relative"
     >
       <div
         aria-hidden="true"
         className="nv-arch-grid-dark pointer-events-none absolute inset-0 max-w-5xl mx-auto"
       />
-      <article className="relative max-w-5xl mx-auto px-4 sm:px-8 space-y-14">
+      <article className="relative max-w-5xl mx-auto px-4 sm:px-8 space-y-10 sm:space-y-14">
         {/* Chapter Header */}
-        <header className="pb-10 border-b border-line">
+        <header className="pb-8 sm:pb-10 border-b border-line">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
               <Link
                 to="/"
                 state={{ scrollTo: "peta-lontar" }}
-                className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-graphite hover:text-chalk transition-colors"
+                className="inline-flex items-center gap-1.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-graphite hover:text-chalk transition-colors"
               >
                 <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{chapterUi.backToMap}</span>
@@ -139,7 +139,7 @@ export function ChapterPage() {
               {blade.accentGlyphs}
             </p>
           )}
-          <h1 className="mt-1 font-display font-semibold text-4xl sm:text-5xl lg:text-6xl text-chalk tracking-[-0.032em] leading-[1.02]">
+          <h1 className="mt-1 font-display font-semibold text-[1.75rem] sm:text-4xl md:text-5xl lg:text-6xl text-chalk tracking-[-0.032em] leading-[1.08] sm:leading-[1.03]">
             {chapter.title}
           </h1>
           <p className="mt-3 text-base sm:text-lg text-graphite max-w-3xl leading-relaxed">
@@ -167,7 +167,7 @@ export function ChapterPage() {
               <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-champagne font-medium">
                 {chapterUi.labMiniBadge}
               </span>
-              <h2 className="font-display font-semibold text-3xl text-chalk">
+              <h2 className="font-display font-semibold text-2xl sm:text-3xl leading-tight text-chalk">
                 {chapter.labHeading}
               </h2>
               <p className="text-sm text-graphite max-w-2xl leading-relaxed">
@@ -195,7 +195,7 @@ export function ChapterPage() {
         {/* 3. Contoh Kata & Papan Nama Publik */}
         <section className="space-y-6 pt-10 border-t border-line">
           <div className="space-y-3">
-            <h2 className="font-display font-semibold text-3xl text-chalk">
+            <h2 className="font-display font-semibold text-2xl sm:text-3xl leading-tight text-chalk">
               {chapter.examplesHeading}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-t border-l border-line">
@@ -226,7 +226,7 @@ export function ChapterPage() {
               <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-champagne">
                 {chapterUi.implementationHeading}
               </span>
-              <h3 className="font-display font-semibold text-2xl text-chalk mt-1">
+              <h3 className="font-display font-semibold text-xl sm:text-2xl text-chalk mt-1">
                 {chapter.publicSignsHeading}
               </h3>
               <p className="text-sm text-graphite mt-1">{chapter.publicSignsIntro}</p>
@@ -247,7 +247,7 @@ export function ChapterPage() {
             <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-sage-light font-semibold">
               {chapterUi.chapterIndicator} 0{chapterId}
             </span>
-            <h2 className="font-display font-semibold text-3xl text-chalk mt-1">
+            <h2 className="font-display font-semibold text-2xl sm:text-3xl leading-tight text-chalk mt-1">
               {chapter.quizHeading}
             </h2>
             <p className="text-sm text-graphite mt-1">{chapter.quizIntro}</p>
@@ -266,12 +266,12 @@ export function ChapterPage() {
         {/* Bottom Prev / Next Bar */}
         <nav
           aria-label="Chapter pagination"
-          className="pt-6 border-t border-line flex flex-wrap items-center justify-between gap-4"
+          className="pt-6 border-t border-line flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
         >
           {prevPath ? (
             <Link
               to={prevPath}
-              className="inline-flex items-center gap-2 border border-line bg-obsidian-surface px-4 py-2.5 text-sm font-medium text-chalk hover:border-champagne transition-colors rounded-[6px]"
+              className="inline-flex min-h-11 justify-center items-center gap-2 border border-line bg-obsidian-surface px-4 py-2.5 text-sm font-medium text-chalk hover:border-champagne transition-colors rounded-[6px]"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
               <span>{chapterUi.prevChapter}</span>
@@ -280,7 +280,7 @@ export function ChapterPage() {
             <Link
               to="/"
               state={{ scrollTo: "peta-lontar" }}
-              className="inline-flex items-center gap-2 border border-line bg-obsidian-surface px-4 py-2.5 text-sm font-medium text-chalk hover:border-champagne transition-colors rounded-[6px]"
+              className="inline-flex min-h-11 justify-center items-center gap-2 border border-line bg-obsidian-surface px-4 py-2.5 text-sm font-medium text-chalk hover:border-champagne transition-colors rounded-[6px]"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
               <span>{chapterUi.backToMap}</span>
@@ -289,7 +289,7 @@ export function ChapterPage() {
 
           <Link
             to={nextPath}
-            className="nv-sheen relative overflow-hidden inline-flex items-center gap-2 bg-chalk px-5 py-2.5 text-sm font-semibold text-obsidian hover:bg-champagne transition-colors rounded-[6px]"
+            className="nv-sheen relative overflow-hidden inline-flex min-h-11 justify-center items-center gap-2 bg-chalk px-5 py-2.5 text-sm font-semibold text-obsidian hover:bg-champagne transition-colors rounded-[6px]"
           >
             <span className="relative">{nextLabel}</span>
             <ArrowRight className="relative w-4 h-4" aria-hidden="true" />

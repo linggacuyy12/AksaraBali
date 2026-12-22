@@ -31,7 +31,7 @@ export function LabAksaraPage() {
   return (
     <main
       id="main-content"
-      className="flex-1 -mt-16 pt-24 sm:pt-28 pb-20 text-chalk nv-page-canvas relative"
+      className="flex-1 -mt-16 pt-22 sm:pt-28 pb-24 sm:pb-20 text-chalk nv-page-canvas relative"
     >
       <div
         aria-hidden="true"
@@ -52,7 +52,7 @@ export function LabAksaraPage() {
             <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-champagne font-medium">
               {labUi.pageEyebrow}
             </p>
-            <h1 className="font-display font-semibold text-4xl sm:text-5xl text-chalk tracking-[-0.032em] leading-[1.04]">
+            <h1 className="font-display font-semibold text-[1.75rem] sm:text-4xl md:text-5xl text-chalk tracking-[-0.032em] leading-[1.08]">
               {labUi.pageTitle}
             </h1>
             <p className="text-[15px] sm:text-base text-graphite leading-[1.68]">
@@ -72,7 +72,7 @@ export function LabAksaraPage() {
                 key={preset.id}
                 type="button"
                 onClick={() => applyPreset(preset.syllables)}
-                className="px-3.5 py-2 border border-line bg-obsidian-surface text-chalk hover:bg-chalk hover:text-obsidian hover:border-chalk rounded-[6px] text-left transition-colors cursor-pointer"
+                className="min-h-11 px-3.5 py-2 border border-line bg-obsidian-surface text-chalk hover:bg-chalk hover:text-obsidian hover:border-chalk rounded-[6px] text-left transition-colors cursor-pointer"
               >
                 <span className="font-mono text-xs font-semibold block">
                   {preset.label}

@@ -46,21 +46,21 @@ export function Footer() {
             <Link
               to="/"
               state={{ scrollTo: "sejarah" }}
-              className="hover:text-champagne transition-colors"
+              className="py-1 hover:text-champagne transition-colors"
             >
               {content.ui.nav.history}
             </Link>
             <Link
               to="/"
               state={{ scrollTo: "kartu-aksara" }}
-              className="hover:text-champagne transition-colors"
+              className="py-1 hover:text-champagne transition-colors"
             >
               {language === "en" ? "Name Card" : "Kartu Aksara"}
             </Link>
             <Link
               to="/"
               state={{ scrollTo: "peta-lontar" }}
-              className="hover:text-champagne transition-colors"
+              className="py-1 hover:text-champagne transition-colors"
             >
               {content.ui.nav.lontarMap}
             </Link>
@@ -68,7 +68,7 @@ export function Footer() {
               <span
                 aria-disabled="true"
                 title={content.ui.nav.lockedDuringExam}
-                className="inline-flex items-center gap-1.5 text-graphite/70 cursor-not-allowed select-none"
+                className="py-1 inline-flex items-center gap-1.5 text-graphite/70 cursor-not-allowed select-none"
               >
                 <Lock className="w-3 h-3 text-champagne" aria-hidden="true" />
                 <span>{content.ui.nav.lab}</span>
@@ -76,14 +76,14 @@ export function Footer() {
             ) : (
               <Link
                 to="/lab"
-                className="hover:text-champagne transition-colors"
+                className="py-1 hover:text-champagne transition-colors"
               >
                 {content.ui.nav.lab}
               </Link>
             )}
             <Link
               to="/ujian"
-              className="hover:text-champagne transition-colors"
+              className="py-1 hover:text-champagne transition-colors"
             >
               {content.ui.nav.finalExam}
             </Link>
@@ -106,7 +106,7 @@ export function Footer() {
               onClick={scrollToTop}
               aria-label={language === "id" ? "Kembali ke atas" : "Back to top"}
               title={language === "id" ? "Kembali ke atas" : "Back to top"}
-              className="inline-flex items-center justify-center w-9 h-9 border border-line rounded-[4px] bg-obsidian-surface text-chalk hover:border-champagne hover:text-champagne transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center w-10 h-10 sm:w-9 sm:h-9 border border-line rounded-[4px] bg-obsidian-surface text-chalk hover:border-champagne hover:text-champagne transition-colors cursor-pointer"
             >
               <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
             </button>

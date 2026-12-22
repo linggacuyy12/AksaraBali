@@ -312,7 +312,7 @@ export function NavaksaraSplash({ onOpenHero }: NavaksaraSplashProps) {
             delay: stage === "reveal" ? 0.55 : 0,
             ease: EASE_OUT,
           }}
-          className="font-mono absolute top-[calc(100%+26px)] text-[11px] whitespace-nowrap uppercase text-graphite"
+          className="font-mono absolute top-[calc(100%+22px)] sm:top-[calc(100%+26px)] left-1/2 -translate-x-1/2 w-[86vw] max-w-[28rem] text-center text-[10px] sm:text-[11px] leading-relaxed uppercase text-graphite"
         >
           <span
             className="font-balinese mr-2.5 normal-case tracking-normal text-champagne"

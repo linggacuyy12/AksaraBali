@@ -66,6 +66,17 @@ export function Navbar() {
     return () => observer.disconnect();
   }, [location.pathname]);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [mobileMenuOpen]);
+
   const isTransparent = scrollY < 16 && !mobileMenuOpen;
 
   return (
@@ -84,11 +95,11 @@ export function Navbar() {
         Skip to content
       </a>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
         <Link
           to="/"
           onClick={() => setMobileMenuOpen(false)}
-          className="flex items-center gap-2.5 text-chalk hover:text-champagne transition-colors min-w-0"
+          className="flex items-center gap-2 sm:gap-2.5 text-chalk hover:text-champagne transition-colors min-w-0 shrink"
         >
           <img
             src={
@@ -99,11 +110,11 @@ export function Navbar() {
             alt=""
             width={32}
             height={32}
-            className="w-8 h-8 object-contain shrink-0"
+            className="w-6 h-6 min-[360px]:w-7 min-[360px]:h-7 sm:w-8 sm:h-8 object-contain shrink-0"
           />
           <span
             data-nav-wordmark
-            className="font-display text-2xl sm:text-[26px] tracking-tight leading-none"
+            className="font-display text-[1.15rem] min-[360px]:text-[1.35rem] sm:text-[26px] tracking-tight leading-none truncate"
           >
             {content.ui.brand.name}
           </span>
@@ -119,7 +130,7 @@ export function Navbar() {
           </span>
         </Link>
 
-        <nav aria-label="Primary" className="flex items-center gap-3 sm:gap-5">
+        <nav aria-label="Primary" className="flex items-center gap-1.5 min-[360px]:gap-2 sm:gap-5 shrink-0">
           <div className="hidden lg:flex items-center gap-6 font-mono text-[11px] uppercase tracking-[0.14em]">
             <Link
               to="/"
@@ -203,7 +214,7 @@ export function Navbar() {
           />
 
           <div
-            className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-chalk"
+            className="hidden sm:inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-chalk"
             title={content.ui.nav.progressLabel}
           >
             <span
@@ -219,7 +230,7 @@ export function Navbar() {
             <span className="font-semibold">{completedChapters.length}/4</span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <ThemeToggle />
             <LanguageToggle />
           </div>
@@ -230,7 +241,7 @@ export function Navbar() {
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-nav-drawer"
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-            className="lg:hidden inline-flex items-center justify-center w-9 h-9 border border-line rounded-[4px] text-chalk hover:bg-obsidian-elevated transition-colors cursor-pointer"
+            className="lg:hidden inline-flex items-center justify-center w-9 h-9 min-[360px]:w-10 min-[360px]:h-10 sm:w-9 sm:h-9 border border-line rounded-[4px] text-chalk hover:bg-obsidian-elevated transition-colors cursor-pointer shrink-0"
           >
             {mobileMenuOpen ? (
               <X className="w-4 h-4" aria-hidden="true" />
@@ -244,13 +255,26 @@ export function Navbar() {
       {mobileMenuOpen && (
         <div
           id="mobile-nav-drawer"
-          className="lg:hidden border-t border-line bg-obsidian/96 backdrop-blur-md text-chalk px-4 sm:px-6 py-2 flex flex-col font-mono text-xs uppercase tracking-[0.14em]"
+          className="lg:hidden border-t border-line bg-obsidian/96 backdrop-blur-md text-chalk px-4 sm:px-6 py-2 flex flex-col font-mono text-xs uppercase tracking-[0.14em] max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain"
         >
+          <div className="sm:hidden flex items-center justify-between gap-3 min-h-11 py-3 border-b border-line normal-case">
+            <span className="inline-flex items-center gap-2 text-graphite uppercase">
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "w-1.5 h-1.5 rounded-full",
+                  completedChapters.length > 0 ? "bg-sage-light" : "bg-tridatu",
+                )}
+              />
+              {content.ui.nav.progressLabel}
+            </span>
+            <span className="font-semibold text-chalk">{completedChapters.length}/4</span>
+          </div>
           <Link
             to="/"
             state={{ scrollTo: "sejarah" }}
             onClick={() => setMobileMenuOpen(false)}
-            className="py-3 text-chalk hover:text-champagne border-b border-line transition-colors"
+            className="min-h-11 flex items-center py-3 text-chalk hover:text-champagne border-b border-line transition-colors"
           >
             {content.ui.nav.history}
           </Link>
@@ -258,7 +282,7 @@ export function Navbar() {
             to="/"
             state={{ scrollTo: "kartu-aksara" }}
             onClick={() => setMobileMenuOpen(false)}
-            className="py-3 text-chalk hover:text-champagne border-b border-line transition-colors"
+            className="min-h-11 flex items-center py-3 text-chalk hover:text-champagne border-b border-line transition-colors"
           >
             {language === "en" ? "Name Card" : "Kartu Aksara"}
           </Link>
@@ -266,12 +290,12 @@ export function Navbar() {
             to="/"
             state={{ scrollTo: "peta-lontar" }}
             onClick={() => setMobileMenuOpen(false)}
-            className="py-3 text-chalk hover:text-champagne border-b border-line transition-colors"
+            className="min-h-11 flex items-center py-3 text-chalk hover:text-champagne border-b border-line transition-colors"
           >
             {content.ui.nav.lontarMap}
           </Link>
           {isExamActive ? (
-            <span className="py-3 inline-flex items-center gap-2 text-graphite border-b border-line">
+            <span className="min-h-11 py-3 inline-flex items-center gap-2 text-graphite border-b border-line">
               <Lock className="w-3.5 h-3.5 text-champagne" aria-hidden="true" />
               <span>{content.ui.nav.lab}</span>
               <span className="normal-case text-[11px] text-champagne">
@@ -282,7 +306,7 @@ export function Navbar() {
             <Link
               to="/lab"
               onClick={() => setMobileMenuOpen(false)}
-              className="py-3 text-chalk hover:text-champagne border-b border-line transition-colors"
+              className="min-h-11 flex items-center py-3 text-chalk hover:text-champagne border-b border-line transition-colors"
             >
               {content.ui.nav.lab}
             </Link>
@@ -290,7 +314,7 @@ export function Navbar() {
           <Link
             to="/ujian"
             onClick={() => setMobileMenuOpen(false)}
-            className="py-3 text-chalk hover:text-champagne transition-colors"
+            className="min-h-11 flex items-center py-3 text-chalk hover:text-champagne transition-colors"
           >
             {content.ui.nav.finalExam}
           </Link>

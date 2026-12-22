@@ -40,13 +40,13 @@ export function QuizSummary({ questions, records, onRetake }: QuizSummaryProps) 
 
   return (
     <div className="space-y-10">
-      <section className="border border-line bg-obsidian-surface p-6 sm:p-10 rounded-[12px]">
+      <section className="border border-line bg-obsidian-surface p-5 sm:p-10 rounded-[12px]">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
             <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-champagne">
               04 · {content.finalQuiz.title}
             </span>
-            <h2 className="mt-2 font-display font-semibold text-4xl sm:text-5xl text-chalk leading-none">
+            <h2 className="mt-2 font-display font-semibold text-2xl sm:text-4xl text-chalk leading-[1.12]">
               {examUi.diagnosticHeading}
             </h2>
             <p className="mt-2 text-sm sm:text-base text-graphite max-w-2xl leading-relaxed">
@@ -96,7 +96,7 @@ export function QuizSummary({ questions, records, onRetake }: QuizSummaryProps) 
             return (
               <div
                 key={cat}
-                className="border border-line bg-obsidian-surface p-5 flex flex-col justify-between gap-4 rounded-[10px]"
+                className="border border-line bg-obsidian-surface p-4 sm:p-5 flex flex-col justify-between gap-4 rounded-[10px]"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3">
@@ -104,7 +104,7 @@ export function QuizSummary({ questions, records, onRetake }: QuizSummaryProps) 
                       <span className="font-mono text-xs font-semibold text-graphite">
                         0{idx + 1}
                       </span>
-                      <h4 className="mt-0.5 font-display font-semibold text-2xl text-chalk leading-tight">
+                      <h4 className="mt-0.5 font-display font-semibold text-xl sm:text-2xl text-chalk leading-snug">
                         {meta.title}
                       </h4>
                     </div>
@@ -141,7 +141,7 @@ export function QuizSummary({ questions, records, onRetake }: QuizSummaryProps) 
                 <div className="pt-3 border-t border-line flex justify-end">
                   <Link
                     to={meta.href}
-                    className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] font-semibold text-chalk hover:text-champagne transition-colors"
+                    className="inline-flex min-h-10 items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] font-semibold text-chalk hover:text-champagne transition-colors"
                   >
                     <span>{examUi.reviewSectionAction}</span>
                     <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -183,7 +183,7 @@ export function QuizSummary({ questions, records, onRetake }: QuizSummaryProps) 
               return (
                 <div
                   key={question.id}
-                  className="border border-line bg-obsidian-surface p-5 space-y-2.5 rounded-[10px]"
+                  className="border border-line bg-obsidian-surface p-4 sm:p-5 space-y-2.5 rounded-[10px]"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
@@ -229,11 +229,11 @@ export function QuizSummary({ questions, records, onRetake }: QuizSummaryProps) 
         )}
       </section>
 
-      <div className="pt-6 border-t border-line flex flex-wrap items-center justify-between gap-3">
+      <div className="pt-6 border-t border-line flex flex-col-reverse sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3">
         <button
           type="button"
           onClick={onRetake}
-          className="inline-flex items-center gap-2 border border-line bg-obsidian-surface px-5 py-2.5 text-sm font-medium text-chalk hover:border-champagne transition-colors cursor-pointer rounded-[6px]"
+          className="inline-flex w-full sm:w-auto min-h-11 justify-center items-center gap-2 border border-line bg-obsidian-surface px-5 py-2.5 text-sm font-medium text-chalk hover:border-champagne transition-colors cursor-pointer rounded-[6px]"
         >
           <RotateCcw className="w-4 h-4" aria-hidden="true" />
           <span>{examUi.retakeExam}</span>
@@ -242,7 +242,7 @@ export function QuizSummary({ questions, records, onRetake }: QuizSummaryProps) 
         <Link
           to="/"
           state={{ scrollTo: "peta-lontar" }}
-          className="inline-flex items-center gap-2 bg-chalk px-6 py-2.5 text-sm font-semibold text-obsidian hover:bg-champagne transition-colors rounded-[6px]"
+          className="inline-flex w-full sm:w-auto min-h-11 justify-center items-center gap-2 bg-chalk px-6 py-2.5 text-sm font-semibold text-obsidian hover:bg-champagne transition-colors rounded-[6px]"
         >
           <span>{examUi.backToLontar}</span>
           <ArrowRight className="w-4 h-4" aria-hidden="true" />

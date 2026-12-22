@@ -61,7 +61,7 @@ export function FinalQuizPage() {
   return (
     <main
       id="main-content"
-      className="flex-1 -mt-16 pt-24 sm:pt-28 pb-20 text-chalk nv-page-canvas relative"
+      className="flex-1 -mt-16 pt-22 sm:pt-28 pb-24 sm:pb-20 text-chalk nv-page-canvas relative"
     >
       <div
         aria-hidden="true"
@@ -78,7 +78,7 @@ export function FinalQuizPage() {
               <p className="mt-3 font-balinese text-2xl sm:text-3xl text-champagne" lang="ban">
                 ᬧᬭᬶᬓ᭄ᬱᬮᭀᬦ᭄ᬢᬃ
               </p>
-              <h1 className="mt-2 font-display font-semibold text-4xl sm:text-5xl lg:text-6xl text-chalk tracking-[-0.032em] leading-[1.02]">
+              <h1 className="mt-2 font-display font-semibold text-[1.85rem] sm:text-5xl lg:text-6xl text-chalk tracking-[-0.032em] leading-[1.06]">
                 {finalQuiz.title}
               </h1>
               <p className="mt-3 text-base sm:text-lg text-graphite max-w-3xl leading-relaxed">
@@ -90,18 +90,18 @@ export function FinalQuizPage() {
           {phase === "running" && (
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="space-y-1">
-                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] font-semibold text-champagne">
-                  <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <div className="flex items-start gap-2 font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.08em] sm:tracking-[0.14em] leading-relaxed font-semibold text-champagne">
+                  <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{examUi.examInProgress}</span>
                 </div>
-                <h1 className="font-display font-semibold text-2xl sm:text-3xl text-chalk">
+                <h1 className="font-display font-semibold text-xl sm:text-3xl text-chalk">
                   {finalQuiz.title}
                 </h1>
               </div>
               <button
                 type="button"
                 onClick={handleExitExam}
-                className="nv-bracket-btn font-mono text-[11px] uppercase tracking-[0.12em] text-chalk/85 hover:text-chalk cursor-pointer"
+                className="nv-bracket-btn min-h-10 font-mono text-[11px] uppercase tracking-[0.12em] text-chalk/85 hover:text-chalk cursor-pointer"
               >
                 {examUi.exitExam}
               </button>
@@ -113,7 +113,7 @@ export function FinalQuizPage() {
               <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-champagne">
                 04 · {finalQuiz.title}
               </span>
-              <h1 className="mt-2 font-display font-semibold text-4xl sm:text-5xl text-chalk tracking-[-0.032em] leading-[1.04]">
+              <h1 className="mt-2 font-display font-semibold text-[1.75rem] sm:text-4xl md:text-5xl text-chalk tracking-[-0.032em] leading-[1.08]">
                 {examUi.diagnosticHeading}
               </h1>
               <p className="mt-2 text-sm sm:text-base text-graphite max-w-2xl leading-relaxed">
@@ -124,9 +124,9 @@ export function FinalQuizPage() {
         </header>
 
         {phase === "intro" && (
-          <div className="border border-line bg-obsidian-surface p-6 sm:p-8 space-y-6 rounded-[12px]">
+          <div className="border border-line bg-obsidian-surface p-5 sm:p-8 space-y-6 rounded-[12px]">
             <div>
-              <h2 className="font-display font-semibold text-3xl text-chalk leading-tight">
+              <h2 className="font-display font-semibold text-2xl sm:text-3xl text-chalk leading-tight">
                 {finalQuiz.introHeading}
               </h2>
               <p className="mt-3 text-base leading-relaxed text-graphite max-w-3xl">
@@ -155,11 +155,11 @@ export function FinalQuizPage() {
               <p className="leading-relaxed">{finalQuiz.examModeNotice}</p>
             </div>
 
-            <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
+            <div className="pt-2 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
               <Link
                 to="/"
                 state={{ scrollTo: "peta-lontar" }}
-                className="font-mono text-xs uppercase tracking-[0.12em] text-graphite hover:text-chalk transition-colors"
+                className="inline-flex min-h-10 items-center justify-center sm:justify-start font-mono text-xs uppercase tracking-[0.12em] text-graphite hover:text-chalk transition-colors"
               >
                 ← {examUi.backToLontar}
               </Link>
@@ -167,7 +167,7 @@ export function FinalQuizPage() {
               <button
                 type="button"
                 onClick={handleStartExam}
-                className="nv-sheen relative overflow-hidden inline-flex items-center gap-2.5 bg-chalk px-6 py-3 text-sm font-semibold text-obsidian hover:bg-champagne transition-colors cursor-pointer rounded-[6px]"
+                className="nv-sheen relative overflow-hidden inline-flex w-full sm:w-auto min-h-12 justify-center items-center gap-2.5 bg-chalk px-6 py-3 text-sm font-semibold text-obsidian hover:bg-champagne transition-colors cursor-pointer rounded-[6px]"
               >
                 <span className="relative">{examUi.startExam}</span>
                 <ArrowRight className="relative w-4 h-4" aria-hidden="true" />

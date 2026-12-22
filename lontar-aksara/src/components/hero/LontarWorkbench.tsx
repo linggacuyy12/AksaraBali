@@ -104,7 +104,7 @@ export function PresetPicker({
               onClick={() => onPick(preset.id)}
               onPointerEnter={(event) => handlePointerEnter(event, preset.id)}
               className={cn(
-                "relative flex h-11 flex-1 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[9px] px-3.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2",
+                "relative flex h-11 flex-1 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[9px] px-2.5 sm:px-3.5 text-[12.5px] sm:text-[13px] font-medium whitespace-nowrap transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2",
                 isActive ? "text-obsidian" : "text-chalk/75 hover:text-chalk",
               )}
             >
@@ -164,8 +164,9 @@ const BoardGlyphTile = memo(function BoardGlyphTile({
 }: BoardGlyphTileProps) {
   const [left, top, width, height] = tile.box;
   const labelBelow = top < 40;
+  const center = left + width / 2;
   const tooltipAlignClass =
-    left < 20 ? "left-0" : left > 60 ? "right-0" : "left-1/2 -translate-x-1/2";
+    center < 34 ? "left-0" : center > 66 ? "right-0" : "left-1/2 -translate-x-1/2";
   const shortLabel = tile.label.split(" ")[0];
   const lifted = selected && !reduceMotion;
   const delay = selected && !reduceMotion ? Math.max(0, order) * 0.055 : 0;
@@ -207,7 +208,7 @@ const BoardGlyphTile = memo(function BoardGlyphTile({
           default: { ...LIFT_SPRING, delay },
         }}
         className={cn(
-          "size-full rounded-[10px] border flex flex-col items-center justify-center gap-0.5 px-1.5 py-1 transition-colors duration-250 backdrop-blur-[6px]",
+          "size-full rounded-[10px] border flex flex-col items-center justify-center gap-0.5 px-1 py-0.5 sm:px-1.5 sm:py-1 transition-colors duration-250 backdrop-blur-[6px]",
           selected
             ? "nv-lifted bg-[#141419]/95 border-[#F0CE86]/90 text-white"
             : "nv-preview bg-[#0B0B0E]/78 border-white/[0.2] text-white/95 hover:border-[#F0CE86]/70 hover:bg-[#141419]/90",
@@ -215,7 +216,7 @@ const BoardGlyphTile = memo(function BoardGlyphTile({
       >
         {tile.glyph ? (
           <span
-            className="font-balinese text-[clamp(1.25rem,2.4vw,2rem)] leading-none text-[#F0CE86]"
+            className="font-balinese text-[clamp(1.1rem,4.2vw,2rem)] sm:text-[clamp(1.35rem,2.4vw,2rem)] leading-none text-[#F0CE86]"
             lang="ban"
           >
             {tile.glyph}
@@ -223,10 +224,10 @@ const BoardGlyphTile = memo(function BoardGlyphTile({
         ) : tile.penganggeKind ? (
           <PenganggeGlyph
             kind={tile.penganggeKind}
-            className="w-7 h-7 sm:w-8 sm:h-8 text-white"
+            className="w-6 h-6 sm:w-8 sm:h-8 text-white"
           />
         ) : null}
-        <span className="font-mono text-[9.5px] sm:text-[10.5px] tracking-[0.08em] text-white/92 truncate max-w-full">
+        <span className="font-mono text-[9px] sm:text-[10.5px] tracking-[0.06em] sm:tracking-[0.08em] text-white/92 truncate max-w-full">
           <span className="sm:hidden">{shortLabel}</span>
           <span className="hidden sm:inline">{tile.label}</span>
         </span>
@@ -240,7 +241,7 @@ const BoardGlyphTile = memo(function BoardGlyphTile({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18, ease: EASE_OUT }}
             className={cn(
-              "nv-tag pointer-events-none absolute z-50 flex items-center gap-2 rounded-full py-1.5 pr-3 pl-1.5 whitespace-nowrap",
+              "nv-tag pointer-events-none absolute z-50 hidden sm:flex items-center gap-2 rounded-full py-1.5 pr-3 pl-1.5 whitespace-nowrap",
               tooltipAlignClass,
               labelBelow ? "top-[calc(100%+8px)]" : "bottom-[calc(100%+8px)]",
             )}
@@ -330,10 +331,10 @@ export function LontarBoard({
   } as CSSProperties;
 
   return (
-    <div className="nv-mat relative rounded-[18px] p-2 pt-7 pl-7 sm:p-2.5 sm:pt-8 sm:pl-8">
+    <div className="nv-mat relative rounded-[14px] sm:rounded-[18px] p-1.5 pt-6 pl-6 sm:p-2.5 sm:pt-8 sm:pl-8">
       <div
         aria-hidden="true"
-        className="nv-ruler-x absolute top-2 right-2.5 left-8 h-5 sm:left-[40px]"
+        className="nv-ruler-x absolute top-1.5 right-2 left-6 h-4 sm:top-2 sm:right-2.5 sm:left-[40px] sm:h-5"
       >
         {RULER_MARKS.map((mark) => (
           <span
@@ -347,7 +348,7 @@ export function LontarBoard({
       </div>
       <div
         aria-hidden="true"
-        className="nv-ruler-y absolute top-8 bottom-2.5 left-2 w-5 sm:top-[40px]"
+        className="nv-ruler-y absolute top-6 bottom-2 left-1.5 w-4 sm:top-[40px] sm:bottom-2.5 sm:left-2 sm:w-5"
       >
         {RULER_MARKS.filter((mark) => mark < 100).map((mark) => (
           <span
@@ -585,7 +586,7 @@ export const LontarDock = memo(function LontarDock({
                       : `Hapus ${tile.label}`
                   }
                   title={tile.label}
-                  className="group relative grid size-9 cursor-pointer place-items-center rounded-[8px] border border-line bg-tint text-chalk transition-colors hover:bg-obsidian-elevated focus-visible:outline-2 focus-visible:outline-champagne"
+                  className="group relative grid size-10 sm:size-9 cursor-pointer place-items-center rounded-[8px] border border-line bg-tint text-chalk transition-colors hover:bg-obsidian-elevated focus-visible:outline-2 focus-visible:outline-champagne"
                 >
                   {tile.glyph ? (
                     <span className="font-balinese text-base leading-none text-champagne" lang="ban">
@@ -594,7 +595,7 @@ export const LontarDock = memo(function LontarDock({
                   ) : tile.penganggeKind ? (
                     <PenganggeGlyph kind={tile.penganggeKind} className="w-5 h-5 text-chalk" />
                   ) : null}
-                  <span className="absolute -top-1 -right-1 grid size-4 scale-0 place-items-center rounded-full bg-chalk text-obsidian transition-transform duration-150 group-hover:scale-100 group-focus-visible:scale-100">
+                  <span className="absolute -top-1 -right-1 grid size-4 scale-100 sm:scale-0 place-items-center rounded-full bg-chalk text-obsidian transition-transform duration-150 sm:group-hover:scale-100 sm:group-focus-visible:scale-100">
                     <X className="size-2.5" strokeWidth={3} aria-hidden="true" />
                   </span>
                 </button>

@@ -13,12 +13,12 @@ export function PublicImplementationCard({
       <div className="bg-obsidian border-b border-line p-4">
         <div className="border border-champagne/40 rounded-[4px] p-4 text-center space-y-2">
           <p
-            className="font-balinese text-2xl sm:text-3xl text-chalk leading-relaxed"
+            className="font-balinese text-2xl sm:text-3xl text-chalk leading-relaxed break-words"
             lang="ban"
           >
             {example.balineseText}
           </p>
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-champagne">
+          <p className="font-mono text-xs uppercase tracking-[0.12em] sm:tracking-[0.2em] text-champagne break-words">
             {example.latinText}
           </p>
         </div>

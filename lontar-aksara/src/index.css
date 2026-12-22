@@ -119,10 +119,17 @@ html[data-theme="light"] {
     scroll-behavior: smooth;
     font-optical-sizing: auto;
     background-color: var(--bg-primary);
+    /* Cegah pembesaran teks otomatis di browser HP (iOS Safari / Chrome Android) */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
   body {
     margin: 0;
+    /* Cegah scroll horizontal liar tanpa merusak position: sticky */
+    overflow-x: clip;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
     background-color: var(--bg-primary);
     color: var(--text-primary);
     font-family: var(--font-sans);
@@ -586,7 +593,7 @@ html[data-splash="on"] [data-nav-wordmark] {
 }
 
 .nv-splash-word {
-  font-size: clamp(54px, 10vw, 144px);
+  font-size: clamp(36px, 10.5vw, 144px);
   font-weight: 600;
   letter-spacing: -0.03em;
 }

@@ -49,7 +49,7 @@ export function AppLayout() {
   }, [isExamActive, location.pathname, setExamActive]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-sanggar text-cream">
+    <div className="min-h-dvh flex flex-col bg-sanggar text-cream">
       <Navbar />
       <div className="flex-1 flex flex-col">
         <Outlet />

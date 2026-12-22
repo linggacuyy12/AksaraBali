@@ -103,15 +103,15 @@ export function LontarMap() {
       aria-labelledby="peta-lontar-heading"
       className="nv-flow-lontar text-chalk scroll-mt-16"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 pb-6 border-b border-line">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-24">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 md:mb-10 pb-6 border-b border-line">
           <div className="space-y-2 max-w-xl">
             <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-champagne">
               04 · {content.ui.nav.lontarMap}
             </p>
             <h2
               id="peta-lontar-heading"
-              className="font-display font-semibold text-3xl sm:text-5xl text-chalk tracking-[-0.032em] leading-[1.04]"
+              className="font-display font-semibold text-[1.75rem] sm:text-5xl text-chalk tracking-[-0.032em] leading-[1.08]"
             >
               {content.ui.lontarMap.heading}
             </h2>
@@ -120,7 +120,7 @@ export function LontarMap() {
             </p>
           </div>
 
-          <p className="text-xs text-graphite max-w-[280px] md:text-right leading-relaxed border-l md:border-l-0 md:border-r border-line pl-3 md:pl-0 md:pr-3">
+          <p className="text-xs text-graphite max-w-full md:max-w-[280px] md:text-right leading-relaxed border-l md:border-l-0 md:border-r border-line pl-3 md:pl-0 md:pr-3">
             {isDesktop
               ? content.ui.lontarMap.desktopHint
               : content.ui.lontarMap.mobileHint}

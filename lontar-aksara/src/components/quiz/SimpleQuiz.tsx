@@ -144,14 +144,14 @@ export function SimpleQuiz({
       .filter((item) => !item.record.isCorrect && item.question);
 
     return (
-      <div className="border border-line bg-obsidian-surface p-6 sm:p-8 rounded-[12px]">
+      <div className="border border-line bg-obsidian-surface p-5 sm:p-8 rounded-[12px]">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-line">
           <div>
             <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] font-semibold text-sage-light">
               <Check className="w-3.5 h-3.5" aria-hidden="true" />
               {quizUi.chapterCompletedToast}
             </span>
-            <h3 className="mt-1.5 font-display font-semibold text-3xl text-chalk">
+            <h3 className="mt-1.5 font-display font-semibold text-2xl sm:text-3xl leading-tight text-chalk">
               {quizUi.chapterQuizDoneHeading}
             </h3>
           </div>
@@ -227,28 +227,28 @@ export function SimpleQuiz({
           )}
         </div>
 
-        <div className="mt-8 pt-6 border-t border-line flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-8 pt-6 border-t border-line flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5">
           <button
             type="button"
             onClick={handleRetry}
-            className="inline-flex items-center gap-2 border border-line bg-obsidian-well px-4 py-2.5 text-sm font-medium text-chalk hover:border-champagne transition-colors cursor-pointer rounded-[6px]"
+            className="inline-flex w-full sm:w-auto min-h-11 justify-center items-center gap-2 border border-line bg-obsidian-well px-4 py-2.5 text-sm font-medium text-chalk hover:border-champagne transition-colors cursor-pointer rounded-[6px]"
           >
             <RotateCcw className="w-4 h-4" aria-hidden="true" />
             {quizUi.retryQuiz}
           </button>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="w-full sm:w-auto flex flex-col sm:flex-row gap-2.5">
             <Link
               to="/"
               state={{ scrollTo: "peta-lontar" }}
-              className="inline-flex items-center gap-2 border border-line bg-obsidian-well px-4 py-2.5 text-sm font-medium text-chalk hover:border-champagne transition-colors rounded-[6px]"
+              className="inline-flex w-full sm:w-auto min-h-11 justify-center items-center gap-2 border border-line bg-obsidian-well px-4 py-2.5 text-sm font-medium text-chalk hover:border-champagne transition-colors rounded-[6px]"
             >
               {chapterUi.backToMap}
             </Link>
             {nextChapterPath && nextChapterLabel && (
               <Link
                 to={nextChapterPath}
-                className="inline-flex items-center gap-2 bg-chalk px-5 py-2.5 text-sm font-semibold text-obsidian hover:bg-champagne transition-colors rounded-[6px]"
+                className="inline-flex w-full sm:w-auto min-h-11 justify-center items-center gap-2 bg-chalk px-5 py-2.5 text-sm font-semibold text-obsidian hover:bg-champagne transition-colors rounded-[6px]"
               >
                 <span>{nextChapterLabel}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -262,7 +262,7 @@ export function SimpleQuiz({
 
   return (
     <div className="border border-line bg-obsidian-surface rounded-[12px] overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-7 py-4 border-b border-line bg-obsidian-elevated">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-7 py-3.5 sm:py-4 border-b border-line bg-obsidian-elevated">
         <span className="font-mono text-xs uppercase tracking-[0.16em] text-graphite">
           {quizUi.questionOf
             .replace("{current}", String(currentIndex + 1))
@@ -274,7 +274,7 @@ export function SimpleQuiz({
             <button
               type="button"
               onClick={() => setShowHint((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-graphite hover:text-chalk transition-colors cursor-pointer"
+              className="inline-flex min-h-9 px-2 -my-1 items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-graphite hover:text-chalk transition-colors cursor-pointer"
             >
               <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
               {quizUi.hintLabel}
@@ -298,14 +298,14 @@ export function SimpleQuiz({
         />
       </div>
 
-      <div className="p-5 sm:p-8">
-        <p className="font-display font-semibold text-2xl sm:text-3xl leading-snug text-chalk">
+      <div className="p-4 sm:p-8">
+        <p className="font-display font-semibold text-lg sm:text-2xl md:text-3xl leading-snug text-chalk">
           {currentQuestion.prompt}
         </p>
 
         {currentQuestion.type === "multiple-choice" && currentQuestion.promptGlyph && (
-          <div className="mt-5 inline-flex items-center justify-center bg-obsidian rounded-[10px] px-7 py-5 border border-line">
-            <span className="font-balinese text-4xl sm:text-5xl text-champagne leading-normal" lang="ban">
+          <div className="mt-5 inline-flex max-w-full items-center justify-center bg-obsidian rounded-[10px] px-5 sm:px-7 py-4 sm:py-5 border border-line">
+            <span className="font-balinese text-3xl sm:text-5xl text-champagne leading-normal break-words max-w-full" lang="ban">
               {currentQuestion.promptGlyph}
             </span>
           </div>
@@ -313,7 +313,7 @@ export function SimpleQuiz({
 
         {currentQuestion.type === "reading" && (
           <div className="mt-5 bg-obsidian rounded-[10px] p-6 sm:p-8 text-center border border-line">
-            <p className="font-balinese text-4xl sm:text-5xl text-champagne leading-relaxed tracking-wide" lang="ban">
+            <p className="font-balinese text-3xl sm:text-5xl text-champagne leading-relaxed tracking-wide break-words" lang="ban">
               {currentQuestion.balinesePrompt}
             </p>
             {currentQuestion.phoneticGuide && (
@@ -362,15 +362,15 @@ export function SimpleQuiz({
                     setShowEmptyWarning(false);
                   }}
                   className={cn(
-                    "flex items-center justify-between gap-4 w-full text-left border px-4 py-3.5 transition-colors rounded-[6px]",
+                    "flex items-center justify-between gap-4 w-full min-h-12 text-left border px-3.5 sm:px-4 py-3 sm:py-3.5 transition-colors rounded-[6px]",
                     !hasChecked && "cursor-pointer",
                     stateClasses,
                   )}
                 >
-                  <div className="flex items-center gap-3.5">
+                  <div className="flex items-start sm:items-center gap-3">
                     <span
                       className={cn(
-                        "inline-flex items-center justify-center w-6 h-6 border font-mono text-xs shrink-0 rounded-[4px]",
+                        "mt-0.5 sm:mt-0 inline-flex items-center justify-center w-6 h-6 border font-mono text-xs shrink-0 rounded-[4px]",
                         hasChecked && isCorrectChoice
                           ? "border-sage-light bg-sage-light text-obsidian"
                           : hasChecked && isSelected && !isCorrectChoice
@@ -471,7 +471,7 @@ export function SimpleQuiz({
             <button
               type="button"
               onClick={handleCheck}
-              className="inline-flex items-center gap-2 bg-chalk px-5 py-2.5 text-sm font-semibold text-obsidian hover:bg-champagne transition-colors cursor-pointer rounded-[6px]"
+              className="inline-flex w-full sm:w-auto min-h-11 justify-center items-center gap-2 bg-chalk px-5 py-2.5 text-sm font-semibold text-obsidian hover:bg-champagne transition-colors cursor-pointer rounded-[6px]"
             >
               <span>{quizUi.checkAnswer}</span>
             </button>
@@ -479,7 +479,7 @@ export function SimpleQuiz({
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex items-center gap-2 bg-chalk px-5 py-2.5 text-sm font-semibold text-obsidian hover:bg-champagne transition-colors cursor-pointer rounded-[6px]"
+              className="inline-flex w-full sm:w-auto min-h-11 justify-center items-center gap-2 bg-chalk px-5 py-2.5 text-sm font-semibold text-obsidian hover:bg-champagne transition-colors cursor-pointer rounded-[6px]"
             >
               <span>{isLastQuestion ? quizUi.finishQuiz : quizUi.nextQuestion}</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />

@@ -195,18 +195,18 @@ export function HeroSection({ onExplore, onReadHistory, opened }: HeroSectionPro
         }}
       />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)] lg:items-center gap-10 lg:gap-12 xl:gap-14 py-10 md:py-12 lg:min-h-[100svh] lg:py-8">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)] lg:items-center gap-8 sm:gap-10 lg:gap-12 xl:gap-14 py-7 sm:py-10 md:py-12 lg:min-h-[100svh] lg:py-8">
         {/* Left Column: Rolling Editorial Headline & Actions */}
         <div className="flex min-w-0 flex-col">
           <motion.p
             {...fadeUp(0.08, opened)}
-            className="font-mono text-[11px] font-medium tracking-[0.18em] uppercase text-graphite flex items-center gap-3"
+            className="font-mono text-[10px] sm:text-[11px] font-medium tracking-[0.12em] sm:tracking-[0.18em] uppercase text-graphite flex items-center gap-3 leading-relaxed"
           >
             <span aria-hidden="true" className="nv-tridatu-bar block h-[2px] w-8 shrink-0" />
             <span>{heroCopy.eyebrow}</span>
           </motion.p>
 
-          <h1 className="font-hero font-semibold text-[clamp(2.15rem,7.2vw,3.1rem)] lg:text-[clamp(2.35rem,3.6vw,3.55rem)] leading-[1.02] tracking-[-0.038em] text-chalk mt-5">
+          <h1 className="font-hero font-semibold text-[clamp(1.8rem,6.8vw,2.95rem)] lg:text-[clamp(2.25rem,3.4vw,3.45rem)] leading-[1.08] lg:leading-[1.03] tracking-[-0.036em] text-chalk mt-4 sm:mt-5">
             <span className="sr-only">{titleLines.join(" ")}</span>
             {titleLines.map((line, index) => (
               <span key={index} aria-hidden="true" className="nv-mask block">
@@ -222,19 +222,19 @@ export function HeroSection({ onExplore, onReadHistory, opened }: HeroSectionPro
 
           <motion.p
             {...fadeUp(0.45, opened)}
-            className="mt-6 max-w-[30rem] text-[15.5px] sm:text-[16.5px] leading-[1.68] text-graphite"
+            className="mt-4 sm:mt-6 max-w-[30rem] text-[14.5px] sm:text-[16.5px] leading-[1.65] sm:leading-[1.68] text-graphite"
           >
             {heroCopy.description}
           </motion.p>
 
           <motion.div
             {...fadeUp(0.56, opened)}
-            className="mt-8 flex flex-wrap items-center gap-4"
+            className="mt-6 sm:mt-8 flex flex-col min-[420px]:flex-row min-[420px]:flex-wrap min-[420px]:items-center gap-3 min-[420px]:gap-4"
           >
             <button
               type="button"
               onClick={onExplore}
-              className="nv-sheen group relative inline-flex h-12 items-center gap-2.5 overflow-hidden rounded-[4px] bg-chalk px-6 font-mono text-[11.5px] font-semibold uppercase tracking-[0.14em] text-obsidian transition-colors duration-250 hover:bg-champagne cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
+              className="nv-sheen group relative inline-flex h-12 items-center justify-center gap-2.5 overflow-hidden rounded-[4px] bg-chalk px-6 font-mono text-[11.5px] font-semibold uppercase tracking-[0.14em] text-obsidian transition-colors duration-250 hover:bg-champagne cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
             >
               <span className="relative">{heroCopy.ctaPrimary}</span>
               <ArrowDown
@@ -246,7 +246,7 @@ export function HeroSection({ onExplore, onReadHistory, opened }: HeroSectionPro
             <button
               type="button"
               onClick={onReadHistory}
-              className="nv-bracket-btn h-12 font-mono text-[11.5px] font-medium uppercase tracking-[0.14em] text-chalk/85 hover:text-chalk cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
+              className="nv-bracket-btn h-12 justify-center font-mono text-[11.5px] font-medium uppercase tracking-[0.14em] text-chalk/85 hover:text-chalk cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
             >
               {heroCopy.ctaHistory}
             </button>

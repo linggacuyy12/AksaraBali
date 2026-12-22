@@ -297,7 +297,7 @@ export function BalineseNameStudio() {
     <section
       id="kartu-aksara"
       aria-labelledby="kartu-aksara-heading"
-      className="nv-flow-studio relative overflow-x-clip border-t border-line py-20 sm:py-28 text-chalk scroll-mt-16"
+      className="nv-flow-studio relative overflow-x-clip border-t border-line py-14 sm:py-24 text-chalk scroll-mt-16"
     >
       <div
         aria-hidden="true"
@@ -317,7 +317,7 @@ export function BalineseNameStudio() {
 
             <h2
               id="kartu-aksara-heading"
-              className="mt-4 font-display text-[clamp(2.1rem,4vw,3.35rem)] leading-[1.03] tracking-[-0.035em] text-chalk"
+              className="mt-4 font-display text-[clamp(1.75rem,6.4vw,3.35rem)] leading-[1.06] tracking-[-0.035em] text-chalk"
             >
               {language === "en" ? (
                 <>
@@ -387,7 +387,7 @@ export function BalineseNameStudio() {
                       type="button"
                       onClick={() => setNameInput(preset)}
                       className={cn(
-                        "px-3 py-1.5 rounded-[4px] border font-mono text-[11px] tracking-[0.06em] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne",
+                        "min-h-10 px-3 py-2 rounded-[4px] border font-mono text-[11px] tracking-[0.06em] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne",
                         isActive
                           ? "bg-chalk text-obsidian border-chalk font-semibold"
                           : "bg-obsidian-surface text-graphite border-line hover:border-champagne hover:text-chalk",
@@ -440,7 +440,7 @@ export function BalineseNameStudio() {
                           {token.latin}
                         </span>
                         {token.ruleId && (
-                          <span className="font-mono text-[9px] text-graphite mt-0.5 whitespace-nowrap">
+                          <span className="font-mono text-[9px] text-graphite mt-0.5 text-center leading-tight">
                             {language === "en" ? token.ruleEn : token.ruleId}
                           </span>
                         )}
@@ -482,7 +482,7 @@ export function BalineseNameStudio() {
               <div
                 role="radiogroup"
                 aria-label={language === "en" ? "Card style" : "Gaya kartu"}
-                className="inline-flex rounded-[6px] border border-line bg-obsidian-surface p-1 gap-1"
+                className="grid w-full grid-cols-3 sm:inline-flex sm:w-auto rounded-[6px] border border-line bg-obsidian-surface p-1 gap-1"
               >
                 {CARD_THEMES.map((theme) => {
                   const active = theme.id === themeId;
@@ -494,7 +494,7 @@ export function BalineseNameStudio() {
                       aria-checked={active}
                       onClick={() => setThemeId(theme.id)}
                       className={cn(
-                        "px-3 py-1.5 rounded-[4px] font-mono text-[10.5px] uppercase tracking-[0.08em] transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-champagne",
+                        "px-2 sm:px-3 py-2 sm:py-1.5 rounded-[4px] font-mono text-[10px] sm:text-[10.5px] leading-tight text-center uppercase tracking-[0.06em] sm:tracking-[0.08em] transition-colors cursor-pointer sm:whitespace-nowrap focus-visible:outline-2 focus-visible:outline-champagne",
                         active
                           ? "bg-chalk text-obsidian font-semibold"
                           : "text-graphite hover:text-chalk",
@@ -512,8 +512,8 @@ export function BalineseNameStudio() {
               className={cn(
                 "relative aspect-[1200/630] w-full rounded-[14px] border overflow-hidden shadow-[0_32px_68px_-32px_rgba(0,0,0,0.9)] flex flex-col justify-between transition-colors duration-300",
                 themeId === "ornamen"
-                  ? "py-4 sm:py-7 px-[21.5%] sm:px-[22%]"
-                  : "p-5 sm:p-8",
+                  ? "py-2.5 sm:py-6 px-[20.5%] sm:px-[22%]"
+                  : "p-3.5 sm:p-7",
                 activeTheme.previewClass,
               )}
             >
@@ -536,11 +536,11 @@ export function BalineseNameStudio() {
                   />
                   <span
                     aria-hidden="true"
-                    className="absolute left-3.5 sm:left-5 top-1/2 -translate-y-1/2 size-2.5 sm:size-3 rounded-full bg-[#161412]"
+                    className="absolute left-2 sm:left-5 top-1/2 -translate-y-1/2 size-2 sm:size-3 rounded-full bg-[#161412]"
                   />
                   <span
                     aria-hidden="true"
-                    className="absolute right-3.5 sm:right-5 top-1/2 -translate-y-1/2 size-2.5 sm:size-3 rounded-full bg-[#161412]"
+                    className="absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 size-2 sm:size-3 rounded-full bg-[#161412]"
                   />
                 </>
               )}
@@ -550,7 +550,7 @@ export function BalineseNameStudio() {
                 <div
                   aria-hidden="true"
                   className={cn(
-                    "pointer-events-none absolute inset-3 sm:inset-4 border rounded-[8px]",
+                    "pointer-events-none absolute inset-2 sm:inset-4 border rounded-[8px]",
                     activeTheme.ruleClass,
                   )}
                 />
@@ -561,8 +561,8 @@ export function BalineseNameStudio() {
                 className={cn(
                   "relative flex items-center justify-between gap-2 font-mono uppercase tracking-[0.14em]",
                   themeId === "ornamen"
-                    ? "text-[8px] sm:text-[9.5px]"
-                    : "text-[9.5px] sm:text-[10.5px]",
+                    ? "text-[7.5px] sm:text-[9.5px]"
+                    : "text-[8.5px] sm:text-[10.5px]",
                 )}
               >
                 <span className={cn(activeTheme.metaClass, "whitespace-nowrap")}>
@@ -582,22 +582,22 @@ export function BalineseNameStudio() {
               {/* Center Script Display */}
               <div
                 className={cn(
-                  "relative flex flex-col items-center justify-center text-center my-auto py-2 transition-opacity duration-200",
-                  themeId === "ornamen" ? "px-1" : "px-4",
+                  "relative flex flex-col items-center justify-center text-center my-auto py-0.5 sm:py-2 transition-opacity duration-200",
+                  themeId === "ornamen" ? "px-0.5 sm:px-1" : "px-3 sm:px-4",
                   !hasText && "opacity-35",
                 )}
               >
                 <p
                   lang="ban"
                   className={cn(
-                    "font-balinese leading-[1.58] pb-2 sm:pb-3 break-words max-w-full",
+                    "font-balinese leading-[1.46] sm:leading-[1.58] pb-1 sm:pb-2.5 break-words max-w-full",
                     themeId === "ornamen"
                       ? displayBalinese.length > 14
-                        ? "text-[clamp(1.2rem,2.7vw,2.05rem)]"
-                        : "text-[clamp(1.55rem,3.6vw,2.7rem)]"
+                        ? "text-[clamp(0.95rem,3.1vw,1.95rem)]"
+                        : "text-[clamp(1.15rem,4.1vw,2.6rem)]"
                       : displayBalinese.length > 16
-                        ? "text-[clamp(1.65rem,4vw,2.75rem)]"
-                        : "text-[clamp(2.2rem,5vw,3.5rem)]",
+                        ? "text-[clamp(1.15rem,3.8vw,2.65rem)]"
+                        : "text-[clamp(1.45rem,5vw,3.35rem)]",
                     activeTheme.scriptClass,
                   )}
                 >
@@ -605,10 +605,10 @@ export function BalineseNameStudio() {
                 </p>
                 <p
                   className={cn(
-                    "mt-5 sm:mt-7 font-mono font-semibold uppercase tracking-[0.2em] max-w-full truncate",
+                    "mt-2 sm:mt-6 font-mono font-semibold uppercase tracking-[0.14em] sm:tracking-[0.2em] max-w-full truncate",
                     themeId === "ornamen"
-                      ? "text-[9.5px] sm:text-[11px]"
-                      : "text-[11px] sm:text-[13px]",
+                      ? "text-[8.5px] sm:text-[11px]"
+                      : "text-[9.5px] sm:text-[13px]",
                     activeTheme.latinClass,
                   )}
                 >
@@ -623,7 +623,7 @@ export function BalineseNameStudio() {
               {/* Bottom Card Row */}
               <div
                 className={cn(
-                  "relative flex items-center justify-between gap-2 pt-2.5 sm:pt-3 border-t",
+                  "relative flex items-center justify-between gap-2 pt-1.5 sm:pt-3 border-t",
                   activeTheme.ruleClass,
                 )}
               >
@@ -639,15 +639,15 @@ export function BalineseNameStudio() {
                     height={20}
                     className={cn(
                       "object-contain shrink-0",
-                      themeId === "ornamen" ? "size-4 sm:size-[18px]" : "size-5",
+                      themeId === "ornamen" ? "size-3.5 sm:size-[18px]" : "size-4 sm:size-5",
                     )}
                   />
                   <span
                     className={cn(
                       "font-display font-bold tracking-tight truncate",
                       themeId === "ornamen"
-                        ? "text-[11px] sm:text-[13px]"
-                        : "text-[13px] sm:text-[15px]",
+                        ? "text-[10.5px] sm:text-[13px]"
+                        : "text-[12px] sm:text-[15px]",
                     )}
                   >
                     Navaksara
@@ -657,7 +657,7 @@ export function BalineseNameStudio() {
                       "font-balinese leading-none shrink-0",
                       themeId === "ornamen"
                         ? "hidden sm:inline text-xs"
-                        : "text-sm",
+                        : "hidden min-[420px]:inline text-xs sm:text-sm",
                       activeTheme.latinClass,
                     )}
                     lang="ban"
@@ -670,7 +670,7 @@ export function BalineseNameStudio() {
                     "font-mono uppercase tracking-[0.12em] whitespace-nowrap",
                     themeId === "ornamen"
                       ? "hidden sm:inline text-[8.5px]"
-                      : "text-[9px] sm:text-[10px]",
+                      : "hidden min-[380px]:inline text-[8.5px] sm:text-[10px]",
                     activeTheme.metaClass,
                   )}
                 >

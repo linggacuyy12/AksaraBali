@@ -15,15 +15,15 @@ export function LevelSelector() {
       aria-labelledby="level-selector-heading"
       className="nv-flow-level text-chalk scroll-mt-16"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7 md:mb-10">
           <div className="space-y-2">
             <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-champagne">
               03 · {language === "en" ? "Learning Path" : "Jalur Belajar"}
             </p>
             <h2
               id="level-selector-heading"
-              className="font-display font-semibold text-3xl sm:text-4xl text-chalk tracking-[-0.03em] leading-tight"
+              className="font-display font-semibold text-[1.75rem] sm:text-4xl text-chalk tracking-[-0.03em] leading-[1.08]"
             >
               {content.ui.levelSelector.heading}
             </h2>
@@ -46,7 +46,7 @@ export function LevelSelector() {
                 onClick={() => setSelectedLevel(levelKey)}
                 aria-pressed={isSelected}
                 className={cn(
-                  "relative text-left p-6 sm:p-7 rounded-[10px] border transition-colors cursor-pointer flex flex-col justify-between gap-5 focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2",
+                  "relative text-left p-5 sm:p-7 rounded-[10px] border transition-colors cursor-pointer flex flex-col justify-between gap-5 focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2",
                   isSelected
                     ? "bg-obsidian-elevated text-chalk border-chalk/55"
                     : "bg-obsidian-surface hover:bg-obsidian-elevated text-chalk border-line",
@@ -81,7 +81,7 @@ export function LevelSelector() {
                     </span>
                   </div>
 
-                  <h3 className="font-display font-semibold text-2xl leading-tight text-chalk">
+                  <h3 className="font-display font-semibold text-xl sm:text-2xl leading-tight text-chalk">
                     {item.title}
                   </h3>
 

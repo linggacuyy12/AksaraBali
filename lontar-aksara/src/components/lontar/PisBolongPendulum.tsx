@@ -236,7 +236,7 @@ export function PisBolongPendulum({
   const handleCoinPointerEnter = (
     event: ReactPointerEvent<HTMLButtonElement>,
   ) => {
-    if (shouldReduceMotion) return;
+    if (shouldReduceMotion || event.pointerType !== "mouse") return;
     setIsFollowing(true);
 
     const anchorEl = anchorRef.current;

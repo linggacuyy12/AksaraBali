@@ -31,7 +31,7 @@ function EraCard({ era, history, totalEras, variant }: EraCardProps) {
         "shrink-0 border border-line bg-obsidian-surface rounded-[12px] overflow-hidden grid",
         variant === "desktop"
           ? "w-[660px] xl:w-[740px] grid-cols-12"
-          : "snap-start w-[86vw] sm:w-[540px] grid-cols-1",
+          : "snap-start w-[85vw] max-w-[360px] sm:max-w-none sm:w-[500px] grid-cols-1",
       )}
     >
       <div
@@ -39,7 +39,7 @@ function EraCard({ era, history, totalEras, variant }: EraCardProps) {
           "relative bg-obsidian border-line overflow-hidden",
           variant === "desktop"
             ? "col-span-5 border-r"
-            : "border-b aspect-[4/3]",
+            : "border-b aspect-[16/10] sm:aspect-[4/3]",
         )}
       >
         <img
@@ -56,11 +56,11 @@ function EraCard({ era, history, totalEras, variant }: EraCardProps) {
       <div
         className={cn(
           "flex flex-col justify-between gap-4",
-          variant === "desktop" ? "col-span-7 p-6 xl:p-7" : "p-6",
+          variant === "desktop" ? "col-span-7 p-6 xl:p-7" : "p-4 sm:p-6",
         )}
       >
         <div className="space-y-2.5">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
             <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-champagne font-medium">
               {history.eraCountLabel} {era.index} · {era.period}
             </span>
@@ -69,7 +69,7 @@ function EraCard({ era, history, totalEras, variant }: EraCardProps) {
             </span>
           </div>
 
-          <h3 className="font-display font-semibold text-2xl xl:text-[26px] text-chalk leading-[1.14]">
+          <h3 className="font-display font-semibold text-xl sm:text-2xl xl:text-[26px] text-chalk leading-[1.16]">
             {era.title}
           </h3>
 
@@ -118,9 +118,9 @@ function EraControlsBar({
   const activeEra = history.eras[activeIndex] ?? history.eras[0];
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 border border-line bg-obsidian-surface rounded-[10px] overflow-hidden">
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border border-line bg-obsidian-surface rounded-[10px] overflow-hidden">
       <div
-        className="flex flex-wrap items-stretch"
+        className="grid grid-cols-5 sm:flex sm:items-stretch w-full sm:w-auto border-b sm:border-b-0 border-line"
         role="tablist"
         aria-label={history.heading}
       >
@@ -134,7 +134,7 @@ function EraControlsBar({
               aria-selected={isActive}
               onClick={() => onSelectEra(idx)}
               className={cn(
-                "px-3.5 sm:px-4 py-3 text-left border-r border-line transition-colors cursor-pointer",
+                "min-h-11 px-2 sm:px-4 py-2.5 sm:py-3 text-center sm:text-left border-r last:border-r-0 sm:last:border-r border-line transition-colors cursor-pointer",
                 isActive
                   ? "bg-chalk text-obsidian"
                   : "bg-transparent text-graphite hover:text-chalk hover:bg-tint",
@@ -156,28 +156,31 @@ function EraControlsBar({
         })}
       </div>
 
-      <div className="flex items-center ml-auto shrink-0 border-l border-line">
-        <span className="px-3.5 font-mono text-[11px] text-graphite whitespace-nowrap">
+      <div className="flex items-center justify-between sm:justify-end w-full sm:w-auto sm:ml-auto shrink-0 sm:border-l border-line">
+        <span className="px-3.5 py-2 sm:py-0 font-mono text-[11px] text-graphite truncate">
           {activeEra.index} / 0{totalEras}
+          <span className="sm:hidden"> · {activeEra.period}</span>
         </span>
-        <button
-          type="button"
-          onClick={() => onSelectEra(activeIndex - 1)}
-          disabled={activeIndex === 0}
-          aria-label={history.prevEraLabel}
-          className="w-11 h-11 sm:h-12 inline-flex items-center justify-center border-l border-line text-chalk hover:bg-tint disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
-        >
-          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          onClick={() => onSelectEra(activeIndex + 1)}
-          disabled={activeIndex >= totalEras - 1}
-          aria-label={history.nextEraLabel}
-          className="w-11 h-11 sm:h-12 inline-flex items-center justify-center border-l border-line text-chalk hover:bg-tint disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
-        >
-          <ArrowRight className="w-4 h-4" aria-hidden="true" />
-        </button>
+        <div className="flex items-center shrink-0">
+          <button
+            type="button"
+            onClick={() => onSelectEra(activeIndex - 1)}
+            disabled={activeIndex === 0}
+            aria-label={history.prevEraLabel}
+            className="w-11 h-11 sm:h-12 inline-flex items-center justify-center border-l border-line text-chalk hover:bg-tint disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelectEra(activeIndex + 1)}
+            disabled={activeIndex >= totalEras - 1}
+            aria-label={history.nextEraLabel}
+            className="w-11 h-11 sm:h-12 inline-flex items-center justify-center border-l border-line text-chalk hover:bg-tint disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          >
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -413,7 +416,7 @@ function MobileHorizontalTrack({ history, language }: RunwayProps) {
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
           onPointerLeave={handlePointerUp}
-          className="flex gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2 cursor-grab active:cursor-grabbing select-none"
+          className="flex gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2 cursor-grab active:cursor-grabbing"
         >
           {history.eras.map((era) => (
             <EraCard
@@ -426,8 +429,8 @@ function MobileHorizontalTrack({ history, language }: RunwayProps) {
           ))}
         </div>
 
-        <div className="flex items-center justify-between gap-4">
-          <div className="relative h-[2px] flex-1 bg-line overflow-hidden">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+          <div className="relative h-[2px] w-full sm:flex-1 bg-line overflow-hidden">
             <div
               className="h-full bg-champagne transition-[width] duration-150"
               style={{ width: `${Math.max(20, scrollProgress)}%` }}
@@ -458,7 +461,7 @@ export function HistoryHorizontalSection() {
       aria-labelledby="sejarah-heading"
       className="nv-flow-history text-chalk scroll-mt-16"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 md:pt-24 pb-10 space-y-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 md:pt-24 pb-8 md:pb-10 space-y-8 md:space-y-12">
         {/* Section Header */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pb-8 border-b border-line">
           <div className="lg:col-span-7 space-y-2.5">
@@ -467,7 +470,7 @@ export function HistoryHorizontalSection() {
             </p>
             <h2
               id="sejarah-heading"
-              className="font-display font-semibold text-3xl sm:text-4xl lg:text-[46px] text-chalk tracking-[-0.032em] leading-[1.04]"
+              className="font-display font-semibold text-[1.75rem] sm:text-4xl lg:text-[46px] text-chalk tracking-[-0.032em] leading-[1.08] sm:leading-[1.04]"
             >
               {history.heading}
             </h2>
@@ -479,36 +482,36 @@ export function HistoryHorizontalSection() {
 
         {/* Dual Roles & Inherent 'a' Intro Bar */}
         <div className="grid grid-cols-1 md:grid-cols-3 border border-line bg-obsidian-surface rounded-[10px] overflow-hidden divide-y md:divide-y-0 md:divide-x divide-line">
-          <div className="p-6 sm:p-7 space-y-2.5">
+          <div className="p-5 sm:p-7 space-y-2.5">
             <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-champagne font-medium">
               A · Profan
             </span>
-            <h3 className="font-display font-semibold text-xl text-chalk leading-snug">
+            <h3 className="font-display font-semibold text-lg sm:text-xl text-chalk leading-snug">
               {history.dualRoles.secularTitle}
             </h3>
             <p className="text-sm text-graphite leading-relaxed">
               {history.dualRoles.secularDescription}
             </p>
           </div>
-          <div className="p-6 sm:p-7 space-y-2.5">
+          <div className="p-5 sm:p-7 space-y-2.5">
             <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-sage-light font-medium">
               B · Sakral
             </span>
-            <h3 className="font-display font-semibold text-xl text-chalk leading-snug">
+            <h3 className="font-display font-semibold text-lg sm:text-xl text-chalk leading-snug">
               {history.dualRoles.sacredTitle}
             </h3>
             <p className="text-sm text-graphite leading-relaxed">
               {history.dualRoles.sacredDescription}
             </p>
           </div>
-          <div className="p-6 sm:p-7 space-y-2.5 bg-obsidian-elevated">
+          <div className="p-5 sm:p-7 space-y-2.5 bg-obsidian-elevated">
             <span
               className="font-balinese text-2xl text-champagne leading-none block"
               lang="ban"
             >
               ᬳ ᬦ ᬘ
             </span>
-            <h3 className="font-display font-semibold text-xl text-chalk leading-snug">
+            <h3 className="font-display font-semibold text-lg sm:text-xl text-chalk leading-snug">
               {history.inherentVowelTitle}
             </h3>
             <p className="text-sm text-graphite leading-relaxed">

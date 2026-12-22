@@ -87,12 +87,14 @@ export function LontarLeaf({
     const secondary = Math.sin(t * 0.72 + phase * 1.4) * 0.45;
     const wave = (primary + secondary) / 1.45;
     const dampFactor = isDragging ? 0.25 : 1;
+    const swayScale = isDesktop ? 1 : 0.45;
 
-    ambientX.set(wave * (1.5 + index * 0.7) * dampFactor);
+    ambientX.set(wave * (1.5 + index * 0.7) * dampFactor * swayScale);
     ambientRotateZ.set(
       (Math.sin(t * 1.05 + phase + 0.35) * 0.7 + Math.sin(t * 0.65 + phase) * 0.25) *
         (0.45 + index * 0.16) *
-        dampFactor,
+        dampFactor *
+        swayScale,
     );
     ambientRotateY.set(Math.sin(t * 0.9 + phase + 0.6) * (0.8 + index * 0.3) * dampFactor);
   });
@@ -293,7 +295,7 @@ export function LontarLeaf({
           "inset 0 1px 0 rgba(255, 250, 236, 0.55), inset 0 -2px 5px rgba(110, 78, 43, 0.25), 0 18px 34px -14px rgba(0, 0, 0, 0.72)",
       }}
       className={cn(
-        "group relative w-full min-h-[140px] md:h-[132px] rounded-[24px] border overflow-hidden select-none cursor-pointer will-change-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne",
+        "group relative w-full min-h-[126px] md:h-[132px] rounded-[24px] border overflow-hidden select-none cursor-pointer will-change-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne",
         isExamBlade ? "border-[#A88138]" : "border-[#8A6338]",
         isDesktop && !shouldReduceMotion && isDragging && "cursor-grabbing z-30",
         isRecommended && "ring-2 ring-champagne ring-offset-2 ring-offset-obsidian",
@@ -359,7 +361,7 @@ export function LontarLeaf({
       />
 
       {/* Content split left/right around center cord hole */}
-      <div className="relative z-10 h-full grid grid-cols-1 md:grid-cols-12 items-center px-[9%] md:px-[8%] py-4 md:py-3 gap-2 md:gap-4">
+      <div className="relative z-10 h-full grid grid-cols-1 md:grid-cols-12 items-center px-7 sm:px-[8%] py-3.5 md:py-3 gap-2.5 md:gap-4">
         <div className="md:col-span-5 flex flex-col justify-center pr-0 md:pr-6 space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="font-mono text-xs font-semibold tracking-[0.16em] text-ink-deep">
@@ -382,15 +384,15 @@ export function LontarLeaf({
               </span>
             )}
           </div>
-          <h3 className="font-display text-2xl sm:text-[26px] text-ink-deep leading-tight">
+          <h3 className="font-display text-[1.15rem] sm:text-2xl md:text-[26px] font-semibold text-ink-deep leading-snug">
             {blade.title}
           </h3>
         </div>
 
         <div className="hidden md:block md:col-span-2" aria-hidden="true" />
 
-        <div className="md:col-span-5 flex items-center justify-between md:justify-end gap-4 pl-0 md:pl-6">
-          <div className="flex flex-col items-start md:items-end justify-center space-y-1.5">
+        <div className="md:col-span-5 flex items-center justify-between md:justify-end gap-3 pl-0 md:pl-6">
+          <div className="w-full md:w-auto flex flex-wrap items-center justify-between md:flex-col md:items-end gap-2 md:gap-1.5 pt-1.5 md:pt-0 border-t border-[#6E4E2B]/20 md:border-t-0">
             <span className="font-balinese text-lg sm:text-xl text-ink-deep leading-none" lang="ban">
               {blade.accentGlyphs}
             </span>

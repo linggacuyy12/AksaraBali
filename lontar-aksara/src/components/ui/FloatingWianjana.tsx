@@ -54,13 +54,13 @@ export function FloatingWianjana() {
               role="dialog"
               aria-modal="true"
               aria-labelledby="floating-wianjana-title"
-              className="fixed z-50 inset-x-0 bottom-0 md:inset-x-auto md:bottom-5 md:right-5 w-full md:w-[720px] max-h-[85vh] flex flex-col bg-obsidian-surface border border-line text-chalk shadow-2xl rounded-t-[14px] md:rounded-[12px] overflow-hidden"
+              className="fixed z-50 inset-x-0 bottom-0 md:inset-x-auto md:bottom-5 md:right-5 w-full md:w-[720px] max-h-[85dvh] flex flex-col bg-obsidian-surface border border-line text-chalk shadow-2xl rounded-t-[14px] md:rounded-[12px] overflow-hidden pb-[env(safe-area-inset-bottom)] md:pb-0"
             >
-              <div className="px-5 py-4 border-b border-line bg-obsidian text-chalk flex items-start justify-between gap-4">
+              <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-line bg-obsidian text-chalk flex items-start justify-between gap-4">
                 <div className="space-y-1">
                   <h2
                     id="floating-wianjana-title"
-                    className="font-display font-semibold text-2xl text-chalk leading-none"
+                    className="font-display font-semibold text-xl sm:text-2xl text-chalk leading-tight"
                   >
                     {content.ui.floatingWianjana.panelTitle}
                   </h2>
@@ -73,7 +73,7 @@ export function FloatingWianjana() {
                   type="button"
                   onClick={closePanel}
                   aria-label={content.ui.floatingWianjana.closeLabel}
-                  className="p-2 border border-line rounded-[4px] text-chalk hover:bg-chalk hover:text-obsidian transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center w-10 h-10 shrink-0 border border-line rounded-[4px] text-chalk hover:bg-chalk hover:text-obsidian transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -85,12 +85,12 @@ export function FloatingWianjana() {
                   {WIANJANA_DATA.map((item) => (
                     <div
                       key={item.id}
-                      className="border-r border-b border-line p-3 bg-obsidian-well hover:bg-obsidian-elevated transition-colors flex flex-col items-center text-center gap-1"
+                      className="border-r border-b border-line p-2.5 sm:p-3 bg-obsidian-well hover:bg-obsidian-elevated transition-colors flex flex-col items-center text-center gap-1"
                     >
                       <span className="font-mono text-[10px] text-graphite self-start">
                         {item.order.toString().padStart(2, "0")}
                       </span>
-                      <span className="font-balinese text-4xl text-champagne leading-tight my-1" lang="ban">
+                      <span className="font-balinese text-3xl sm:text-4xl text-champagne leading-tight my-1" lang="ban">
                         {item.glyph}
                       </span>
                       <span className="font-mono text-xs font-semibold text-chalk">
@@ -116,7 +116,7 @@ export function FloatingWianjana() {
           layoutId={shouldReduceMotion ? undefined : "wianjana-panel"}
           onClick={() => setOpen(true)}
           title={content.ui.floatingWianjana.panelTitle}
-          className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40 h-11 px-3.5 rounded-[12px] border border-[#8A6338] overflow-hidden flex items-center gap-2.5 shadow-[0_12px_28px_rgba(0,0,0,0.6)] select-none cursor-pointer hover:-translate-y-0.5 transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
+          className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] right-3 sm:bottom-5 sm:right-5 z-40 h-11 px-3 sm:px-3.5 rounded-[12px] border border-[#8A6338] overflow-hidden flex items-center gap-2 sm:gap-2.5 shadow-[0_12px_28px_rgba(0,0,0,0.6)] select-none cursor-pointer hover:-translate-y-0.5 transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
           style={{
             background: "linear-gradient(180deg, #DEC08A 0%, #C79E5E 100%)",
           }}

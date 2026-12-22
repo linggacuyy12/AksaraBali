@@ -5,6 +5,9 @@ interface LanguageToggleProps {
   className?: string;
 }
 
+const BUTTON_BASE =
+  "inline-flex h-9 min-[360px]:h-10 sm:h-9 min-w-8.5 min-[360px]:min-w-10 sm:min-w-0 items-center justify-center px-2 min-[360px]:px-2.5 font-mono text-[11px] font-medium tracking-[0.1em] sm:tracking-[0.12em] transition-colors cursor-pointer";
+
 export function LanguageToggle({ className }: LanguageToggleProps) {
   const { language, setLanguage, content } = useLanguage();
 
@@ -13,7 +16,7 @@ export function LanguageToggle({ className }: LanguageToggleProps) {
       role="group"
       aria-label={content.ui.nav.languageLabel}
       className={cn(
-        "inline-flex rounded-[4px] overflow-hidden border border-line bg-obsidian-surface",
+        "inline-flex shrink-0 rounded-[4px] overflow-hidden border border-line bg-obsidian-surface",
         className,
       )}
     >
@@ -22,7 +25,7 @@ export function LanguageToggle({ className }: LanguageToggleProps) {
         onClick={() => setLanguage("id")}
         aria-pressed={language === "id"}
         className={cn(
-          "px-2.5 py-1 font-mono text-[11px] font-medium tracking-[0.12em] transition-colors cursor-pointer",
+          BUTTON_BASE,
           language === "id"
             ? "bg-chalk text-obsidian font-semibold"
             : "bg-transparent text-graphite hover:text-chalk hover:bg-tint",
@@ -36,7 +39,7 @@ export function LanguageToggle({ className }: LanguageToggleProps) {
         onClick={() => setLanguage("en")}
         aria-pressed={language === "en"}
         className={cn(
-          "px-2.5 py-1 font-mono text-[11px] font-medium tracking-[0.12em] transition-colors cursor-pointer",
+          BUTTON_BASE,
           language === "en"
             ? "bg-chalk text-obsidian font-semibold"
             : "bg-transparent text-graphite hover:text-chalk hover:bg-tint",
