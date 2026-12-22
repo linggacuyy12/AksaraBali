@@ -157,7 +157,7 @@ function drawCardCanvas(
   ctx.font = isOrnamen
     ? '500 14px "IBM Plex Mono", monospace'
     : '500 18px "IBM Plex Mono", monospace';
-  ctx.fillText(isOrnamen ? "KERTU AKSARA" : "KERTU AKSARA · NAVAKSARA", sidePad, 96);
+  ctx.fillText(isOrnamen ? "KARTU AKSARA" : "KARTU AKSARA · NAVAKSARA", sidePad, 96);
 
   ctx.textAlign = "right";
   ctx.fillText("WARISAN BALI", w - sidePad, 96);
@@ -269,7 +269,7 @@ export function BalineseNameStudio() {
     const [logoImg, ornamenBgImg] = await Promise.all([
       loadImage(logoSrc),
       themeId === "ornamen"
-        ? loadImage("/images/kertu-ornamen-bali.jpg")
+        ? loadImage("/images/kartu-ornamen-bali.jpg")
         : Promise.resolve(null),
     ]);
     const canvas = document.createElement("canvas");
@@ -295,8 +295,8 @@ export function BalineseNameStudio() {
 
   return (
     <section
-      id="kertu-aksara"
-      aria-labelledby="kertu-aksara-heading"
+      id="kartu-aksara"
+      aria-labelledby="kartu-aksara-heading"
       className="nv-flow-studio relative overflow-x-clip border-t border-line py-20 sm:py-28 text-chalk scroll-mt-16"
     >
       <div
@@ -311,12 +311,12 @@ export function BalineseNameStudio() {
             <div className="flex items-center gap-3">
               <span aria-hidden="true" className="nv-tridatu-bar block h-[2px] w-8 shrink-0" />
               <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-graphite">
-                {language === "en" ? "02 · Name Card Studio" : "02 · Kertu Aksara"}
+                {language === "en" ? "02 · Name Card Studio" : "02 · Kartu Aksara"}
               </p>
             </div>
 
             <h2
-              id="kertu-aksara-heading"
+              id="kartu-aksara-heading"
               className="mt-4 font-display text-[clamp(2.1rem,4vw,3.35rem)] leading-[1.03] tracking-[-0.035em] text-chalk"
             >
               {language === "en" ? (
@@ -342,7 +342,7 @@ export function BalineseNameStudio() {
             <div className="mt-7">
               <div className="flex items-center justify-between gap-2 mb-2">
                 <label
-                  htmlFor="kertu-name-input"
+                  htmlFor="kartu-name-input"
                   className="font-mono text-[11px] uppercase tracking-[0.14em] text-chalk/85"
                 >
                   {language === "en" ? "Your name or word" : "Nama atau kata"}
@@ -354,7 +354,7 @@ export function BalineseNameStudio() {
 
               <div className="relative flex items-center">
                 <input
-                  id="kertu-name-input"
+                  id="kartu-name-input"
                   type="text"
                   value={nameInput}
                   maxLength={MAX_TRANSLITERATION_LENGTH}
@@ -520,7 +520,7 @@ export function BalineseNameStudio() {
               {/* Carved Balinese ornament plaque artwork (Ornamen Bali) */}
               {themeId === "ornamen" && (
                 <img
-                  src="/images/kertu-ornamen-bali.jpg"
+                  src="/images/kartu-ornamen-bali.jpg"
                   alt=""
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 size-full object-cover"
@@ -566,7 +566,7 @@ export function BalineseNameStudio() {
                 )}
               >
                 <span className={cn(activeTheme.metaClass, "whitespace-nowrap")}>
-                  Kertu Aksara
+                  Kartu Aksara
                 </span>
                 <span
                   className={cn(

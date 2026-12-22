@@ -52,10 +52,10 @@ export function Footer() {
             </Link>
             <Link
               to="/"
-              state={{ scrollTo: "kertu-aksara" }}
+              state={{ scrollTo: "kartu-aksara" }}
               className="hover:text-champagne transition-colors"
             >
-              {language === "en" ? "Name Card" : "Kertu Aksara"}
+              {language === "en" ? "Name Card" : "Kartu Aksara"}
             </Link>
             <Link
               to="/"

@@ -38,7 +38,7 @@ export function Navbar() {
       return;
     }
 
-    const sectionIds = ["sejarah", "kertu-aksara", "mulai-belajar", "peta-lontar"];
+    const sectionIds = ["sejarah", "kartu-aksara", "mulai-belajar", "peta-lontar"];
     const elements = sectionIds
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
@@ -135,15 +135,15 @@ export function Navbar() {
             </Link>
             <Link
               to="/"
-              state={{ scrollTo: "kertu-aksara" }}
+              state={{ scrollTo: "kartu-aksara" }}
               className={cn(
                 "transition-colors",
-                location.pathname === "/" && activeSection === "kertu-aksara"
+                location.pathname === "/" && activeSection === "kartu-aksara"
                   ? "text-champagne font-semibold border-b border-champagne/70 pb-0.5"
                   : "text-graphite hover:text-chalk",
               )}
             >
-              {language === "en" ? "Name Card" : "Kertu Aksara"}
+              {language === "en" ? "Name Card" : "Kartu Aksara"}
             </Link>
             <Link
               to="/"
@@ -256,11 +256,11 @@ export function Navbar() {
           </Link>
           <Link
             to="/"
-            state={{ scrollTo: "kertu-aksara" }}
+            state={{ scrollTo: "kartu-aksara" }}
             onClick={() => setMobileMenuOpen(false)}
             className="py-3 text-chalk hover:text-champagne border-b border-line transition-colors"
           >
-            {language === "en" ? "Name Card" : "Kertu Aksara"}
+            {language === "en" ? "Name Card" : "Kartu Aksara"}
           </Link>
           <Link
             to="/"

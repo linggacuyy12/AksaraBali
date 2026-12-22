@@ -6,7 +6,7 @@ Platform edukasi web dwibahasa (`ID | EN`) untuk mempelajari Aksara Bali secara 
 
 - **Hero Interaktif — Meja Nyurat Lontar:** Papan contoh interaktif dengan pencahayaan WebGL2 (`LontarSunbeam`), pratinjau kata (`Bali`, `Sari`, `Kasur`), pembacaan suku kata langsung, dan tautan ke Lab Aksara.
 - **Linimasa Sejarah (`01 · Sejarah`):** Navigasi *horizontal scroll runway* di desktop dan *swipe* horizontal di mobile yang menelusuri perkembangan Aksara Bali dari Stupika Pejeng hingga ruang publik digital.
-- **Kertu Aksara (`02 · Kertu Aksara`):** Transliterator nama Latin → Aksara Bali berbasis kaidah (Ra Repa `ᬋ`, La Lenga `ᬍ`, sisipan `ya`/`wa`, `cecek`, `surang`, `bisah`, `adeg-adeg`) dengan 3 gaya kartu (**Tridatu Noir**, **Lontar Prada**, **Papan Bali**), salin teks, dan ekspor PNG `1200×630`.
+- **Kartu Aksara (`02 · Kartu Aksara`):** Transliterator nama Latin → Aksara Bali berbasis kaidah (Ra Repa `ᬋ`, La Lenga `ᬍ`, sisipan `ya`/`wa`, `cecek`, `surang`, `bisah`, `adeg-adeg`) dengan 3 gaya kartu (**Ornamen Bali**, **Lontar**, **Papan Putih**), salin teks, dan ekspor PNG `1200×630`.
 - **Jalur Belajar & Peta Lontar (`03` & `04`):** Profil awal opsional (`Pemula`, `Menengah`, `Penjelajah`) dan 4 Bilah Lontar gantung berfisika ayunan tali dengan bandul **Pis Bolong** interaktif.
 - **Lab Aksara Terpandu (`/lab`):** Penyusun suku kata terbuka hingga 3 suku kata dengan validasi aturan *Pasang Aksara* dasar secara langsung.
 - **Ujian Akhir Diagnostik (`/ujian`):** Evaluasi 4 kategori (*Sejarah*, *Wianjana*, *Pengangge Suara*, *Pengangge Tengenan*) lengkap dengan mode kunci Lab/Floating Wianjana selama ujian berlangsung.
