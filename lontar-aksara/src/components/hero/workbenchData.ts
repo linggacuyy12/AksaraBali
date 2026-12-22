@@ -164,7 +164,7 @@ export const WORKBENCH_PRESETS: WorkbenchPreset[] = [
 
 export const DEFAULT_PRESET_ID = "bali";
 
-export const SPLASH_STORAGE_KEY = "navaksara_intro_v2";
+export const SPLASH_STORAGE_KEY = "navaksara_intro_v3";
 
 export function shouldShowSplash(): boolean {
   if (typeof window === "undefined") return false;

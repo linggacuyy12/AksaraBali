@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { animate, motion, useReducedMotion } from "framer-motion";
 import {
   SPLASH_STORAGE_KEY,
   shouldShowSplash,
@@ -7,15 +7,22 @@ import {
 import { useLanguage } from "@/context/LanguageContext";
 import { useTheme } from "@/context/ThemeContext";
 
+const WORDMARK = "Navaksara";
+const LETTERS = WORDMARK.split("");
+
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
-const EASE_CURTAIN = [0.76, 0, 0.24, 1] as const;
+const EASE_FLIGHT = [0.76, 0, 0.24, 1] as const;
 
-const HOLD_BEFORE_CURTAIN_MS = 950;
-const CURTAIN_DURATION_S = 0.62;
-const SKIP_DURATION_S = 0.26;
-const MAX_FONT_WAIT_MS = 150;
+const FIRST_DELAY = 0.14;
+const LETTER_STAGGER = 0.065;
+const LETTER_DURATION = 0.56;
+const DOT_DELAY = FIRST_DELAY + LETTERS.length * LETTER_STAGGER;
+const HANDOFF_AT_MS = 1550;
+const FLIGHT_SECONDS = 0.85;
+const SKIP_SECONDS = 0.28;
+const MAX_FONT_WAIT_MS = 300;
 
-type SplashStage = "idle" | "reveal" | "curtain" | "skip" | "done";
+type SplashStage = "idle" | "reveal" | "handoff" | "skip" | "done";
 
 interface NavaksaraSplashProps {
   onOpenHero: () => void;
@@ -29,6 +36,8 @@ export function NavaksaraSplash({ onOpenHero }: NavaksaraSplashProps) {
   const [stage, setStage] = useState<SplashStage>(() =>
     shouldShowSplash() ? "idle" : "done",
   );
+  const wordRef = useRef<HTMLDivElement>(null);
+  const lettersBoxRef = useRef<HTMLSpanElement>(null);
   const openedRef = useRef(false);
   const skipRef = useRef<() => void>(() => {});
 
@@ -52,14 +61,19 @@ export function NavaksaraSplash({ onOpenHero }: NavaksaraSplashProps) {
       }
     };
 
+    const finish = () => {
+      document.documentElement.removeAttribute("data-splash");
+      setStage("done");
+    };
+
     let cancelled = false;
-    let exited = false;
+    let handed = false;
     let started = false;
 
     if (reduceMotion || !shouldShowSplash()) {
       openOnce();
       later(0, () => {
-        if (!cancelled) setStage("done");
+        if (!cancelled) finish();
       });
       return () => {
         cancelled = true;
@@ -67,22 +81,47 @@ export function NavaksaraSplash({ onOpenHero }: NavaksaraSplashProps) {
       };
     }
 
-    const triggerCurtain = () => {
-      if (exited || cancelled) return;
-      exited = true;
+    document.documentElement.setAttribute("data-splash", "on");
+
+    const handoff = () => {
+      if (handed || cancelled) return;
+      handed = true;
       markSeen();
-      setStage("curtain");
+      setStage("handoff");
       openOnce();
-      later(CURTAIN_DURATION_S * 1000 + 40, () => {
-        if (!cancelled) setStage("done");
+
+      const word = wordRef.current;
+      const lettersBox = lettersBoxRef.current;
+      const target = document.querySelector<HTMLElement>("[data-nav-wordmark]");
+
+      if (!word || !lettersBox || !target) {
+        later(350, () => {
+          if (!cancelled) finish();
+        });
+        return;
+      }
+
+      const from = lettersBox.getBoundingClientRect();
+      const to = target.getBoundingClientRect();
+
+      animate(
+        word,
+        {
+          x: [0, to.left - from.left],
+          y: [0, to.top - from.top],
+          scale: [1, Math.max(0.12, to.height / from.height)],
+        },
+        { duration: FLIGHT_SECONDS, ease: EASE_FLIGHT },
+      ).then(() => {
+        if (!cancelled) finish();
       });
     };
 
     const startReveal = () => {
-      if (started || cancelled || exited) return;
+      if (started || cancelled || handed) return;
       started = true;
       setStage("reveal");
-      later(HOLD_BEFORE_CURTAIN_MS, triggerCurtain);
+      later(HANDOFF_AT_MS, handoff);
     };
 
     if ("fonts" in document) {
@@ -93,16 +132,16 @@ export function NavaksaraSplash({ onOpenHero }: NavaksaraSplashProps) {
     later(MAX_FONT_WAIT_MS, startReveal);
 
     const handleSkip = () => {
-      if (exited || cancelled) return;
-      exited = true;
+      if (handed || cancelled) return;
+      handed = true;
       started = true;
       timers.forEach((timer) => window.clearTimeout(timer));
       timers.length = 0;
       markSeen();
       setStage("skip");
       openOnce();
-      later(SKIP_DURATION_S * 1000 + 30, () => {
-        if (!cancelled) setStage("done");
+      later(SKIP_SECONDS * 1000 + 30, () => {
+        if (!cancelled) finish();
       });
     };
 
@@ -113,101 +152,177 @@ export function NavaksaraSplash({ onOpenHero }: NavaksaraSplashProps) {
       cancelled = true;
       timers.forEach((timer) => window.clearTimeout(timer));
       window.removeEventListener("keydown", handleSkip);
+      document.documentElement.removeAttribute("data-splash");
     };
   }, [onOpenHero, reduceMotion]);
 
   if (stage === "done") return null;
 
-  const isRevealing = stage === "reveal" || stage === "curtain";
-  const isLeaving = stage === "curtain" || stage === "skip";
+  const isRevealing = stage === "reveal" || stage === "handoff";
+  const isLeaving = stage === "handoff" || stage === "skip";
+  const goldColor = theme === "light" ? "#9A6B1F" : "#F0CE86";
+  const inkColor = theme === "light" ? "#111113" : "#FFFFFF";
 
   return (
-    <motion.div
+    <div
       aria-hidden="true"
       onPointerDown={() => skipRef.current()}
-      initial={{ clipPath: "inset(0% 0% 0% 0%)", opacity: 1 }}
-      animate={
-        stage === "curtain"
-          ? { clipPath: "inset(0% 0% 100% 0%)", opacity: 1 }
-          : stage === "skip"
-            ? { clipPath: "inset(0% 0% 0% 0%)", opacity: 0 }
-            : { clipPath: "inset(0% 0% 0% 0%)", opacity: 1 }
-      }
-      transition={{
-        clipPath: { duration: CURTAIN_DURATION_S, ease: EASE_CURTAIN },
-        opacity: { duration: SKIP_DURATION_S, ease: "easeOut" },
-      }}
-      className="nv-splash fixed inset-0 z-[100] grid cursor-pointer place-items-center bg-obsidian text-chalk border-b border-line"
+      className="nv-splash fixed inset-0 z-[100] grid cursor-pointer place-items-center"
     >
-      {/* Subtle 3-column architectural hairlines aligned with the Hero underneath */}
-      <div
-        aria-hidden="true"
-        className="nv-arch-grid-dark pointer-events-none absolute inset-0 max-w-7xl mx-auto"
+      {/* Seamless backdrop fading away as wordmark glides into Navbar */}
+      <motion.div
+        initial={{ opacity: 1 }}
+        animate={{ opacity: isLeaving ? 0 : 1 }}
+        transition={{
+          duration: stage === "skip" ? SKIP_SECONDS : FLIGHT_SECONDS * 0.85,
+          ease: "easeInOut",
+        }}
+        className="absolute inset-0 bg-obsidian"
       />
 
-      {/* Minimalist Centered Brand Lockup */}
+      {/* Quiet Prada Gold ambient aura */}
       <motion.div
-        initial={{ opacity: 1, y: 0 }}
-        animate={isLeaving ? { opacity: 0, y: -14 } : { opacity: 1, y: 0 }}
-        transition={{ duration: 0.36, ease: EASE_OUT }}
-        className="relative z-10 flex flex-col items-center px-6"
+        initial={{ opacity: 0, scale: 0.92 }}
+        animate={{
+          opacity: stage === "reveal" ? 1 : 0,
+          scale: stage === "reveal" ? 1 : 1.08,
+        }}
+        transition={{ duration: stage === "reveal" ? 1.1 : 0.4, ease: EASE_OUT }}
+        className="nv-splash-aura pointer-events-none absolute size-[64vmin] rounded-full"
+      />
+
+      <motion.div
+        animate={{ opacity: stage === "skip" ? 0 : 1 }}
+        transition={{ duration: 0.2 }}
+        className="relative flex flex-col items-center"
       >
-        <motion.img
-          src={
-            theme === "dark"
-              ? "/images/logo-mark.png"
-              : "/images/logo-mark-light.png"
-          }
-          alt=""
-          width={36}
-          height={36}
-          initial={{ opacity: 0, y: 8 }}
-          animate={isRevealing ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
-          transition={{ duration: 0.5, ease: EASE_OUT }}
-          className="w-9 h-9 object-contain"
-        />
-
-        <div className="mt-4 overflow-hidden py-1">
-          <motion.div
-            initial={{ y: "110%" }}
-            animate={isRevealing ? { y: "0%" } : { y: "110%" }}
-            transition={{ duration: 0.62, delay: 0.06, ease: EASE_OUT }}
-            className="flex items-center gap-3.5"
-          >
-            <span className="font-display font-semibold text-[clamp(1.75rem,3vw,2.4rem)] tracking-[-0.035em] leading-none text-chalk">
-              Navaksara
-            </span>
-            <span aria-hidden="true" className="h-5 w-px bg-line" />
-            <span
-              className="font-balinese text-[clamp(1.15rem,1.9vw,1.45rem)] leading-none text-champagne"
-              lang="ban"
-            >
-              ᬦᬯᬓ᭄ᬱᬭ
-            </span>
-          </motion.div>
-        </div>
-
         <div
-          aria-hidden="true"
-          className="mt-5 w-40 sm:w-48 h-px bg-line overflow-hidden"
+          ref={wordRef}
+          className="nv-splash-word font-display relative flex origin-top-left items-baseline leading-none text-chalk"
         >
+          {/* Baseline hairline with smooth gold light-sweep */}
           <motion.span
-            initial={{ scaleX: 0 }}
-            animate={isRevealing ? { scaleX: 1 } : { scaleX: 0 }}
-            transition={{ duration: 0.78, delay: 0.1, ease: [0.65, 0, 0.35, 1] }}
-            className="block h-full w-full origin-left bg-champagne"
-          />
+            initial={{ opacity: 0, scaleX: 0.6 }}
+            animate={{
+              opacity: stage === "reveal" ? 1 : 0,
+              scaleX: stage === "reveal" ? 1 : 0.85,
+            }}
+            transition={{ duration: 0.55, ease: EASE_OUT }}
+            className="pointer-events-none absolute inset-x-[-4%] bottom-[-0.06em] h-px overflow-hidden bg-line"
+          >
+            <motion.span
+              initial={{ x: "-100%" }}
+              animate={isRevealing ? { x: "100%" } : { x: "-100%" }}
+              transition={{ duration: 1.15, delay: 0.12, ease: EASE_OUT }}
+              className="block h-full w-full bg-gradient-to-r from-transparent via-champagne to-transparent"
+            />
+          </motion.span>
+
+          {/* Exact 9-letter bounding box measured for pixel-accurate Navbar handoff */}
+          <span ref={lettersBoxRef} className="inline-flex">
+            {LETTERS.map((letter, index) => (
+              <span
+                key={index}
+                className="inline-block overflow-hidden py-[0.08em] -my-[0.08em]"
+              >
+                <motion.span
+                  initial={{
+                    opacity: 0,
+                    y: "55%",
+                    filter: "blur(4px)",
+                    color: goldColor,
+                  }}
+                  animate={
+                    isRevealing
+                      ? {
+                          opacity: 1,
+                          y: "0%",
+                          filter: "blur(0px)",
+                          color: [goldColor, inkColor],
+                        }
+                      : {
+                          opacity: 0,
+                          y: "55%",
+                          filter: "blur(4px)",
+                          color: goldColor,
+                        }
+                  }
+                  transition={{
+                    opacity: {
+                      duration: 0.38,
+                      delay: FIRST_DELAY + index * LETTER_STAGGER,
+                      ease: EASE_OUT,
+                    },
+                    y: {
+                      duration: LETTER_DURATION,
+                      delay: FIRST_DELAY + index * LETTER_STAGGER,
+                      ease: EASE_OUT,
+                    },
+                    filter: {
+                      duration: LETTER_DURATION,
+                      delay: FIRST_DELAY + index * LETTER_STAGGER,
+                      ease: EASE_OUT,
+                    },
+                    color: {
+                      duration: 0.72,
+                      delay: FIRST_DELAY + index * LETTER_STAGGER + 0.1,
+                      ease: EASE_OUT,
+                    },
+                  }}
+                  className="inline-block"
+                >
+                  {letter}
+                </motion.span>
+              </span>
+            ))}
+          </span>
+
+          {/* Gentle trailing accent dot (no drop-bounce; fades out on flight) */}
+          <span className="inline-block overflow-hidden py-[0.08em] -my-[0.08em]">
+            <motion.span
+              initial={{ opacity: 0, y: "35%" }}
+              animate={
+                stage === "handoff"
+                  ? { opacity: 0, y: "0%" }
+                  : isRevealing
+                    ? { opacity: 1, y: "0%" }
+                    : { opacity: 0, y: "35%" }
+              }
+              transition={{
+                duration: stage === "handoff" ? 0.2 : 0.45,
+                delay: stage === "handoff" ? 0 : DOT_DELAY,
+                ease: EASE_OUT,
+              }}
+              className="inline-block text-champagne"
+            >
+              .
+            </motion.span>
+          </span>
         </div>
 
         <motion.p
-          initial={{ opacity: 0 }}
-          animate={isRevealing ? { opacity: 1 } : { opacity: 0 }}
-          transition={{ duration: 0.45, delay: 0.18, ease: EASE_OUT }}
-          className="mt-3 font-mono text-[10px] uppercase tracking-[0.22em] text-graphite"
+          initial={{ opacity: 0, y: 6, letterSpacing: "0.38em" }}
+          animate={
+            stage === "reveal"
+              ? { opacity: 1, y: 0, letterSpacing: "0.26em" }
+              : { opacity: 0, y: 0, letterSpacing: "0.26em" }
+          }
+          transition={{
+            duration: stage === "reveal" ? 0.7 : 0.25,
+            delay: stage === "reveal" ? 0.55 : 0,
+            ease: EASE_OUT,
+          }}
+          className="font-mono absolute top-[calc(100%+26px)] text-[11px] whitespace-nowrap uppercase text-graphite"
         >
-          {language === "en" ? "Balinese Script Heritage" : "Warisan Aksara Bali"}
+          <span
+            className="font-balinese mr-2.5 normal-case tracking-normal text-champagne"
+            lang="ban"
+          >
+            ᬦᬯᬓ᭄ᬱᬭ
+          </span>
+          · {language === "en" ? "BALINESE SCRIPT HERITAGE" : "WARISAN AKSARA BALI"}
         </motion.p>
       </motion.div>
-    </motion.div>
+    </div>
   );
 }

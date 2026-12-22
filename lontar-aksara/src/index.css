@@ -568,10 +568,14 @@ html[data-theme="light"] .nv-dock {
   box-shadow: 0 10px 30px -18px rgba(17, 17, 19, 0.12);
 }
 
-/* ---------- Minimalist Editorial Intro Curtain ---------- */
+/* ---------- Refined Grand Wordmark Intro Splash ---------- */
+
+html[data-splash="on"] [data-nav-wordmark] {
+  opacity: 0;
+}
 
 .nv-splash {
-  animation: nv-splash-failsafe 0.35s ease 3.2s forwards;
+  animation: nv-splash-failsafe 0.4s ease 5.5s forwards;
 }
 
 @keyframes nv-splash-failsafe {
@@ -579,6 +583,30 @@ html[data-theme="light"] .nv-dock {
     opacity: 0;
     visibility: hidden;
   }
+}
+
+.nv-splash-word {
+  font-size: clamp(54px, 10vw, 144px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.nv-splash-aura {
+  background: radial-gradient(
+    circle,
+    rgba(240, 206, 134, 0.11) 0%,
+    rgba(240, 206, 134, 0.035) 38%,
+    transparent 68%
+  );
+}
+
+html[data-theme="light"] .nv-splash-aura {
+  background: radial-gradient(
+    circle,
+    rgba(154, 107, 31, 0.08) 0%,
+    rgba(154, 107, 31, 0.02) 40%,
+    transparent 70%
+  );
 }
 
 @media (prefers-reduced-motion: reduce) {
