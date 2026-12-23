@@ -140,4 +140,35 @@ describe("transliterateLatinToBalinese", () => {
     expect(transliterateLatinToBalinese("Tua").balineseText).toBe("ᬢᬸᬯ");
     expect(transliterateLatinToBalinese("Mai").balineseText).toBe("ᬫᬳᬶ");
   });
+
+  it("uses nga + gantungan (never cecek) for mid-word -ng- and cecek only at word end", () => {
+    const lingga = transliterateLatinToBalinese("Lingga");
+    expect(lingga.balineseText).toBe("ᬮᬶᬗ᭄ᬕ");
+    expect(lingga.balineseText.includes("\u1B02")).toBe(false);
+
+    expect(transliterateLatinToBalinese("Bangku").balineseText).toBe("ᬩᬗ᭄ᬓᬸ");
+    expect(transliterateLatinToBalinese("Bangli").balineseText).toBe("ᬩᬗ᭄ᬮᬶ");
+    expect(transliterateLatinToBalinese("Klungkung").balineseText).toBe("ᬓ᭄ᬮᬸᬗ᭄ᬓᬸᬂ");
+    expect(transliterateLatinToBalinese("Agung Lingga").balineseText).toBe("ᬳᬕᬸᬂ ᬮᬶᬗ᭄ᬕ");
+  });
+
+  it("uses ha + conjunct (never bisah) for mid-word -h- and bisah only at word end", () => {
+    const wahyu = transliterateLatinToBalinese("Wahyu");
+    expect(wahyu.balineseText).toBe("ᬯᬳ᭄ᬬᬸ");
+    expect(wahyu.balineseText.includes("\u1B04")).toBe(false);
+
+    expect(transliterateLatinToBalinese("Cahya").balineseText).toBe("ᬘᬳ᭄ᬬ");
+    expect(transliterateLatinToBalinese("Ngurah").balineseText).toBe("ᬗᬸᬭᬄ");
+  });
+
+  it("applies talawya nya, guwung, guwung macelek, and general gantungan rules", () => {
+    expect(transliterateLatinToBalinese("Banjar").balineseText).toBe("ᬩᬜ᭄ᬚᬃ");
+    expect(transliterateLatinToBalinese("Tanjung").balineseText).toBe("ᬢᬜ᭄ᬚᬸᬂ");
+    expect(transliterateLatinToBalinese("Panca").balineseText).toBe("ᬧᬜ᭄ᬘ");
+    expect(transliterateLatinToBalinese("Bintang").balineseText).toBe("ᬩᬶᬦ᭄ᬢᬂ");
+    expect(transliterateLatinToBalinese("Putra").balineseText).toBe("ᬧᬸᬢ᭄ᬭ");
+    expect(transliterateLatinToBalinese("Indra").balineseText).toBe("ᬳᬶᬦ᭄ᬤ᭄ᬭ");
+    expect(transliterateLatinToBalinese("Kresna").balineseText).toBe("ᬓᬺᬲ᭄ᬦ");
+    expect(transliterateLatinToBalinese("Gusti").balineseText).toBe("ᬕᬸᬲ᭄ᬢᬶ");
+  });
 });

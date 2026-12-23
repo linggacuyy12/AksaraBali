@@ -54,7 +54,7 @@ const CARD_THEMES: CardThemeConfig[] = [
   },
 ];
 
-const NAME_PRESETS = ["Putu", "Made", "Nyoman", "Ketut", "Ayu", "Ubud", "Rahajeng"];
+const NAME_PRESETS = ["Putu", "Made", "Nyoman", "Ketut", "Lingga", "Ayu", "Rahajeng"];
 
 function loadImage(src: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
@@ -717,8 +717,8 @@ export function BalineseNameStudio() {
 
             <p className="font-mono text-[10.5px] leading-relaxed text-graphite/80">
               {language === "en"
-                ? "Basic mode writes consonant clusters linearly with adeg-adeg instead of stacked gantungan. Type é for mid-word taleng (e.g. Déwa, Kadék)."
-                : "Mode dasar menulis gugus konsonan secara linear memakai adeg-adeg (tanpa tumpukan gantungan). Ketik é untuk bunyi taleng di tengah kata (mis. Déwa, Kadék)."}
+                ? "Follows Balinese Pasang Aksara rules: cecek (-ng) and bisah (-h) are word-final only, while mid-word clusters use gantungan/gempelan (e.g. Lingga → ᬮᬶᬗ᭄ᬕ). Type é for mid-word taleng (e.g. Déwa, Kadék)."
+                : "Mengikuti kaidah Pasang Aksara Bali: cecek (-ng) dan bisah (-h) khusus di akhir kata, sedangkan konsonan rangkap di tengah kata memakai gantungan/gempelan (mis. Lingga → ᬮᬶᬗ᭄ᬕ). Ketik é untuk taleng di tengah kata (mis. Déwa, Kadék)."}
             </p>
           </div>
         </div>
