@@ -46,19 +46,12 @@ export function LevelSelector() {
                 onClick={() => setSelectedLevel(levelKey)}
                 aria-pressed={isSelected}
                 className={cn(
-                  "relative text-left p-5 lg:p-7 rounded-[10px] border transition-colors cursor-pointer flex flex-col justify-between gap-5 focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2",
+                  "relative overflow-hidden text-left p-5 lg:p-7 rounded-[10px] border transition-colors cursor-pointer flex flex-col justify-between gap-5 focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2",
                   isSelected
-                    ? "bg-obsidian-elevated text-chalk border-chalk/55"
+                    ? "bg-obsidian-elevated text-chalk border-champagne/75 ring-1 ring-champagne/25"
                     : "bg-obsidian-surface hover:bg-obsidian-elevated text-chalk border-line",
                 )}
               >
-                {isSelected && (
-                  <span
-                    className="nv-tridatu-bar absolute top-0 left-0 right-0 h-[2px]"
-                    aria-hidden="true"
-                  />
-                )}
-
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <span
