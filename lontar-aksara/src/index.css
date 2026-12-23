@@ -83,6 +83,7 @@
   --gold-base: #C79E5E;
   --gold-dark: #7A6338;
   --nv-history-start: #0E0E12;
+  --nv-nav-h: 4rem;
 }
 
 /* Museum Alabaster Tridatu Light Mode */
@@ -328,6 +329,26 @@ html[data-theme="light"] .nv-arch-grid-dark {
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* Safe-area horizontal padding for inner containers so backgrounds bleed edge-to-edge */
+.nv-safe-x {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+
+@media (min-width: 640px) {
+  .nv-safe-x {
+    padding-left: max(1.5rem, env(safe-area-inset-left));
+    padding-right: max(1.5rem, env(safe-area-inset-right));
+  }
+}
+
+@media (min-width: 1024px) {
+  .nv-safe-x {
+    padding-left: max(2rem, env(safe-area-inset-left));
+    padding-right: max(2rem, env(safe-area-inset-right));
+  }
 }
 
 /* ---------- Navaksara "Meja Nyurat Lontar" Hero ---------- */
@@ -619,5 +640,24 @@ html[data-theme="light"] .nv-splash-aura {
 @media (prefers-reduced-motion: reduce) {
   .nv-sheen::after {
     display: none;
+  }
+}
+
+/* ---------- Phone Landscape Optimization (640-1024px wide x <=520px tall) ---------- */
+@media (orientation: landscape) and (max-height: 520px) {
+  :root {
+    --nv-nav-h: 3rem;
+  }
+
+  html {
+    font-size: 13.5px;
+  }
+
+  .nv-board {
+    aspect-ratio: 16 / 9;
+  }
+
+  .nv-splash-word {
+    font-size: clamp(32px, 7.5vw, 72px);
   }
 }

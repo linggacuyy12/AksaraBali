@@ -107,8 +107,8 @@ export function AksaraLabBuilder({
   return (
     <div className="border border-line bg-obsidian-surface rounded-[12px] overflow-hidden">
       {/* Live Output Stage: Recessed Obsidian Workbench Well */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 border-b border-line">
-        <div className="lg:col-span-7 p-4 sm:p-8 flex flex-col justify-between gap-6 bg-obsidian text-chalk border-b lg:border-b-0 lg:border-r border-line">
+      <div className="grid grid-cols-1 [@media(min-width:640px)_and_(orientation:landscape)]:grid-cols-12 md:grid-cols-12 border-b border-line">
+        <div className="[@media(min-width:640px)_and_(orientation:landscape)]:col-span-7 md:col-span-7 p-4 sm:p-8 flex flex-col justify-between gap-6 bg-obsidian text-chalk border-b [@media(min-width:640px)_and_(orientation:landscape)]:border-b-0 [@media(min-width:640px)_and_(orientation:landscape)]:border-r md:border-b-0 md:border-r border-line">
           <div className="flex items-center justify-between gap-3">
             <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-graphite">
               {labUi.previewLabel}
@@ -224,7 +224,7 @@ export function AksaraLabBuilder({
         </div>
 
         {/* Right Breakdown & Dynamic Rule Notices */}
-        <div className="lg:col-span-5 p-4 sm:p-6 flex flex-col justify-between gap-6 bg-obsidian-surface">
+        <div className="[@media(min-width:640px)_and_(orientation:landscape)]:col-span-5 md:col-span-5 p-4 sm:p-6 flex flex-col justify-between gap-6 bg-obsidian-surface">
           <div className="space-y-3">
             <h4 className="font-mono text-[11px] uppercase tracking-[0.14em] text-graphite">
               {labUi.breakdownLabel}

@@ -171,7 +171,7 @@ export function HeroSection({ onExplore, onReadHistory, opened }: HeroSectionPro
   return (
     <section
       aria-label="Navaksara Hero"
-      className="nv-hero-root relative isolate -mt-16 pt-16 bg-obsidian text-chalk overflow-x-clip"
+      className="nv-hero-root relative isolate -mt-[var(--nv-nav-h)] pt-[var(--nv-nav-h)] bg-obsidian text-chalk overflow-x-clip"
     >
       <LontarSunbeam
         reduceMotion={reduceMotion}
@@ -195,7 +195,7 @@ export function HeroSection({ onExplore, onReadHistory, opened }: HeroSectionPro
         }}
       />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)] lg:items-center gap-8 sm:gap-10 lg:gap-12 xl:gap-14 py-7 sm:py-10 md:py-12 lg:min-h-[100svh] lg:py-8">
+      <div className="relative z-10 max-w-7xl mx-auto nv-safe-x grid grid-cols-1 [@media(min-width:640px)_and_(orientation:landscape)]:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] md:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] [@media(min-width:640px)_and_(orientation:landscape)]:items-center md:items-center gap-6 sm:gap-7 md:gap-8 lg:gap-12 xl:gap-14 py-6 sm:py-8 md:py-10 xl:min-h-[100svh] xl:py-8 [@media(orientation:landscape)_and_(max-height:520px)]:py-4">
         {/* Left Column: Rolling Editorial Headline & Actions */}
         <div className="flex min-w-0 flex-col">
           <motion.p
@@ -206,7 +206,7 @@ export function HeroSection({ onExplore, onReadHistory, opened }: HeroSectionPro
             <span>{heroCopy.eyebrow}</span>
           </motion.p>
 
-          <h1 className="font-hero font-semibold text-[clamp(1.8rem,6.8vw,2.95rem)] lg:text-[clamp(2.25rem,3.4vw,3.45rem)] leading-[1.08] lg:leading-[1.03] tracking-[-0.036em] text-chalk mt-4 sm:mt-5">
+          <h1 className="font-hero font-semibold text-[clamp(1.7rem,6vw,2.5rem)] [@media(min-width:640px)_and_(orientation:landscape)]:text-[clamp(1.65rem,3.4vw,2.4rem)] md:text-[clamp(1.85rem,3.1vw,2.85rem)] lg:text-[clamp(2.25rem,3.4vw,3.45rem)] leading-[1.08] lg:leading-[1.03] tracking-[-0.036em] text-chalk mt-3 sm:mt-4">
             <span className="sr-only">{titleLines.join(" ")}</span>
             {titleLines.map((line, index) => (
               <span key={index} aria-hidden="true" className="nv-mask block">
@@ -222,14 +222,14 @@ export function HeroSection({ onExplore, onReadHistory, opened }: HeroSectionPro
 
           <motion.p
             {...fadeUp(0.45, opened)}
-            className="mt-4 sm:mt-6 max-w-[30rem] text-[14.5px] sm:text-[16.5px] leading-[1.65] sm:leading-[1.68] text-graphite"
+            className="mt-4 sm:mt-6 [@media(orientation:landscape)_and_(max-height:520px)]:mt-3 max-w-[30rem] text-[14.5px] sm:text-[16.5px] leading-[1.65] sm:leading-[1.68] text-graphite"
           >
             {heroCopy.description}
           </motion.p>
 
           <motion.div
             {...fadeUp(0.56, opened)}
-            className="mt-6 sm:mt-8 flex flex-col min-[420px]:flex-row min-[420px]:flex-wrap min-[420px]:items-center gap-3 min-[420px]:gap-4"
+            className="mt-6 sm:mt-8 [@media(orientation:landscape)_and_(max-height:520px)]:mt-4 flex flex-col min-[420px]:flex-row min-[420px]:flex-wrap min-[420px]:items-center gap-3 min-[420px]:gap-4"
           >
             <button
               type="button"
@@ -252,13 +252,13 @@ export function HeroSection({ onExplore, onReadHistory, opened }: HeroSectionPro
             </button>
           </motion.div>
 
-          <motion.div {...fadeUp(0.68, opened)} className="mt-10 hidden lg:block">
+          <motion.div {...fadeUp(0.68, opened)} className="mt-8 lg:mt-10 hidden [@media(min-width:640px)_and_(orientation:landscape)]:block md:block">
             <VerifiedFactRow language={language} />
           </motion.div>
         </div>
 
         {/* Right Column: Interactive Meja Nyurat Lontar Workbench */}
-        <div className="flex w-full min-w-0 flex-col gap-3.5">
+        <div className="flex w-full max-w-[540px] [@media(min-width:640px)_and_(orientation:landscape)]:max-w-none md:max-w-none mx-auto min-w-0 flex-col gap-3">
           <motion.div {...fadeUp(0.24, opened)}>
             <PresetPicker
               language={language}
@@ -298,7 +298,7 @@ export function HeroSection({ onExplore, onReadHistory, opened }: HeroSectionPro
           </motion.div>
         </div>
 
-        <div className="lg:hidden">
+        <div className="[@media(min-width:640px)_and_(orientation:landscape)]:hidden md:hidden">
           <VerifiedFactRow language={language} />
         </div>
       </div>

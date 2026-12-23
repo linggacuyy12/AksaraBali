@@ -101,9 +101,9 @@ export function LontarMap() {
     <section
       id="peta-lontar"
       aria-labelledby="peta-lontar-heading"
-      className="nv-flow-lontar text-chalk scroll-mt-16"
+      className="nv-flow-lontar text-chalk scroll-mt-[var(--nv-nav-h)]"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-24">
+      <div className="max-w-7xl mx-auto nv-safe-x py-12 md:py-24 [@media(orientation:landscape)_and_(max-height:520px)]:py-10">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 md:mb-10 pb-6 border-b border-line">
           <div className="space-y-2 max-w-xl">
             <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-champagne">
@@ -130,7 +130,7 @@ export function LontarMap() {
         {/* Hanging 4-Blade Lontar Manuscript Assembly */}
         <div
           ref={assemblyRef}
-          className="relative max-w-[980px] mx-auto pt-8 pb-20 isolate"
+          className="relative max-w-[1040px] mx-auto pt-8 pb-20 isolate"
         >
           {/* Subtle museum spotlight behind hanging golden palm-leaf manuscripts */}
           <div
@@ -209,7 +209,7 @@ export function LontarMap() {
                 leafCenterX={leafCenterX}
                 leafCenterY={index === 3 ? leafY3 : undefined}
                 onLeafInfluence={handleLeafInfluence}
-                onOpen={() => navigate(blade.slug)}
+                onOpen={() => navigate(blade.slug, { state: { transitionDir: 1 } })}
               />
             );
           })}

@@ -10,7 +10,7 @@ export type CoreChapterId = 1 | 2 | 3;
 
 export type ChapterSlug = "wianjana" | "pengangge-suara" | "pengangge-tengenan";
 
-export type DiagnosticCategoryId = "history" | "wianjana" | "suara" | "tengenan";
+export type DiagnosticCategoryId = "wianjana" | "suara" | "tengenan";
 
 export type WianjanaRow = 1 | 2 | 3 | 4;
 

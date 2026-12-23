@@ -31,7 +31,7 @@ function EraCard({ era, history, totalEras, variant }: EraCardProps) {
         "shrink-0 border border-line bg-obsidian-surface rounded-[12px] overflow-hidden grid",
         variant === "desktop"
           ? "w-[660px] xl:w-[740px] grid-cols-12"
-          : "snap-start w-[85vw] max-w-[360px] sm:max-w-none sm:w-[500px] grid-cols-1",
+          : "snap-start w-[85vw] max-w-[360px] sm:max-w-none sm:w-[min(88vw,660px)] grid-cols-1 sm:grid-cols-12",
       )}
     >
       <div
@@ -39,7 +39,7 @@ function EraCard({ era, history, totalEras, variant }: EraCardProps) {
           "relative bg-obsidian border-line overflow-hidden",
           variant === "desktop"
             ? "col-span-5 border-r"
-            : "border-b aspect-[16/10] sm:aspect-[4/3]",
+            : "border-b sm:border-b-0 sm:border-r aspect-[16/10] sm:aspect-auto sm:col-span-5 sm:min-h-[210px]",
         )}
       >
         <img
@@ -56,7 +56,7 @@ function EraCard({ era, history, totalEras, variant }: EraCardProps) {
       <div
         className={cn(
           "flex flex-col justify-between gap-4",
-          variant === "desktop" ? "col-span-7 p-6 xl:p-7" : "p-4 sm:p-6",
+          variant === "desktop" ? "col-span-7 p-6 xl:p-7" : "p-4 sm:p-5 sm:col-span-7",
         )}
       >
         <div className="space-y-2.5">
@@ -206,7 +206,7 @@ function DesktopHorizontalRunway({ history, language }: RunwayProps) {
       const viewport = viewportRef.current;
       if (!track || !viewport) return;
 
-      const viewportH = Math.max(480, window.innerHeight - NAVBAR_OFFSET_PX);
+      const viewportH = Math.max(540, window.innerHeight - NAVBAR_OFFSET_PX);
       const trackWidth = track.scrollWidth;
       const viewportWidth = viewport.clientWidth;
       const maxTranslate = Math.max(0, trackWidth - viewportWidth);
@@ -262,7 +262,7 @@ function DesktopHorizontalRunway({ history, language }: RunwayProps) {
     if (!runway) return;
 
     const bounded = Math.max(0, Math.min(totalEras - 1, idx));
-    const stickyH = Math.max(480, window.innerHeight - NAVBAR_OFFSET_PX);
+    const stickyH = Math.max(540, window.innerHeight - NAVBAR_OFFSET_PX);
     const runwayTop = runway.getBoundingClientRect().top + window.scrollY - NAVBAR_OFFSET_PX;
     const maxScroll = Math.max(1, runway.offsetHeight - stickyH);
     const ratio = totalEras > 1 ? bounded / (totalEras - 1) : 0;
@@ -279,8 +279,8 @@ function DesktopHorizontalRunway({ history, language }: RunwayProps) {
       className="relative"
       style={metrics.runwayHeight > 0 ? { height: metrics.runwayHeight } : undefined}
     >
-      <div className="sticky top-16 h-[calc(100svh-64px)] min-h-[480px] flex flex-col justify-center overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex flex-col gap-5">
+      <div className="sticky top-16 min-h-[calc(100svh-64px)] py-4 flex flex-col justify-center overflow-x-clip">
+        <div className="max-w-7xl mx-auto nv-safe-x w-full flex flex-col gap-5">
           <EraControlsBar
             history={history}
             activeIndex={activeIndex}
@@ -399,7 +399,7 @@ function MobileHorizontalTrack({ history, language }: RunwayProps) {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14 md:pb-20 space-y-5">
+    <div className="max-w-7xl mx-auto nv-safe-x pb-14 md:pb-20 space-y-5">
       <EraControlsBar
         history={history}
         activeIndex={activeIndex}
@@ -450,7 +450,7 @@ function MobileHorizontalTrack({ history, language }: RunwayProps) {
 export function HistoryHorizontalSection() {
   const { language, content } = useLanguage();
   const { history } = content;
-  const isDesktop = useMediaQuery("(min-width: 768px)");
+  const isDesktop = useMediaQuery("(min-width: 1024px) and (min-height: 640px)");
   const prefersReducedMotion = useReducedMotion();
 
   const useStickyRunway = isDesktop && !prefersReducedMotion;
@@ -459,9 +459,9 @@ export function HistoryHorizontalSection() {
     <section
       id="sejarah"
       aria-labelledby="sejarah-heading"
-      className="nv-flow-history text-chalk scroll-mt-16"
+      className="nv-flow-history text-chalk scroll-mt-[var(--nv-nav-h)]"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 md:pt-24 pb-8 md:pb-10 space-y-8 md:space-y-12">
+      <div className="max-w-7xl mx-auto nv-safe-x pt-12 md:pt-16 lg:pt-24 [@media(orientation:landscape)_and_(max-height:520px)]:pt-8 pb-8 md:pb-10 space-y-8 md:space-y-12">
         {/* Section Header */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pb-8 border-b border-line">
           <div className="lg:col-span-7 space-y-2.5">

@@ -15,7 +15,7 @@ export function Footer() {
 
   return (
     <footer className="nv-flow-footer border-t border-line text-chalk">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-24 md:py-12 grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+      <div className="max-w-7xl mx-auto nv-safe-x pt-12 pb-24 md:py-12 grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
         <div className="space-y-3">
           <div className="flex items-center gap-2.5">
             <img

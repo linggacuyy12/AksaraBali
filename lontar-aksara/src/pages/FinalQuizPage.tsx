@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Lock, ShieldCheck } from "lucide-react";
+import { PageBladeTransition } from "@/components/layout/PageBladeTransition";
 import { useLanguage } from "@/context/LanguageContext";
 import { useLearning } from "@/context/LearningContext";
 import { PatraDivider } from "@/components/ui/PatraDivider";
@@ -11,7 +12,6 @@ import type { DiagnosticCategoryId, QuizAnswerRecord } from "@/types/curriculum"
 type ExamPhase = "intro" | "running" | "summary";
 
 const DIAGNOSTIC_ORDER: DiagnosticCategoryId[] = [
-  "history",
   "wianjana",
   "suara",
   "tengenan",
@@ -61,13 +61,14 @@ export function FinalQuizPage() {
   return (
     <main
       id="main-content"
-      className="flex-1 -mt-16 pt-22 sm:pt-28 pb-24 sm:pb-20 text-chalk nv-page-canvas relative"
+      className="flex-1 -mt-[var(--nv-nav-h)] pt-[calc(var(--nv-nav-h)+1.5rem)] sm:pt-[calc(var(--nv-nav-h)+2.5rem)] [@media(orientation:landscape)_and_(max-height:520px)]:pt-[calc(var(--nv-nav-h)+1.25rem)] pb-28 sm:pb-20 text-chalk nv-page-canvas relative"
     >
       <div
         aria-hidden="true"
-        className="nv-arch-grid-dark pointer-events-none absolute inset-0 max-w-5xl mx-auto"
+        className="nv-arch-grid-dark pointer-events-none absolute inset-0 max-w-6xl mx-auto"
       />
-      <div className="relative max-w-5xl mx-auto px-4 sm:px-8 space-y-8">
+      <PageBladeTransition routeKey="ujian">
+      <div className="relative max-w-6xl mx-auto nv-safe-x space-y-8">
         {/* Seamless Header */}
         <header className="pb-8 border-b border-line">
           {phase === "intro" && (
@@ -134,7 +135,7 @@ export function FinalQuizPage() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
               {DIAGNOSTIC_ORDER.map((cat, idx) => (
                 <div
                   key={cat}
@@ -197,6 +198,7 @@ export function FinalQuizPage() {
           />
         )}
       </div>
+      </PageBladeTransition>
     </main>
   );
 }

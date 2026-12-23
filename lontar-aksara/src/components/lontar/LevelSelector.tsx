@@ -13,9 +13,9 @@ export function LevelSelector() {
     <section
       id="mulai-belajar"
       aria-labelledby="level-selector-heading"
-      className="nv-flow-level text-chalk scroll-mt-16"
+      className="nv-flow-level text-chalk scroll-mt-[var(--nv-nav-h)]"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
+      <div className="max-w-7xl mx-auto nv-safe-x py-12 md:py-20">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7 md:mb-10">
           <div className="space-y-2">
             <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-champagne">
@@ -46,7 +46,7 @@ export function LevelSelector() {
                 onClick={() => setSelectedLevel(levelKey)}
                 aria-pressed={isSelected}
                 className={cn(
-                  "relative text-left p-5 sm:p-7 rounded-[10px] border transition-colors cursor-pointer flex flex-col justify-between gap-5 focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2",
+                  "relative text-left p-5 lg:p-7 rounded-[10px] border transition-colors cursor-pointer flex flex-col justify-between gap-5 focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2",
                   isSelected
                     ? "bg-obsidian-elevated text-chalk border-chalk/55"
                     : "bg-obsidian-surface hover:bg-obsidian-elevated text-chalk border-line",

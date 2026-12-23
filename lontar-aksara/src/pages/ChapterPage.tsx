@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, Clock } from "lucide-react";
 import { AksaraLabBuilder } from "@/components/aksara/AksaraLabBuilder";
+import { PageBladeTransition } from "@/components/layout/PageBladeTransition";
 import {
   SuaraBlocks,
   TengenanBlocks,
@@ -95,13 +96,14 @@ export function ChapterPage() {
   return (
     <main
       id="main-content"
-      className="flex-1 -mt-16 pt-22 sm:pt-28 pb-24 sm:pb-20 text-chalk nv-page-canvas relative"
+      className="flex-1 -mt-[var(--nv-nav-h)] pt-[calc(var(--nv-nav-h)+1.5rem)] sm:pt-[calc(var(--nv-nav-h)+2.5rem)] [@media(orientation:landscape)_and_(max-height:520px)]:pt-[calc(var(--nv-nav-h)+1.25rem)] pb-28 sm:pb-20 text-chalk nv-page-canvas relative"
     >
       <div
         aria-hidden="true"
-        className="nv-arch-grid-dark pointer-events-none absolute inset-0 max-w-5xl mx-auto"
+        className="nv-arch-grid-dark pointer-events-none absolute inset-0 max-w-6xl mx-auto"
       />
-      <article className="relative max-w-5xl mx-auto px-4 sm:px-8 space-y-10 sm:space-y-14">
+      <PageBladeTransition routeKey={parsedSlug}>
+      <article className="relative max-w-6xl mx-auto nv-safe-x space-y-10 sm:space-y-14">
         {/* Chapter Header */}
         <header className="pb-8 sm:pb-10 border-b border-line">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -271,6 +273,7 @@ export function ChapterPage() {
           {prevPath ? (
             <Link
               to={prevPath}
+              state={{ transitionDir: -1 }}
               className="inline-flex min-h-11 justify-center items-center gap-2 border border-line bg-obsidian-surface px-4 py-2.5 text-sm font-medium text-chalk hover:border-champagne transition-colors rounded-[6px]"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
@@ -289,6 +292,7 @@ export function ChapterPage() {
 
           <Link
             to={nextPath}
+            state={{ transitionDir: 1 }}
             className="nv-sheen relative overflow-hidden inline-flex min-h-11 justify-center items-center gap-2 bg-chalk px-5 py-2.5 text-sm font-semibold text-obsidian hover:bg-champagne transition-colors rounded-[6px]"
           >
             <span className="relative">{nextLabel}</span>
@@ -296,6 +300,7 @@ export function ChapterPage() {
           </Link>
         </nav>
       </article>
+      </PageBladeTransition>
     </main>
   );
 }

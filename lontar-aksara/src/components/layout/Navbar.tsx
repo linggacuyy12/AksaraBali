@@ -95,11 +95,11 @@ export function Navbar() {
         Skip to content
       </a>
 
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
+      <div className="max-w-7xl mx-auto nv-safe-x h-[var(--nv-nav-h)] flex items-center justify-between gap-2 sm:gap-4">
         <Link
           to="/"
           onClick={() => setMobileMenuOpen(false)}
-          className="flex items-center gap-2 sm:gap-2.5 text-chalk hover:text-champagne transition-colors min-w-0 shrink"
+          className="flex items-center gap-2 sm:gap-2.5 text-chalk hover:text-champagne transition-colors shrink-0"
         >
           <img
             src={
@@ -114,24 +114,24 @@ export function Navbar() {
           />
           <span
             data-nav-wordmark
-            className="font-display text-[1.15rem] min-[360px]:text-[1.35rem] sm:text-[26px] tracking-tight leading-none truncate"
+            className="font-display text-[1.15rem] min-[360px]:text-[1.35rem] sm:text-[26px] tracking-tight leading-none whitespace-nowrap"
           >
             {content.ui.brand.name}
           </span>
           <span
-            className="hidden sm:inline-block h-4 w-px bg-line"
+            className="hidden xl:inline-block h-4 w-px bg-line"
             aria-hidden="true"
           />
           <span
-            className="hidden sm:inline font-balinese text-base leading-none text-champagne"
+            className="hidden xl:inline font-balinese text-base leading-none text-champagne whitespace-nowrap"
             lang="ban"
           >
             ᬦᬯᬓ᭄ᬱᬭ
           </span>
         </Link>
 
-        <nav aria-label="Primary" className="flex items-center gap-1.5 min-[360px]:gap-2 sm:gap-5 shrink-0">
-          <div className="hidden lg:flex items-center gap-6 font-mono text-[11px] uppercase tracking-[0.14em]">
+        <nav aria-label="Primary" className="flex items-center gap-1.5 min-[360px]:gap-2 sm:gap-3 lg:gap-4 xl:gap-5 shrink-0">
+          <div className="hidden lg:flex items-center gap-4 xl:gap-6 font-mono text-[11px] uppercase tracking-[0.12em] xl:tracking-[0.14em] whitespace-nowrap">
             <Link
               to="/"
               state={{ scrollTo: "sejarah" }}
@@ -224,7 +224,7 @@ export function Navbar() {
                 completedChapters.length > 0 ? "bg-sage-light" : "bg-tridatu",
               )}
             />
-            <span className="hidden sm:inline text-graphite">
+            <span className="hidden xl:inline text-graphite">
               {content.ui.nav.progressLabel}
             </span>
             <span className="font-semibold">{completedChapters.length}/4</span>
@@ -255,7 +255,7 @@ export function Navbar() {
       {mobileMenuOpen && (
         <div
           id="mobile-nav-drawer"
-          className="lg:hidden border-t border-line bg-obsidian/96 backdrop-blur-md text-chalk px-4 sm:px-6 py-2 flex flex-col font-mono text-xs uppercase tracking-[0.14em] max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain"
+          className="lg:hidden border-t border-line bg-obsidian/96 backdrop-blur-md text-chalk nv-safe-x py-2 flex flex-col font-mono text-xs uppercase tracking-[0.14em] max-h-[calc(100dvh-var(--nv-nav-h))] overflow-y-auto overscroll-contain"
         >
           <div className="sm:hidden flex items-center justify-between gap-3 min-h-11 py-3 border-b border-line normal-case">
             <span className="inline-flex items-center gap-2 text-graphite uppercase">

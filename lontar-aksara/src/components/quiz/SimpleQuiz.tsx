@@ -248,6 +248,7 @@ export function SimpleQuiz({
             {nextChapterPath && nextChapterLabel && (
               <Link
                 to={nextChapterPath}
+                state={{ transitionDir: 1 }}
                 className="inline-flex w-full sm:w-auto min-h-11 justify-center items-center gap-2 bg-chalk px-5 py-2.5 text-sm font-semibold text-obsidian hover:bg-champagne transition-colors rounded-[6px]"
               >
                 <span>{nextChapterLabel}</span>

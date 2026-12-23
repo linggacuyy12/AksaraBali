@@ -297,15 +297,15 @@ export function BalineseNameStudio() {
     <section
       id="kartu-aksara"
       aria-labelledby="kartu-aksara-heading"
-      className="nv-flow-studio relative overflow-x-clip border-t border-line py-14 sm:py-24 text-chalk scroll-mt-16"
+      className="nv-flow-studio relative overflow-x-clip border-t border-line py-12 sm:py-16 lg:py-24 [@media(orientation:landscape)_and_(max-height:520px)]:py-10 text-chalk scroll-mt-[var(--nv-nav-h)]"
     >
       <div
         aria-hidden="true"
         className="nv-arch-grid-dark pointer-events-none absolute inset-0 max-w-7xl mx-auto z-0"
       />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.96fr)_minmax(0,1.08fr)] gap-10 lg:gap-14 items-start">
+      <div className="relative z-10 max-w-7xl mx-auto nv-safe-x">
+        <div className="grid grid-cols-1 [@media(min-width:640px)_and_(orientation:landscape)]:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] gap-8 lg:gap-14 items-start">
           {/* Left Column: Heading, Input, Presets, Live Breakdown */}
           <div className="min-w-0">
             <div className="flex items-center gap-3">
@@ -473,7 +473,7 @@ export function BalineseNameStudio() {
           </div>
 
           {/* Right Column: Live Card Preview & Export Controls */}
-          <div className="min-w-0 flex flex-col gap-4">
+          <div className="min-w-0 max-w-[520px] [@media(min-width:640px)_and_(orientation:landscape)]:max-w-none md:max-w-none mx-auto w-full flex flex-col gap-4">
             {/* Theme Selector */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-graphite">

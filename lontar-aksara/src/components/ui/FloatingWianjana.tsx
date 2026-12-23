@@ -108,27 +108,34 @@ export function FloatingWianjana() {
         )}
       </AnimatePresence>
 
-      {/* Closed Floating Mini-Lontar Blade with Tridatu Knot */}
+      {/* Closed Floating Mini-Lontar Blade with Tridatu Knot (compact emblem on < lg) */}
       {!open && (
         <motion.button
           ref={triggerRef}
           type="button"
           layoutId={shouldReduceMotion ? undefined : "wianjana-panel"}
           onClick={() => setOpen(true)}
+          aria-label={content.ui.floatingWianjana.panelTitle}
           title={content.ui.floatingWianjana.panelTitle}
-          className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] right-3 sm:bottom-5 sm:right-5 z-40 h-11 px-3 sm:px-3.5 rounded-[12px] border border-[#8A6338] overflow-hidden flex items-center gap-2 sm:gap-2.5 shadow-[0_12px_28px_rgba(0,0,0,0.6)] select-none cursor-pointer hover:-translate-y-0.5 transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
+          className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] right-[max(0.75rem,env(safe-area-inset-right))] sm:bottom-[max(1.25rem,env(safe-area-inset-bottom))] sm:right-[max(1.25rem,env(safe-area-inset-right))] z-40 h-11 w-11 lg:w-auto px-0 lg:px-3.5 rounded-[12px] border border-[#8A6338] overflow-hidden flex items-center justify-center gap-0 lg:gap-2.5 shadow-[0_12px_28px_rgba(0,0,0,0.6)] select-none cursor-pointer hover:-translate-y-0.5 transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
           style={{
             background: "linear-gradient(180deg, #DEC08A 0%, #C79E5E 100%)",
           }}
         >
-          {/* 2 subtle pasihan lines */}
-          <span aria-hidden="true" className="absolute inset-x-2 top-2.5 h-px bg-[#6E4E2B]/30 pointer-events-none" />
-          <span aria-hidden="true" className="absolute inset-x-2 bottom-2.5 h-px bg-[#6E4E2B]/30 pointer-events-none" />
-
-          {/* Binding hole with Tridatu knot accent */}
+          {/* Subtle inner golden rim frame on compact mobile/tablet emblem */}
           <span
             aria-hidden="true"
-            className="relative z-10 w-5 h-5 rounded-full bg-ink-deep/90 ring-1 ring-[#6E4E2B] flex items-center justify-center shrink-0"
+            className="lg:hidden absolute inset-[3px] rounded-[9px] border border-[#6E4E2B]/30 pointer-events-none"
+          />
+
+          {/* 2 subtle pasihan lines */}
+          <span aria-hidden="true" className="hidden lg:block absolute inset-x-2 top-2.5 h-px bg-[#6E4E2B]/30 pointer-events-none" />
+          <span aria-hidden="true" className="hidden lg:block absolute inset-x-2 bottom-2.5 h-px bg-[#6E4E2B]/30 pointer-events-none" />
+
+          {/* Binding hole with Tridatu knot accent (desktop) */}
+          <span
+            aria-hidden="true"
+            className="hidden lg:flex relative z-10 w-5 h-5 rounded-full bg-ink-deep/90 ring-1 ring-[#6E4E2B] items-center justify-center shrink-0"
           >
             <span className="flex flex-col gap-[1px]">
               <span className="w-2.5 h-[2px] bg-[#B85A3A]" />
@@ -138,10 +145,10 @@ export function FloatingWianjana() {
           </span>
 
           <span className="relative z-10 flex items-center gap-1.5 whitespace-nowrap">
-            <span className="font-balinese text-lg text-ink-deep leading-none" lang="ban">
+            <span className="font-balinese text-xl lg:text-lg text-ink-deep leading-none" lang="ban">
               ᬳ
             </span>
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-deep">
+            <span className="hidden lg:inline font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-deep">
               {content.ui.floatingWianjana.buttonLabel}
             </span>
           </span>

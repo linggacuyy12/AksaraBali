@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowLeft, Info } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { AksaraLabBuilder } from "@/components/aksara/AksaraLabBuilder";
+import { PageBladeTransition } from "@/components/layout/PageBladeTransition";
 import { useLanguage } from "@/context/LanguageContext";
 import { LAB_PRESETS, type SyllableInput } from "@/lib/balineseEngine";
 
@@ -31,13 +32,14 @@ export function LabAksaraPage() {
   return (
     <main
       id="main-content"
-      className="flex-1 -mt-16 pt-22 sm:pt-28 pb-24 sm:pb-20 text-chalk nv-page-canvas relative"
+      className="flex-1 -mt-[var(--nv-nav-h)] pt-[calc(var(--nv-nav-h)+1.5rem)] sm:pt-[calc(var(--nv-nav-h)+2.5rem)] [@media(orientation:landscape)_and_(max-height:520px)]:pt-[calc(var(--nv-nav-h)+1.25rem)] pb-28 sm:pb-20 text-chalk nv-page-canvas relative"
     >
       <div
         aria-hidden="true"
         className="nv-arch-grid-dark pointer-events-none absolute inset-0 max-w-6xl mx-auto"
       />
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      <PageBladeTransition routeKey="lab">
+      <div className="relative max-w-6xl mx-auto nv-safe-x space-y-8">
         <div className="space-y-4 pb-8 border-b border-line">
           <Link
             to="/"
@@ -106,6 +108,7 @@ export function LabAksaraPage() {
           </div>
         </div>
       </div>
+      </PageBladeTransition>
     </main>
   );
 }

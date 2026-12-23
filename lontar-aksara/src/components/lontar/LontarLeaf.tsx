@@ -384,7 +384,7 @@ export function LontarLeaf({
               </span>
             )}
           </div>
-          <h3 className="font-display text-[1.15rem] sm:text-2xl md:text-[26px] font-semibold text-ink-deep leading-snug">
+          <h3 className="font-display text-[1.15rem] sm:text-xl lg:text-[26px] font-semibold text-ink-deep leading-snug">
             {blade.title}
           </h3>
         </div>

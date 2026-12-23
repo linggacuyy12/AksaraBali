@@ -15,7 +15,6 @@ interface QuizSummaryProps {
 }
 
 const DIAGNOSTIC_CATEGORIES: DiagnosticCategoryId[] = [
-  "history",
   "wianjana",
   "suara",
   "tengenan",
@@ -81,9 +80,9 @@ export function QuizSummary({ questions, records, onRetake }: QuizSummaryProps) 
           id="diagnostic-breakdown-heading"
           className="font-mono text-xs uppercase tracking-[0.16em] text-graphite mb-4"
         >
-          {examUi.diagnosticHeading} (01–04)
+          {examUi.diagnosticHeading} (01–03)
         </h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {DIAGNOSTIC_CATEGORIES.map((cat, idx) => {
             const catRecords = records.filter((r) => r.diagnosticCategory === cat);
             const catTotal = questions.filter((q) => q.diagnosticCategory === cat).length;
