@@ -461,6 +461,27 @@ export function BalineseNameStudio() {
   const [saveModalOpen, setSaveModalOpen] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
   const previewUrlRef = useRef<string | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleInsertAcuteE = () => {
+    const input = inputRef.current;
+    const start = input?.selectionStart ?? nameInput.length;
+    const end = input?.selectionEnd ?? start;
+    const nextValue = `${nameInput.slice(0, start)}é${nameInput.slice(end)}`.slice(
+      0,
+      MAX_TRANSLITERATION_LENGTH,
+    );
+    const nextCaret = Math.min(start + 1, nextValue.length);
+    setNameInput(nextValue);
+    setExportStatus("idle");
+    warmCardAssets(themeId);
+    requestAnimationFrame(() => {
+      const el = inputRef.current;
+      if (!el) return;
+      el.focus({ preventScroll: true });
+      el.setSelectionRange(nextCaret, nextCaret);
+    });
+  };
 
   useEffect(() => {
     return () => {
@@ -648,6 +669,7 @@ export function BalineseNameStudio() {
 
               <div className="relative flex items-center">
                 <input
+                  ref={inputRef}
                   id="kartu-name-input"
                   type="text"
                   value={nameInput}
@@ -676,6 +698,41 @@ export function BalineseNameStudio() {
                     <RotateCcw className="size-4" aria-hidden="true" />
                   </button>
                 )}
+              </div>
+
+              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2.5 rounded-[8px] border border-champagne/35 bg-champagne/[0.07] px-3.5 py-2.5">
+                <p className="text-xs leading-relaxed text-chalk/90 min-w-0 flex-1">
+                  {language === "en" ? (
+                    <>
+                      Tip: type{" "}
+                      <strong className="font-mono text-champagne font-semibold">
+                        é
+                      </strong>{" "}
+                      for a sharp &apos;é&apos; sound (like Déwa, Kadék, Saté);
+                      plain{" "}
+                      <code className="font-mono text-chalk">e</code> reads as
+                      soft &apos;e&apos;.
+                    </>
+                  ) : (
+                    <>
+                      Penting: ketik{" "}
+                      <strong className="font-mono text-champagne font-semibold">
+                        é
+                      </strong>{" "}
+                      untuk bunyi &apos;é&apos; tegas (seperti Déwa, Kadék,
+                      Saté), sedangkan{" "}
+                      <code className="font-mono text-chalk">e</code> biasa
+                      dibaca &apos;e&apos; lemah.
+                    </>
+                  )}
+                </p>
+                <button
+                  type="button"
+                  onClick={handleInsertAcuteE}
+                  className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-[6px] border border-champagne/55 bg-obsidian-surface px-3 py-1.5 font-mono text-xs font-semibold text-champagne hover:bg-champagne hover:text-obsidian transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
+                >
+                  {language === "en" ? "Insert é" : "Sisipkan é"}
+                </button>
               </div>
 
               {/* Quick Name Presets */}
@@ -1083,8 +1140,8 @@ export function BalineseNameStudio() {
 
             <p className="font-mono text-[10.5px] leading-relaxed text-graphite/80">
               {language === "en"
-                ? "Written in traditional nyejeh style (no spaces): closing consonants connect to the next word using gantungan or gempelan, while commas (,) become carik siki (᭞) and periods (.) become carik kalih (᭟). Type é for a sharp 'é' sound."
-                : "Ditulis dengan pakem nyejeh (tanpa spasi): huruf mati di akhir kata menyambung ke kata berikutnya dengan gantungan atau gempelan, koma (,) menjadi carik siki (᭞), dan titik (.) menjadi carik kalih (᭟). Ketik é untuk bunyi 'é' tegas."}
+                ? "Written in Traditional Connected Orthography style (no spaces): closing consonants connect to the next word using gantungan or gempelan, while commas (,) become carik siki (᭞) and periods (.) become carik kalih (᭟)."
+                : "Ditulis dengan pakem Pasang Jajar Sambung (tanpa spasi): huruf mati di akhir kata menyambung ke kata berikutnya dengan gantungan atau gempelan, koma (,) menjadi carik siki (᭞), dan titik (.) menjadi carik kalih (᭟)."}
             </p>
           </div>
         </div>

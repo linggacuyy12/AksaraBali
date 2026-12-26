@@ -644,29 +644,62 @@ function normalizeWordChars(rawWord: string): {
   normalized: string;
   adapted: boolean;
 } {
-  let adapted = false;
+  const rawLetters = rawWord.replace(/[^a-zéè]/g, "");
+  if (!rawLetters) {
+    return { normalized: "", adapted: false };
+  }
+
+  let s = rawLetters;
+
+  // 1. Old Indonesian spelling (Ejaan Lama)
+  s = s
+    .replace(/oe/g, "u")
+    .replace(/dj/g, "j")
+    .replace(/tj/g, "c");
+
+  // 2. Spoken loan digraphs (zero lookbehind for older WebKit/iOS compatibility)
+  s = s
+    .replace(/sy/g, "s")
+    .replace(/sh/g, "s")
+    .replace(/kh/g, "k")
+    .replace(/gh/g, "g")
+    .replace(/ph/g, "p")
+    .replace(/th/g, "t")
+    .replace(/dh/g, "d")
+    .replace(/bh/g, "b")
+    .replace(/dz/g, "s")
+    .replace(/^zh/, "s")
+    .replace(/^ts/, "s")
+    .replace(/ch(?=$|[^aiueoéèy])/g, "k")
+    .replace(/ch/g, "c")
+    .replace(/ck/g, "k")
+    .replace(/c(?=$|[^aiueoéè])/g, "k");
+
+  // 3. Non-Wianjana single letters mapped to spoken Indonesian/Balinese sounds
+  s = s
+    .replace(/[fv]/g, "p")
+    .replace(/z/g, "s")
+    .replace(/q/g, "k")
+    .replace(/^x/, "s")
+    .replace(/x/g, "ks");
+
+  // 4. Silent double letters (preserve tt for Sanskrit/Balinese Citta/Uttara and ngg for Lingga/Klungkung)
+  s = s
+    .replace(/([bdfhklmnprsw])\1+/g, "$1")
+    .replace(/(n?)g{2,}/g, (_, n: string) => (n ? "ngg" : "g"))
+    .replace(/([aiuo])\1+/g, "$1");
+
+  // 5. Vocalic y after consonant when not followed by a vowel (e.g. Rizky -> riski, Fanny -> pani)
+  s = s.replace(/([^aiueoéè])y(?=$|[^aiueoéè])/g, "$1i");
+
   let out = "";
-  for (const ch of rawWord) {
-    if (ch === "f" || ch === "v") {
-      out += "p";
-      adapted = true;
-    } else if (ch === "z") {
-      out += "j";
-      adapted = true;
-    } else if (ch === "q") {
-      out += "k";
-      adapted = true;
-    } else if (ch === "x") {
-      out += "ks";
-      adapted = true;
-    } else if (
-      isAsciiVowel(ch) ||
-      ch in SINGLE_CONSONANT_TO_ID
-    ) {
+  for (const ch of s) {
+    if (isAsciiVowel(ch) || ch in SINGLE_CONSONANT_TO_ID) {
       out += ch;
     }
   }
-  return { normalized: out, adapted };
+
+  return { normalized: out, adapted: out !== rawLetters };
 }
 
 function getConjunctLabel(wianjanaId: string): string {
@@ -1252,8 +1285,8 @@ export function transliterateLatinToBalinese(rawInput: string): TransliterationR
   }
 
   if (hasAdaptedLetter) {
-    allNotesId.add("Huruf serapan (f/v, q, x, z) disesuaikan ke bunyi terdekat yang ada (p, k, ks, j).");
-    allNotesEn.add("Borrowed letters (f/v, q, x, z) are mapped to the closest Balinese sounds (p, k, ks, j).");
+    allNotesId.add("Mengikuti pakem ucap (sakadi ucapan): huruf dan ejaan serapan (mis. z→s, f/v→p, kh/q/ck→k, sh/sy→s, th→t, dh→d, -y→i, huruf kembar) ditulis sesuai bunyi ucapannya.");
+    allNotesEn.add("Follows spoken-sound spelling (sakadi ucapan): loan letters and spellings (e.g. z→s, f/v→p, kh/q/ck→k, sh/sy→s, th→t, dh→d, final -y→i, double letters) are written as pronounced.");
   }
 
   return {

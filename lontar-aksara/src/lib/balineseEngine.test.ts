@@ -227,4 +227,36 @@ describe("transliterateLatinToBalinese", () => {
       expect(res.balineseText.includes(" ")).toBe(false);
     }
   });
+
+  it("adapts non-Balinese names according to spoken sound (sakadi ucapan)", () => {
+    const cases: Array<[string, string]> = [
+      ["Muhammad Rizki Firmansyah", "ᬫᬸᬳᬫᬤ᭄ᬭᬶᬲ᭄ᬓᬶᬧᬶᬃᬫᬦ᭄ᬲᬄ"],
+      ["Rizky", "ᬭᬶᬲ᭄ᬓᬶ"],
+      ["Azka", "ᬳᬲ᭄ᬓ"],
+      ["Hafiz", "ᬳᬧᬶᬲ᭄"],
+      ["Aisyah", "ᬳᬳᬶᬲᬄ"],
+      ["Syifa", "ᬲᬶᬧ"],
+      ["Khalid", "ᬓᬮᬶᬤ᭄"],
+      ["Shinta", "ᬲᬶᬦ᭄ᬢ"],
+      ["Thomas", "ᬢᭀᬫᬲ᭄"],
+      ["Ridho", "ᬭᬶᬤᭀ"],
+      ["Sophia", "ᬲᭀᬧᬶᬬ"],
+      ["Vicky", "ᬧᬶᬓᬶ"],
+      ["Fanny", "ᬧᬦᬶ"],
+      ["Raffi", "ᬭᬧᬶ"],
+      ["Azzam", "ᬳᬲᬫ᭄"],
+      ["Christian", "ᬓ᭄ᬭᬶᬲ᭄ᬢᬶᬬᬦ᭄"],
+      ["Achmad", "ᬳᬓ᭄ᬫᬤ᭄"],
+      ["Victor", "ᬧᬶᬓ᭄ᬢᭀᬃ"],
+      ["Soekarno", "ᬲᬸᬓᬃᬦᭀ"],
+      ["Luthfi", "ᬮᬸᬢ᭄ᬧᬶ"],
+      ["Azhar", "ᬳᬲ᭄ᬳᬃ"],
+    ];
+
+    for (const [input, expected] of cases) {
+      const res = transliterateLatinToBalinese(input);
+      expect(res.balineseText, `Failed for "${input}"`).toBe(expected);
+      expect(res.hasAdaptedLetter, `Expected adapted flag for "${input}"`).toBe(true);
+    }
+  });
 });
