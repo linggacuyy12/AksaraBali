@@ -18,6 +18,7 @@ import {
 } from "framer-motion";
 import { ArrowRight, Check } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import type { QuizScoreRecord } from "@/context/LearningContext";
 import { cn } from "@/lib/utils";
 import type { LontarBladeMeta } from "@/types/curriculum";
 
@@ -26,6 +27,7 @@ interface LontarLeafProps {
   index: number;
   isRecommended: boolean;
   isCompleted: boolean;
+  quizScore?: QuizScoreRecord;
   isDesktop: boolean;
   chainX: MotionValue<number>;
   chainY: MotionValue<number>;
@@ -48,6 +50,7 @@ export function LontarLeaf({
   index,
   isRecommended,
   isCompleted,
+  quizScore,
   isDesktop,
   chainX,
   chainY,
@@ -370,7 +373,10 @@ export function LontarLeaf({
             {isCompleted && (
               <span className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] px-2 py-0.5 bg-forest text-parchment rounded-[2px]">
                 <Check className="w-2.5 h-2.5" strokeWidth={2.5} />
-                <span>{content.ui.lontarMap.statusCompleted}</span>
+                <span>
+                  {content.ui.lontarMap.statusCompleted}
+                  {quizScore ? ` · ${quizScore.score}/${quizScore.total}` : ""}
+                </span>
               </span>
             )}
             {isRecommended && (

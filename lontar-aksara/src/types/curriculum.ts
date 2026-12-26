@@ -134,9 +134,10 @@ export interface ReadingQuestion {
 export interface QuizAnswerRecord {
   questionId: string;
   diagnosticCategory: DiagnosticCategoryId;
-  isCorrect: boolean;
-  userAnswer: string;
-  selectedOptionIndex?: number;
+  isCorrect: boolean; // true only when solved on the 1st attempt
+  attempts: number; // total attempts taken to solve the question (>= 1)
+  userAnswer: string; // first wrong answer if retried, otherwise the correct answer
+  selectedOptionIndex?: number; // first wrong option index if retried on MC, else correct index
 }
 
 export type QuizQuestion = MultipleChoiceQuestion | ReadingQuestion;
@@ -353,12 +354,20 @@ export interface CurriculumUiLabels {
   quizUi: {
     questionOf: string;
     checkAnswer: string;
+    checkAgain: string;
     nextQuestion: string;
     finishQuiz: string;
     retryQuiz: string;
     inputPlaceholder: string;
     correctFeedback: string;
     incorrectFeedback: string;
+    tryAgainMultipleChoice: string;
+    tryAgainReading: string;
+    duplicateWrongWarning: string;
+    attemptBadge: string;
+    solvedAfterRetries: string;
+    allSolvedNote: string;
+    attemptsSummary: string;
     hintLabel: string;
     scoreLabel: string;
     chapterCompletedToast: string;
@@ -369,9 +378,14 @@ export interface CurriculumUiLabels {
     noMistakes: string;
     totalScoreLabel: string;
     emptyAnswerWarning: string;
+    cancelRetake: string;
+    legacyScoreNote: string;
   };
   examUi: {
     startExam: string;
+    resumeExam: string;
+    restartExam: string;
+    viewLastResult: string;
     examInProgress: string;
     diagnosticHeading: string;
     diagnosticSubheading: string;

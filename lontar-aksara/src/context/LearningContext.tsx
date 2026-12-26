@@ -7,7 +7,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { ChapterId, UserLevel } from "@/types/curriculum";
+import { sanitizeQuizRecords } from "@/lib/quiz";
+import type { ChapterId, QuizAnswerRecord, UserLevel } from "@/types/curriculum";
 
 const LEARNING_STORAGE_KEY = "navaksara_learning_state_v2";
 
@@ -16,6 +17,7 @@ export interface QuizScoreRecord {
   total: number;
   percentage: number;
   updatedAt: string;
+  records?: QuizAnswerRecord[];
 }
 
 export interface LearningPersistedState {
@@ -35,7 +37,12 @@ const DEFAULT_LEARNING_STATE: LearningPersistedState = {
 interface LearningContextValue extends LearningPersistedState {
   setSelectedLevel: (level: UserLevel) => void;
   markChapterCompleted: (chapterId: ChapterId) => void;
-  saveQuizScore: (chapterId: ChapterId, score: number, total: number) => void;
+  saveQuizScore: (
+    chapterId: ChapterId,
+    score: number,
+    total: number,
+    records?: QuizAnswerRecord[],
+  ) => void;
   setExamActive: (active: boolean) => void;
   isChapterCompleted: (chapterId: ChapterId) => boolean;
   resetProgress: () => void;
@@ -76,6 +83,7 @@ function readStoredLearningState(): LearningPersistedState {
           typeof (entry as QuizScoreRecord).total === "number"
         ) {
           const rec = entry as QuizScoreRecord;
+          const records = sanitizeQuizRecords(rec.records);
           quizScores[id] = {
             score: rec.score,
             total: rec.total,
@@ -86,6 +94,7 @@ function readStoredLearningState(): LearningPersistedState {
                   ? Math.round((rec.score / rec.total) * 100)
                   : 0,
             updatedAt: typeof rec.updatedAt === "string" ? rec.updatedAt : "",
+            ...(records ? { records } : {}),
           };
         }
       }
@@ -134,25 +143,34 @@ export function LearningProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const saveQuizScore = useCallback((chapterId: ChapterId, score: number, total: number) => {
-    const safeTotal = Math.max(1, total);
-    const percentage = Math.round((score / safeTotal) * 100);
-    setState((prev) => ({
-      ...prev,
-      completedChapters: prev.completedChapters.includes(chapterId)
-        ? prev.completedChapters
-        : [...prev.completedChapters, chapterId].sort((a, b) => a - b),
-      quizScores: {
-        ...prev.quizScores,
-        [chapterId]: {
-          score,
-          total,
-          percentage,
-          updatedAt: new Date().toISOString(),
+  const saveQuizScore = useCallback(
+    (
+      chapterId: ChapterId,
+      score: number,
+      total: number,
+      records?: QuizAnswerRecord[],
+    ) => {
+      const safeTotal = Math.max(1, total);
+      const percentage = Math.round((score / safeTotal) * 100);
+      setState((prev) => ({
+        ...prev,
+        completedChapters: prev.completedChapters.includes(chapterId)
+          ? prev.completedChapters
+          : [...prev.completedChapters, chapterId].sort((a, b) => a - b),
+        quizScores: {
+          ...prev.quizScores,
+          [chapterId]: {
+            score,
+            total,
+            percentage,
+            updatedAt: new Date().toISOString(),
+            ...(records ? { records } : {}),
+          },
         },
-      },
-    }));
-  }, []);
+      }));
+    },
+    [],
+  );
 
   const setExamActive = useCallback((active: boolean) => {
     setState((prev) => (prev.isExamActive === active ? prev : { ...prev, isExamActive: active }));

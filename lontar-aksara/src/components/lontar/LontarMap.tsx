@@ -16,7 +16,7 @@ const PIS_BOLONG_REST_Y = 56;
 
 export function LontarMap() {
   const { content } = useLanguage();
-  const { selectedLevel, completedChapters } = useLearning();
+  const { selectedLevel, completedChapters, quizScores } = useLearning();
   const navigate = useNavigate();
   const isDesktop = useMediaQuery("(min-width: 768px)");
 
@@ -203,6 +203,7 @@ export function LontarMap() {
                 index={index}
                 isRecommended={isRecommended}
                 isCompleted={isCompleted}
+                quizScore={quizScores[blade.id]}
                 isDesktop={isDesktop}
                 chainX={pisSpringX}
                 chainY={pisSpringY}

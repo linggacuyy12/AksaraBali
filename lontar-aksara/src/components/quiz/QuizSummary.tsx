@@ -51,6 +51,9 @@ export function QuizSummary({ questions, records, onRetake }: QuizSummaryProps) 
             <p className="mt-2 text-sm sm:text-base text-graphite max-w-2xl leading-relaxed">
               {examUi.diagnosticSubheading}
             </p>
+            <p className="mt-2 font-mono text-xs text-sage-light">
+              {quizUi.allSolvedNote.replace("{total}", String(totalQuestions))}
+            </p>
           </div>
 
           <div className="border border-line bg-obsidian text-chalk px-6 py-4 shrink-0 rounded-[10px]">
@@ -186,9 +189,17 @@ export function QuizSummary({ questions, records, onRetake }: QuizSummaryProps) 
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-graphite">
-                        {categoryLabels[question.diagnosticCategory].title}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-graphite">
+                          {categoryLabels[question.diagnosticCategory].title}
+                        </span>
+                        <span className="inline-flex font-mono text-[10px] uppercase tracking-[0.12em] text-champagne border border-champagne/40 bg-champagne/10 px-2 py-0.5 rounded-[4px]">
+                          {quizUi.attemptsSummary.replace(
+                            "{count}",
+                            String(record.attempts),
+                          )}
+                        </span>
+                      </div>
                       <p className="mt-1 text-base font-medium text-chalk">
                         {question.prompt}
                       </p>

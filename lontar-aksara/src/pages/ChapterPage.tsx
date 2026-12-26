@@ -41,7 +41,7 @@ const INITIAL_LAB_BY_SLUG: Record<ChapterSlug, SyllableInput[]> = {
 export function ChapterPage() {
   const { slug } = useParams<{ slug: string }>();
   const { language, content } = useLanguage();
-  const { isChapterCompleted } = useLearning();
+  const { isChapterCompleted, quizScores } = useLearning();
 
   const parsedSlug = parseChapterSlug(slug);
   const [labStateBySlug, setLabStateBySlug] = useState<Record<ChapterSlug, SyllableInput[]>>(
@@ -60,6 +60,7 @@ export function ChapterPage() {
   const chapterId = chapter.id;
   const blade = content.blades.find((b) => b.id === chapterId);
   const completed = isChapterCompleted(chapterId);
+  const savedScore = quizScores[chapterId];
   const { chapterUi } = content.ui;
 
   const labMode =
@@ -129,10 +130,18 @@ export function ChapterPage() {
             </div>
 
             {completed && (
-              <span className="inline-flex items-center gap-1.5 bg-sage-light/18 border border-sage-light/40 text-sage-light px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] font-semibold rounded-[4px]">
+              <a
+                href="#kuis-bab"
+                className="inline-flex items-center gap-1.5 bg-sage-light/18 border border-sage-light/40 text-sage-light hover:border-sage-light px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] font-semibold rounded-[4px] transition-colors focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
+              >
                 <Check className="w-3 h-3" aria-hidden="true" />
-                {chapterUi.completedBadge}
-              </span>
+                <span>
+                  {chapterUi.completedBadge}
+                  {savedScore
+                    ? ` · ${savedScore.score}/${savedScore.total} (${savedScore.percentage}%)`
+                    : ""}
+                </span>
+              </a>
             )}
           </div>
 
@@ -244,7 +253,10 @@ export function ChapterPage() {
         <PatraDivider />
 
         {/* 4. Kuis Sederhana */}
-        <section className="space-y-5">
+        <section
+          id="kuis-bab"
+          className="space-y-5 scroll-mt-[calc(var(--nv-nav-h)+1rem)]"
+        >
           <div>
             <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-sage-light font-semibold">
               {chapterUi.chapterIndicator} 0{chapterId}
