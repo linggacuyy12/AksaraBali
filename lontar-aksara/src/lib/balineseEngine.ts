@@ -72,6 +72,14 @@ export const UNICODE_PUNCTUATION = {
   carikKalih: "\u1B5F", // ᭟ (titik)
 } as const;
 
+export const UNICODE_AKSARA_SUARA = {
+  aKara: "\u1B05", // ᬅ
+  iKara: "\u1B07", // ᬇ
+  uKara: "\u1B09", // ᬉ
+  eKara: "\u1B0F", // ᬏ
+  oKara: "\u1B11", // ᬑ
+} as const;
+
 export const UNICODE_SPECIAL = {
   raRepa: "\u1B0B", // ᬋ
   laLenga: "\u1B0D", // ᬍ
@@ -1194,16 +1202,168 @@ function consumeCoda(
   return null;
 }
 
+const ABBREVIATION_LETTER_MAP: Record<
+  string,
+  { glyph: string; spoken: string; rule: string }
+> = {
+  a: { glyph: UNICODE_AKSARA_SUARA.aKara, spoken: "a", rule: "a kara" },
+  b: { glyph: "ᬩᬾ", spoken: "bé", rule: "ba + taleng" },
+  c: { glyph: "ᬘᬾ", spoken: "cé", rule: "ca + taleng" },
+  d: { glyph: "ᬤᬾ", spoken: "dé", rule: "da + taleng" },
+  e: { glyph: UNICODE_AKSARA_SUARA.eKara, spoken: "é", rule: "e kara" },
+  f: { glyph: `${UNICODE_AKSARA_SUARA.eKara}ᬧ᭄`, spoken: "ep", rule: "e kara + pa mati" },
+  g: { glyph: "ᬕᬾ", spoken: "gé", rule: "ga + taleng" },
+  h: { glyph: "ᬳ", spoken: "ha", rule: "ha" },
+  i: { glyph: UNICODE_AKSARA_SUARA.iKara, spoken: "i", rule: "i kara" },
+  j: { glyph: "ᬚᬾ", spoken: "jé", rule: "ja + taleng" },
+  k: { glyph: "ᬓ", spoken: "ka", rule: "ka" },
+  l: { glyph: `${UNICODE_AKSARA_SUARA.eKara}ᬮ᭄`, spoken: "el", rule: "e kara + la mati" },
+  m: { glyph: `${UNICODE_AKSARA_SUARA.eKara}ᬫ᭄`, spoken: "em", rule: "e kara + ma mati" },
+  n: { glyph: `${UNICODE_AKSARA_SUARA.eKara}ᬦ᭄`, spoken: "en", rule: "e kara + na mati" },
+  o: { glyph: UNICODE_AKSARA_SUARA.oKara, spoken: "o", rule: "o kara" },
+  p: { glyph: "ᬧᬾ", spoken: "pé", rule: "pa + taleng" },
+  q: { glyph: "ᬓᬶ", spoken: "ki", rule: "ka + ulu" },
+  r: { glyph: `${UNICODE_AKSARA_SUARA.eKara}ᬃ`, spoken: "er", rule: "e kara + surang" },
+  s: { glyph: `${UNICODE_AKSARA_SUARA.eKara}ᬲ᭄`, spoken: "es", rule: "e kara + sa mati" },
+  t: { glyph: "ᬢᬾ", spoken: "té", rule: "ta + taleng" },
+  u: { glyph: UNICODE_AKSARA_SUARA.uKara, spoken: "u", rule: "u kara" },
+  v: { glyph: "ᬧᬾ", spoken: "pé", rule: "pa + taleng" },
+  w: { glyph: "ᬯᬾ", spoken: "wé", rule: "wa + taleng" },
+  x: { glyph: `${UNICODE_AKSARA_SUARA.eKara}ᬓ᭄ᬲ᭄`, spoken: "eks", rule: "e kara + ka + sa mati" },
+  y: { glyph: "ᬬᬾ", spoken: "yé", rule: "ya + taleng" },
+  z: { glyph: "ᬲᬾᬢ᭄", spoken: "set", rule: "sa + taleng + ta mati" },
+};
+
+const ALWAYS_ABBREVIATIONS = new Set([
+  "ir",
+  "dra",
+  "sma",
+  "bri",
+  "bni",
+  "bca",
+  "bsi",
+  "btn",
+  "nkri",
+  "idn",
+  "itb",
+  "ugm",
+  "dki",
+  "rsud",
+  "rsia",
+  "bumn",
+  "bumd",
+  "vip",
+  "vvip",
+  "ceo",
+  "cto",
+  "cfo",
+  "coo",
+  "atm",
+  "usb",
+  "url",
+  "pdf",
+  "gps",
+  "cpu",
+  "gpu",
+  "asn",
+  "pmi",
+  "who",
+  "usa",
+  "html",
+  "css",
+  "umkm",
+  "apbn",
+  "apbd",
+  "ipb",
+  "its",
+  "uin",
+  "upn",
+]);
+
+const UPPER_OR_DOTTED_ABBREVIATIONS = new Set([
+  "ui",
+  "ri",
+  "ai",
+  "ac",
+  "os",
+  "it",
+  "ip",
+  "id",
+  "ud",
+  "se",
+  "si",
+  "ma",
+  "uk",
+  "eu",
+  "un",
+  "wa",
+  "ig",
+  "nu",
+  "mu",
+]);
+
+const ABBR_NOTE_ID =
+  "Singkatan dieja per huruf sesuai ucapannya memakai Aksara Suara (ᬅ, ᬇ, ᬉ, ᬏ, ᬑ), misalnya Mr → ᬏᬫ᭄ᬏᬃ (em-er).";
+const ABBR_NOTE_EN =
+  "Abbreviations are spelled letter by letter as pronounced using Aksara Suara (ᬅ, ᬇ, ᬉ, ᬏ, ᬑ), e.g. Mr → ᬏᬫ᭄ᬏᬃ (em-er).";
+
+function isAbbreviationPiece(
+  rawPiece: string,
+  adjacentToPeriod: boolean,
+  isEntireInputAllCaps: boolean,
+): boolean {
+  if (/[éè]/i.test(rawPiece)) return false;
+  const lettersOnly = rawPiece.toLowerCase().replace(/[^a-z]/g, "");
+  if (lettersOnly.length < 1 || lettersOnly.length > 6) return false;
+
+  // Consonant-only tokens (Mr, Mrs, Dr, Drs, Hj, SMK, SMP, SD, KTP, PLN, Pd, SH, etc.)
+  if (!/[aiueo]/.test(lettersOnly)) {
+    return true;
+  }
+
+  // Single vowel initial adjacent to a period (A., I.B., S.E.) while preserving Balinese "I Made"
+  if (lettersOnly.length === 1) {
+    return adjacentToPeriod;
+  }
+
+  if (ALWAYS_ABBREVIATIONS.has(lettersOnly)) {
+    return true;
+  }
+
+  if (UPPER_OR_DOTTED_ABBREVIATIONS.has(lettersOnly)) {
+    const isAllCapsPiece =
+      rawPiece === rawPiece.toUpperCase() && rawPiece !== rawPiece.toLowerCase();
+    return adjacentToPeriod || (isAllCapsPiece && !isEntireInputAllCaps);
+  }
+
+  return false;
+}
+
+function transliterateAbbreviation(rawPiece: string): TransliterationToken[] {
+  const lettersOnly = rawPiece.toLowerCase().replace(/[^a-z]/g, "");
+  const tokens: TransliterationToken[] = [];
+  for (const ch of lettersOnly) {
+    const entry = ABBREVIATION_LETTER_MAP[ch];
+    if (!entry) continue;
+    tokens.push({
+      latin: `${ch.toUpperCase()} (${entry.spoken})`,
+      glyph: entry.glyph,
+      ruleId: `singkatan · ${entry.rule}`,
+      ruleEn: `abbr · ${entry.rule}`,
+    });
+  }
+  return tokens;
+}
+
 export function transliterateLatinToBalinese(rawInput: string): TransliterationResult {
-  const cleaned = rawInput
-    .toLowerCase()
+  const cleanedRaw = rawInput
     .replace(/[-']/g, " ")
     .replace(/\s+/g, " ")
     .trimStart()
     .slice(0, MAX_TRANSLITERATION_LENGTH);
 
-  const trimmed = cleaned.trim();
-  if (!trimmed) {
+  const trimmedRaw = cleanedRaw.trim();
+  if (!trimmedRaw) {
     return {
       input: "",
       balineseText: "",
@@ -1214,9 +1374,15 @@ export function transliterateLatinToBalinese(rawInput: string): TransliterationR
     };
   }
 
-  const rawPieces = trimmed.match(/[.,]|[^.,\s]+/g) ?? [];
+  const rawPieces = trimmedRaw.match(/[.,]|[^.,\s]+/g) ?? [];
+  const wordPieces = rawPieces.filter((p) => p !== "," && p !== ".");
+  const isEntireInputAllCaps =
+    wordPieces.length > 1 &&
+    wordPieces.every((w) => w === w.toUpperCase() && w !== w.toLowerCase());
+
   type InputSegment =
     | { kind: "word"; value: string }
+    | { kind: "abbr"; value: string }
     | { kind: "comma" }
     | { kind: "period" };
 
@@ -1224,17 +1390,25 @@ export function transliterateLatinToBalinese(rawInput: string): TransliterationR
   let hasAdaptedLetter = false;
   let wordCount = 0;
 
-  for (const piece of rawPieces) {
+  for (let i = 0; i < rawPieces.length; i++) {
+    const piece = rawPieces[i];
     if (piece === ",") {
       segments.push({ kind: "comma" });
     } else if (piece === ".") {
       segments.push({ kind: "period" });
     } else {
-      const { normalized, adapted } = normalizeWordChars(piece);
-      if (adapted) hasAdaptedLetter = true;
-      if (normalized) {
-        segments.push({ kind: "word", value: normalized });
+      const adjacentToPeriod =
+        rawPieces[i - 1] === "." || rawPieces[i + 1] === ".";
+      if (isAbbreviationPiece(piece, adjacentToPeriod, isEntireInputAllCaps)) {
+        segments.push({ kind: "abbr", value: piece });
         wordCount += 1;
+      } else {
+        const { normalized, adapted } = normalizeWordChars(piece.toLowerCase());
+        if (adapted) hasAdaptedLetter = true;
+        if (normalized) {
+          segments.push({ kind: "word", value: normalized });
+          wordCount += 1;
+        }
       }
     }
   }
@@ -1268,6 +1442,14 @@ export function transliterateLatinToBalinese(rawInput: string): TransliterationR
       });
       allNotesId.add("Tanda titik (.) ditulis memakai carik kalih (᭟).");
       allNotesEn.add("Periods (.) are written with carik kalih (᭟).");
+      return;
+    }
+
+    if (segment.kind === "abbr") {
+      carry = [];
+      allTokens.push(...transliterateAbbreviation(segment.value));
+      allNotesId.add(ABBR_NOTE_ID);
+      allNotesEn.add(ABBR_NOTE_EN);
       return;
     }
 

@@ -270,8 +270,14 @@ export function wrapBalancedTokens(
   let bestMaxWidth = Number.POSITIVE_INFINITY;
 
   for (let i = 1; i < nonEmpty.length; i++) {
-    // Keep Balinese punctuation (carik siki / carik kalih) glued to the previous syllable
-    if (nonEmpty[i] === "\u1B5E" || nonEmpty[i] === "\u1B5F") {
+    // Keep Balinese punctuation (carik siki / carik kalih) glued to the previous syllable,
+    // and never split a trailing adeg-adeg from a following Wianjana that shapes as gantungan.
+    if (
+      nonEmpty[i] === "\u1B5E" ||
+      nonEmpty[i] === "\u1B5F" ||
+      (nonEmpty[i - 1].endsWith("\u1B44") &&
+        /^[\u1B13-\u1B33]/.test(nonEmpty[i]))
+    ) {
       continue;
     }
     const first = nonEmpty.slice(0, i).join("");

@@ -679,7 +679,7 @@ export function BalineseNameStudio() {
                     setExportStatus("idle");
                   }}
                   onFocus={() => warmCardAssets(themeId)}
-                  placeholder={language === "en" ? "e.g. Putu Ayu" : "mis. Putu Ayu"}
+                  placeholder={language === "en" ? "Example: Putu" : "Contoh: Putu"}
                   autoComplete="off"
                   spellCheck={false}
                   className="w-full h-13 rounded-[8px] border border-line bg-obsidian-surface pl-4 pr-12 text-[17px] font-medium text-chalk placeholder:text-graphite/60 focus:border-champagne focus:outline-none transition-colors"
@@ -975,14 +975,24 @@ export function BalineseNameStudio() {
                   )}
                 >
                   {hasText
-                    ? result.tokens.map((token, idx) => (
-                        <Fragment key={`${token.latin}-${idx}`}>
-                          {idx > 0 &&
-                            token.glyph !== "\u1B5E" &&
-                            token.glyph !== "\u1B5F" && <wbr />}
-                          {token.glyph}
-                        </Fragment>
-                      ))
+                    ? result.tokens.map((token, idx) => {
+                        const prevGlyph =
+                          idx > 0 ? result.tokens[idx - 1].glyph : "";
+                        const allowBreak =
+                          idx > 0 &&
+                          token.glyph !== "\u1B5E" &&
+                          token.glyph !== "\u1B5F" &&
+                          !(
+                            prevGlyph.endsWith("\u1B44") &&
+                            /^[\u1B13-\u1B33]/.test(token.glyph)
+                          );
+                        return (
+                          <Fragment key={`${token.latin}-${idx}`}>
+                            {allowBreak && <wbr />}
+                            {token.glyph}
+                          </Fragment>
+                        );
+                      })
                     : displayBalinese}
                 </p>
                 <p

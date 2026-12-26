@@ -259,4 +259,45 @@ describe("transliterateLatinToBalinese", () => {
       expect(res.hasAdaptedLetter, `Expected adapted flag for "${input}"`).toBe(true);
     }
   });
+
+  it("spells abbreviations and initials using Aksara Suara as pronounced", () => {
+    const cases: Array<[string, string]> = [
+      ["Mr", "ᬏᬫ᭄ᬏᬃ"],
+      ["Mr. Lingga", "ᬏᬫ᭄ᬏᬃ᭟ᬮᬶᬗ᭄ᬕ"],
+      ["Mr Putu", "ᬏᬫ᭄ᬏᬃᬧᬸᬢᬸ"],
+      ["Mrs. Ayu", "ᬏᬫ᭄ᬏᬃᬏᬲ᭄᭟ᬳᬬᬸ"],
+      ["Dr. Made", "ᬤᬾᬏᬃ᭟ᬫᬤᬾ"],
+      ["Drs. Ketut", "ᬤᬾᬏᬃᬏᬲ᭄᭟ᬓᭂᬢᬸᬢ᭄"],
+      ["Dra. Sari", "ᬤᬾᬏᬃᬅ᭟ᬲᬭᬶ"],
+      ["Ir. Soekarno", "ᬇᬏᬃ᭟ᬲᬸᬓᬃᬦᭀ"],
+      ["Hj. Aisyah", "ᬳᬚᬾ᭟ᬳᬳᬶᬲᬄ"],
+      ["A.A. Ngurah", "ᬅ᭟ᬅ᭟ᬗᬸᬭᬄ"],
+      ["I.B. Putra", "ᬇ᭟ᬩᬾ᭟ᬧᬸᬢ᭄ᬭ"],
+      ["Putu, S.Pd.", "ᬧᬸᬢᬸ᭞ᬏᬲ᭄᭟ᬧᬾᬤᬾ᭟"],
+      ["Made, S.H.", "ᬫᬤᬾ᭞ᬏᬲ᭄᭟ᬳ᭟"],
+      ["Ayu, S.E.", "ᬳᬬᬸ᭞ᬏᬲ᭄᭟ᬏ᭟"],
+      ["SMK", "ᬏᬲ᭄ᬏᬫ᭄ᬓ"],
+      ["SMA", "ᬏᬲ᭄ᬏᬫ᭄ᬅ"],
+      ["SMP", "ᬏᬲ᭄ᬏᬫ᭄ᬧᬾ"],
+      ["SD", "ᬏᬲ᭄ᬤᬾ"],
+      ["IDN", "ᬇᬤᬾᬏᬦ᭄"],
+      ["NKRI", "ᬏᬦ᭄ᬓᬏᬃᬇ"],
+      ["BRI", "ᬩᬾᬏᬃᬇ"],
+      ["KTP", "ᬓᬢᬾᬧᬾ"],
+      ["PLN", "ᬧᬾᬏᬮ᭄ᬏᬦ᭄"],
+      ["Ph.D", "ᬧᬾᬳ᭟ᬤᬾ"],
+    ];
+
+    for (const [input, expected] of cases) {
+      const res = transliterateLatinToBalinese(input);
+      expect(res.balineseText, `Failed for "${input}"`).toBe(expected);
+    }
+
+    // Balinese prefix "I" without period stays ᬳᬶ (not Aksara Suara)
+    expect(transliterateLatinToBalinese("I Made").balineseText).toBe("ᬳᬶᬫᬤᬾ");
+    // All-caps full normal names do not misfire as 2-letter abbreviations
+    expect(transliterateLatinToBalinese("NI PUTU CITTA").balineseText).toBe(
+      "ᬦᬶᬧᬸᬢᬸᬘᬶᬢ᭄ᬢ",
+    );
+  });
 });

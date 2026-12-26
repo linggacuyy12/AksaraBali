@@ -194,4 +194,11 @@ describe("wrapBalancedTokens", () => {
       "ᬧᬸ᭟",
     ]);
   });
+
+  it("keeps trailing adeg-adeg attached to a following Wianjana while allowing breaks before Aksara Suara", () => {
+    const smk = ["ᬏᬲ᭄", "ᬏᬫ᭄", "ᬓ"];
+    const wrapped = wrapBalancedTokens(smk, 2, countBalineseVisualUnits);
+    expect(wrapped).toEqual(["ᬏᬲ᭄", "ᬏᬫ᭄ᬓ"]);
+    expect(wrapped.join("")).toBe(smk.join(""));
+  });
 });
