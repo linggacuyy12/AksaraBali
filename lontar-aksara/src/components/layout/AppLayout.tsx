@@ -5,6 +5,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { FloatingWianjana } from "@/components/ui/FloatingWianjana";
 import { useLanguage } from "@/context/LanguageContext";
 import { useLearning } from "@/context/LearningContext";
+import { scrollWindowInstant } from "@/lib/utils";
 
 interface LocationState {
   scrollTo?: string;
@@ -38,7 +39,7 @@ export function AppLayout() {
   useEffect(() => {
     const state = location.state as LocationState | null;
     if (!state?.scrollTo && !location.hash) {
-      window.scrollTo(0, 0);
+      scrollWindowInstant(0);
     }
   }, [location.pathname, location.state, location.hash]);
 

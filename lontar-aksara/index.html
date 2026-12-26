@@ -28,6 +28,8 @@
       try {
         if (localStorage.getItem("navaksara_theme") === "light") {
           document.documentElement.dataset.theme = "light";
+          var metaTheme = document.querySelector('meta[name="theme-color"]');
+          if (metaTheme) metaTheme.setAttribute("content", "#F8F7F4");
         }
       } catch (e) {}
     </script>

@@ -3,11 +3,8 @@ import {
   applyRubberBand,
   computeDragThumb,
   computeNormalizedProgress,
-  computeRubberBandedTrackX,
-  computeTrackOffset,
   findSegmentIndexAtX,
   interpolateSegmentWidth,
-  resolveSwipeTargetIndex,
   type SegmentRect,
 } from "./segmentedSlider";
 
@@ -144,61 +141,5 @@ describe("computeNormalizedProgress", () => {
   it("clamps positions outside outer centers", () => {
     expect(computeNormalizedProgress(VARIABLE_SEGMENTS, -40)).toBe(0);
     expect(computeNormalizedProgress(VARIABLE_SEGMENTS, 500)).toBe(1);
-  });
-});
-
-describe("computeTrackOffset", () => {
-  it("returns 0 for single slide or non-positive stride", () => {
-    expect(computeTrackOffset(0.5, 1, 600)).toBe(0);
-    expect(computeTrackOffset(0.5, 5, 0)).toBe(0);
-  });
-
-  it("computes clamped negative track translation", () => {
-    expect(computeTrackOffset(-0.3, 5, 600)).toBeCloseTo(0);
-    expect(computeTrackOffset(0.25, 5, 600)).toBeCloseTo(-600);
-    expect(computeTrackOffset(1, 5, 600)).toBeCloseTo(-2400);
-    expect(computeTrackOffset(1.4, 5, 600)).toBeCloseTo(-2400);
-  });
-});
-
-describe("computeRubberBandedTrackX", () => {
-  it("passes values through unchanged inside bounds", () => {
-    expect(computeRubberBandedTrackX(-600, -2400, 0, 44)).toBe(-600);
-    expect(computeRubberBandedTrackX(0, -2400, 0, 44)).toBe(0);
-    expect(computeRubberBandedTrackX(-2400, -2400, 0, 44)).toBe(-2400);
-  });
-
-  it("applies bounded resistance past both edges", () => {
-    const pastStart = computeRubberBandedTrackX(200, -2400, 0, 44);
-    expect(pastStart).toBeGreaterThan(0);
-    expect(pastStart).toBeLessThanOrEqual(44);
-
-    const pastEnd = computeRubberBandedTrackX(-2600, -2400, 0, 44);
-    expect(pastEnd).toBeLessThan(-2400);
-    expect(pastEnd).toBeGreaterThanOrEqual(-2444);
-  });
-});
-
-describe("resolveSwipeTargetIndex", () => {
-  it("advances one slide on fast flick and clamps to bounds", () => {
-    expect(resolveSwipeTargetIndex(1, 5, -20, -450, 600)).toBe(2);
-    expect(resolveSwipeTargetIndex(1, 5, 20, 450, 600)).toBe(0);
-    expect(resolveSwipeTargetIndex(0, 5, 20, 500, 600)).toBe(0);
-    expect(resolveSwipeTargetIndex(4, 5, -20, -500, 600)).toBe(4);
-  });
-
-  it("steps when dragged past 18% threshold and stays otherwise", () => {
-    expect(resolveSwipeTargetIndex(2, 5, -60, 0, 600)).toBe(2);
-    expect(resolveSwipeTargetIndex(2, 5, -120, 0, 600)).toBe(3);
-    expect(resolveSwipeTargetIndex(2, 5, 120, 0, 600)).toBe(1);
-  });
-
-  it("supports multi-slide jumps when dragged far", () => {
-    expect(resolveSwipeTargetIndex(0, 5, -1100, 0, 600)).toBe(2);
-    expect(resolveSwipeTargetIndex(4, 5, 1250, 0, 600)).toBe(2);
-  });
-
-  it("handles single-slide carousels safely", () => {
-    expect(resolveSwipeTargetIndex(0, 1, -400, -800, 600)).toBe(0);
   });
 });

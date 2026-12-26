@@ -18,7 +18,7 @@ export function Navbar() {
   const isDesktopNav = useMediaQuery("(min-width: 1024px)");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [prevNavKey, setPrevNavKey] = useState(`${location.pathname}:${isDesktopNav}`);
-  const [scrollY, setScrollY] = useState(0);
+  const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
 
   const navKey = `${location.pathname}:${isDesktopNav}`;
@@ -32,7 +32,7 @@ export function Navbar() {
   useEffect(() => {
     const updateScroll = () => {
       const y = window.scrollY;
-      setScrollY(y);
+      setIsScrolled(y >= 16);
       if (location.pathname !== "/" || y < 260) {
         setActiveSection(null);
       }
@@ -86,7 +86,7 @@ export function Navbar() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [mobileMenuOpen]);
 
-  const isTransparent = scrollY < 16 && !mobileMenuOpen;
+  const isTransparent = !isScrolled && !mobileMenuOpen;
 
   return (
     <header
@@ -234,7 +234,7 @@ export function Navbar() {
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-nav-drawer"
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-            className="lg:hidden inline-flex items-center justify-center w-9 h-9 min-[360px]:w-10 min-[360px]:h-10 sm:w-9 sm:h-9 border border-line rounded-[4px] text-chalk hover:bg-obsidian-elevated transition-colors cursor-pointer shrink-0"
+            className="lg:hidden inline-flex items-center justify-center w-9 h-9 min-[360px]:w-10 min-[360px]:h-10 sm:w-9 sm:h-9 border border-line rounded-[8px] text-chalk hover:bg-obsidian-elevated transition-colors cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
           >
             {mobileMenuOpen ? (
               <X className="w-4 h-4" aria-hidden="true" />
@@ -246,10 +246,16 @@ export function Navbar() {
       </div>
 
       {mobileMenuOpen && (
-        <div
-          id="mobile-nav-drawer"
-          className="lg:hidden border-t border-line bg-obsidian/96 backdrop-blur-md text-chalk nv-safe-x py-2 flex flex-col font-mono text-xs uppercase tracking-[0.14em] max-h-[calc(100dvh-var(--nv-nav-h))] overflow-y-auto overscroll-contain"
-        >
+        <>
+          <div
+            aria-hidden="true"
+            onClick={() => setMobileMenuOpen(false)}
+            className="lg:hidden fixed inset-0 top-[var(--nv-nav-h)] z-0 bg-black/45"
+          />
+          <div
+            id="mobile-nav-drawer"
+            className="lg:hidden relative z-10 border-t border-line bg-obsidian/96 backdrop-blur-md text-chalk nv-safe-x py-2 flex flex-col font-mono text-xs uppercase tracking-[0.14em] max-h-[calc(100dvh-var(--nv-nav-h))] overflow-y-auto overscroll-contain"
+          >
           <div className="sm:hidden flex items-center justify-between gap-3 min-h-11 py-3 border-b border-line normal-case">
             <span className="inline-flex items-center gap-2 text-graphite uppercase">
               <span
@@ -299,7 +305,8 @@ export function Navbar() {
           >
             {language === "en" ? "Study Map" : "Peta Belajar"}
           </Link>
-        </div>
+          </div>
+        </>
       )}
     </header>
   );

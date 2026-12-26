@@ -449,7 +449,7 @@ export function FloatingWianjana() {
               type="button"
               onClick={closePanel}
               aria-label={content.ui.floatingWianjana.closeLabel}
-              className="inline-flex items-center justify-center w-10 h-10 shrink-0 border border-line rounded-[4px] text-chalk hover:bg-chalk hover:text-obsidian transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center w-11 h-11 shrink-0 border border-line rounded-[8px] text-chalk hover:bg-chalk hover:text-obsidian transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
             >
               <X className="w-4 h-4" />
             </button>

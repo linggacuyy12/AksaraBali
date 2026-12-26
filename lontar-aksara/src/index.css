@@ -263,15 +263,6 @@ html[data-theme="light"] .nv-arch-grid-dark {
     linear-gradient(to right, rgba(17, 17, 19, 0.055) 1px, transparent 1px);
 }
 
-.nv-arch-grid-light {
-  background-image:
-    linear-gradient(to right, rgba(20, 21, 19, 0.05) 1px, transparent 1px),
-    linear-gradient(to right, rgba(20, 21, 19, 0.05) 1px, transparent 1px);
-  background-size: 1px 100%, 1px 100%;
-  background-position: 33.333% 0, 66.666% 0;
-  background-repeat: no-repeat;
-}
-
 /* Loire-inspired architectural corner-bracket button */
 .nv-bracket-btn {
   position: relative;
@@ -311,18 +302,6 @@ html[data-theme="light"] .nv-arch-grid-dark {
     12px 1px, 1px 12px;
 }
 
-/* Subtle top-header atmospheric light echoing the Hero sunbeam on inner pages */
-.nv-page-glow {
-  background-image: radial-gradient(
-    ellipse 62% 52% at 16% 0%,
-    rgba(230, 194, 122, 0.07) 0%,
-    rgba(250, 250, 250, 0.02) 42%,
-    transparent 74%
-  );
-  background-repeat: no-repeat;
-  background-size: 100% 420px;
-}
-
 /* Clean scrollbar hiding for horizontal scroll gallery */
 .no-scrollbar {
   scrollbar-width: none;
@@ -353,7 +332,7 @@ html[data-theme="light"] .nv-arch-grid-dark {
   }
 }
 
-/* ---------- Navaksara "Meja Nyurat Lontar" Hero ---------- */
+/* Navaksara "Meja Nyurat Lontar" hero */
 
 .nv-hero-root {
   --nv-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -598,7 +577,7 @@ html[data-theme="light"] .nv-dock {
   box-shadow: 0 10px 30px -18px rgba(17, 17, 19, 0.12);
 }
 
-/* ---------- Refined Grand Wordmark Intro Splash ---------- */
+/* Intro wordmark splash */
 
 html[data-splash="on"] [data-nav-wordmark] {
   opacity: 0;
@@ -646,7 +625,7 @@ html[data-theme="light"] .nv-splash-aura {
   }
 }
 
-/* ---------- Phone Landscape Optimization (640-1024px wide x <=520px tall) ---------- */
+/* Phone landscape adjustments (640-1024px wide x <=520px tall) */
 @media (orientation: landscape) and (max-height: 520px) {
   :root {
     --nv-nav-h: 3rem;

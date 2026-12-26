@@ -109,7 +109,7 @@ export function Footer() {
               onClick={scrollToTop}
               aria-label={language === "id" ? "Kembali ke atas" : "Back to top"}
               title={language === "id" ? "Kembali ke atas" : "Back to top"}
-              className="inline-flex items-center justify-center w-10 h-10 sm:w-9 sm:h-9 border border-line rounded-[4px] bg-obsidian-surface text-chalk hover:border-champagne hover:text-champagne transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center w-11 h-11 sm:w-9 sm:h-9 border border-line rounded-[8px] bg-obsidian-surface text-chalk hover:border-champagne hover:text-champagne transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
             >
               <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
             </button>

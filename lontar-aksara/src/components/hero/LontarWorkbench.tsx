@@ -38,7 +38,7 @@ const LAMP_REST = { x: 24, y: 14 };
 const SHADOW_REACH = 28;
 const LIFT_SPRING = { type: "spring", stiffness: 260, damping: 24, mass: 0.7 } as const;
 
-/* ----------------------------- Preset Picker ----------------------------- */
+/* Preset picker */
 
 interface PresetPickerProps {
   language: Language;
@@ -110,7 +110,7 @@ export function PresetPicker({
   );
 }
 
-/* ----------------------------- Board Tile ----------------------------- */
+/* Board tile */
 
 interface BoardGlyphTileProps {
   tile: WorkbenchTile;
@@ -244,7 +244,7 @@ const BoardGlyphTile = memo(function BoardGlyphTile({
   );
 });
 
-/* ----------------------------- Lontar Board ----------------------------- */
+/* Lontar board */
 
 interface LontarBoardProps {
   language: Language;
@@ -447,7 +447,7 @@ export function LontarBoard({
   );
 }
 
-/* ----------------------------- Lontar Dock ----------------------------- */
+/* Lontar dock */
 
 interface LontarDockProps {
   language: Language;

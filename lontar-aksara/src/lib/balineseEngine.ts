@@ -600,7 +600,7 @@ export function composeWord(syllables: SyllableInput[]): ComposedWordResult {
   };
 }
 
-/* ---------- Latin → Balinese Name & Phrase Transliterator ---------- */
+/* Latin to Balinese name and phrase transliterator */
 
 export const MAX_TRANSLITERATION_LENGTH = 48;
 

@@ -498,13 +498,18 @@ export function BalineseNameStudio() {
 
   useEffect(() => {
     if (!saveModalOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setSaveModalOpen(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [saveModalOpen]);
 
   const replacePreviewCard = (url: string, filename: string) => {
@@ -691,6 +696,7 @@ export function BalineseNameStudio() {
                     onClick={() => {
                       setNameInput("");
                       setExportStatus("idle");
+                      inputRef.current?.focus();
                     }}
                     aria-label={language === "en" ? "Clear input" : "Hapus teks"}
                     title={language === "en" ? "Clear" : "Hapus"}
@@ -749,7 +755,7 @@ export function BalineseNameStudio() {
                         setExportStatus("idle");
                       }}
                       className={cn(
-                        "min-h-10 px-3 py-2 rounded-[4px] border font-mono text-[11px] tracking-[0.06em] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne",
+                        "min-h-11 px-3 py-2 rounded-[6px] border font-mono text-[11px] tracking-[0.06em] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne",
                         isActive
                           ? "bg-chalk text-obsidian border-chalk font-semibold"
                           : "bg-obsidian-surface text-graphite border-line hover:border-champagne hover:text-chalk",
@@ -1157,7 +1163,7 @@ export function BalineseNameStudio() {
           onClick={() => setSaveModalOpen(false)}
         >
           <div
-            className="w-full max-w-xl rounded-[12px] border border-line bg-obsidian-surface p-5 sm:p-6 space-y-4 shadow-2xl"
+            className="w-full max-w-xl max-h-[90dvh] overflow-y-auto overscroll-contain rounded-[12px] border border-line bg-obsidian-surface p-5 sm:p-6 space-y-4 shadow-2xl"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-3">

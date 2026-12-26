@@ -45,8 +45,6 @@ interface LearningContextValue extends LearningPersistedState {
   ) => void;
   setExamActive: (active: boolean) => void;
   isChapterCompleted: (chapterId: ChapterId) => boolean;
-  resetProgress: () => void;
-  overallProgress: number;
 }
 
 const LearningContext = createContext<LearningContextValue | undefined>(undefined);
@@ -181,15 +179,6 @@ export function LearningProvider({ children }: { children: ReactNode }) {
     [state.completedChapters],
   );
 
-  const resetProgress = useCallback(() => {
-    setState(DEFAULT_LEARNING_STATE);
-  }, []);
-
-  const overallProgress = useMemo(
-    () => Math.round((state.completedChapters.length / 4) * 100),
-    [state.completedChapters.length],
-  );
-
   const value = useMemo<LearningContextValue>(
     () => ({
       ...state,
@@ -198,8 +187,6 @@ export function LearningProvider({ children }: { children: ReactNode }) {
       saveQuizScore,
       setExamActive,
       isChapterCompleted,
-      resetProgress,
-      overallProgress,
     }),
     [
       state,
@@ -208,8 +195,6 @@ export function LearningProvider({ children }: { children: ReactNode }) {
       saveQuizScore,
       setExamActive,
       isChapterCompleted,
-      resetProgress,
-      overallProgress,
     ],
   );
 

@@ -22,7 +22,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { assetUrl } from "@/lib/assets";
-import { cn } from "@/lib/utils";
+import { cn, scrollWindowInstant } from "@/lib/utils";
 import type { CurriculumContent, HistoryEra, Language } from "@/types/curriculum";
 
 type HistoryContent = CurriculumContent["history"];
@@ -43,14 +43,6 @@ const MOBILE_SNAP_SPRING = {
 } as const;
 
 const REDUCED_TWEEN = { duration: 0.1, ease: "easeOut" as const } as const;
-
-function jumpWindowScrollY(targetY: number) {
-  const root = document.documentElement;
-  const previous = root.style.scrollBehavior;
-  root.style.scrollBehavior = "auto";
-  window.scrollTo(0, targetY);
-  root.style.scrollBehavior = previous;
-}
 
 interface EraCardProps {
   era: HistoryEra;
@@ -371,7 +363,7 @@ function DesktopHorizontalRunway({ history, language }: RunwayProps) {
           window.scrollY <= runwayTop + maxScroll + 24;
 
         if (isPinned) {
-          jumpWindowScrollY(runwayTop + clamped * maxScroll);
+          scrollWindowInstant(runwayTop + clamped * maxScroll);
         }
       }
 

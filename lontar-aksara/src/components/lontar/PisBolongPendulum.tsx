@@ -8,6 +8,7 @@ import {
 import {
   motion,
   useAnimationFrame,
+  useInView,
   useMotionValue,
   useReducedMotion,
   useSpring,
@@ -44,7 +45,7 @@ function softBoundOffset(
   const dist = Math.hypot(dx, dy);
   if (dist === 0) return { x: 0, y: 0 };
 
-  // Smooth, natural soft-elastic boundary — never hits an abrupt wall, never flies too far
+  // Smooth soft-elastic boundary: never hits an abrupt wall or flies too far
   const boundedDist = maxRadius * Math.tanh(dist / (maxRadius * 1.1));
   const scale = boundedDist / dist;
   return {
@@ -67,6 +68,7 @@ export function PisBolongPendulum({
   const shouldReduceMotion = useReducedMotion();
   const gradientId = useId();
   const anchorRef = useRef<HTMLDivElement | null>(null);
+  const isInView = useInView(anchorRef, { margin: "200px 0px" });
 
   const [isFollowing, setIsFollowing] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
@@ -79,7 +81,7 @@ export function PisBolongPendulum({
   const ambientTilt = useMotionValue(0);
 
   useAnimationFrame((time) => {
-    if (shouldReduceMotion) return;
+    if (shouldReduceMotion || !isInView) return;
     const t = time / 1000;
     const damp = isActive ? 0.15 : 1;
     const sway = Math.sin(t * 1.15) * 0.72 + Math.sin(t * 0.68 + 0.9) * 0.28;
@@ -123,7 +125,7 @@ export function PisBolongPendulum({
     },
   );
 
-  // Smooth cubic Bezier lower cord connecting Blade 05's live bottom edge to the Pis Bolong knot
+  // Smooth cubic Bezier lower cord connecting Blade 04's live bottom edge to the Pis Bolong knot
   const cordPath = useTransform(
     [
       coinX,
@@ -151,7 +153,7 @@ export function PisBolongPendulum({
       const dy = knotY - sy;
       const dist = Math.hypot(dx, dy);
 
-      // Gravity slack drapes naturally when the coin is lifted upward toward Blade 05
+      // Gravity slack drapes naturally when the coin is lifted upward toward Blade 04
       const sag = Math.min(26, Math.max(0, restY - dist) * 0.55);
       const lagDx = clamp((lagX - cx) * 0.55, -18, 18);
       const lagDy = clamp((lagY - cy) * 0.35, -12, 12);
@@ -281,7 +283,7 @@ export function PisBolongPendulum({
       ref={anchorRef}
       className="absolute bottom-20 left-1/2 z-20 w-0 h-0 select-none"
     >
-      {/* Dynamic lower cord tail connecting Blade 05 exit to Pis Bolong knot */}
+      {/* Dynamic lower cord tail connecting Blade 04 exit to Pis Bolong knot */}
       <svg
         aria-hidden="true"
         width="1"
