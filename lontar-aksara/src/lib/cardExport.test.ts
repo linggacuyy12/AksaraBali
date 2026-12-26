@@ -5,6 +5,7 @@ import {
   detectExportPlatform,
   findInkBounds,
   wrapBalancedLines,
+  wrapBalancedTokens,
 } from "@/lib/cardExport";
 
 describe("detectExportPlatform", () => {
@@ -150,5 +151,47 @@ describe("countBalineseVisualUnits", () => {
           countBalineseVisualUnits(wrapped[1]),
       ),
     ).toBeLessThanOrEqual(4);
+  });
+});
+
+describe("wrapBalancedTokens", () => {
+  it("wraps spaceless nyejeh tokens cleanly on akshara boundaries without spaces", () => {
+    const tokens = [
+      "ᬦᬶ",
+      "ᬧᬸ",
+      "ᬢᬸ",
+      "ᬘᬶ",
+      "ᬢ᭄ᬢ",
+      "ᬦᬶ",
+      "ᬭᬶ",
+      "ᬫ",
+      "ᬧ᭄ᬭ",
+      "ᬩᬦ᭄",
+    ];
+    const total = countBalineseVisualUnits(tokens.join(""));
+    const wrapped = wrapBalancedTokens(
+      tokens,
+      Math.ceil(total / 2),
+      countBalineseVisualUnits,
+    );
+
+    expect(wrapped.length).toBe(2);
+    expect(wrapped.join("")).toBe(tokens.join(""));
+    expect(wrapped[0].includes(" ")).toBe(false);
+    expect(wrapped[1].includes(" ")).toBe(false);
+    expect(wrapped[0].endsWith("\u1B44")).toBe(false);
+  });
+
+  it("never places carik siki (᭞) or carik kalih (᭟) at the start of line 2", () => {
+    const tokens = ["ᬧᬸ", "ᬢᬸ", "᭞", "ᬫ", "ᬤᬾ", "᭟"];
+    const wrapped = wrapBalancedTokens(tokens, 3, countBalineseVisualUnits);
+    expect(wrapped.length).toBe(2);
+    expect(wrapped[1].startsWith("\u1B5E")).toBe(false);
+    expect(wrapped[1].startsWith("\u1B5F")).toBe(false);
+    expect(wrapped.join("")).toBe(tokens.join(""));
+
+    expect(wrapBalancedTokens(["ᬧᬸ", "᭟"], 1, countBalineseVisualUnits)).toEqual([
+      "ᬧᬸ᭟",
+    ]);
   });
 });

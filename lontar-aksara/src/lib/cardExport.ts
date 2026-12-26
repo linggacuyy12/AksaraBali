@@ -248,3 +248,47 @@ export function countBalineseVisualUnits(text: string): number {
   const stripped = text.replace(/[\u1B00-\u1B04\u1B34-\u1B44]/g, "");
   return Array.from(stripped).length;
 }
+
+/**
+ * Split spaceless nyejeh Balinese script into at most two visually balanced
+ * lines strictly on complete akshara token boundaries (never splitting a
+ * consonant from its attached gantungan or vowel sign).
+ */
+export function wrapBalancedTokens(
+  tokens: string[],
+  maxUnits: number,
+  measure: (sample: string) => number,
+): string[] {
+  const nonEmpty = tokens.filter((t) => t.length > 0);
+  if (nonEmpty.length === 0) return [];
+  const joined = nonEmpty.join("");
+  if (nonEmpty.length === 1 || measure(joined) <= maxUnits) {
+    return [joined];
+  }
+
+  let bestSplit = -1;
+  let bestMaxWidth = Number.POSITIVE_INFINITY;
+
+  for (let i = 1; i < nonEmpty.length; i++) {
+    // Keep Balinese punctuation (carik siki / carik kalih) glued to the previous syllable
+    if (nonEmpty[i] === "\u1B5E" || nonEmpty[i] === "\u1B5F") {
+      continue;
+    }
+    const first = nonEmpty.slice(0, i).join("");
+    const second = nonEmpty.slice(i).join("");
+    const widest = Math.max(measure(first), measure(second));
+    if (widest < bestMaxWidth) {
+      bestMaxWidth = widest;
+      bestSplit = i;
+    }
+  }
+
+  if (bestSplit === -1) {
+    return [joined];
+  }
+
+  return [
+    nonEmpty.slice(0, bestSplit).join(""),
+    nonEmpty.slice(bestSplit).join(""),
+  ];
+}

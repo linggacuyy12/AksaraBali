@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Check, Copy, Download, RotateCcw, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { assetUrl } from "@/lib/assets";
@@ -8,6 +8,7 @@ import {
   exportPngCard,
   findInkBounds,
   wrapBalancedLines,
+  wrapBalancedTokens,
   type InkBounds,
 } from "@/lib/cardExport";
 import {
@@ -144,6 +145,7 @@ function drawCardCanvas(
   canvas: HTMLCanvasElement,
   themeId: CardThemeId,
   balineseText: string,
+  balineseTokens: string[],
   latinDisplay: string,
   tagline: string,
   logoImg: HTMLImageElement | null,
@@ -255,13 +257,13 @@ function drawCardCanvas(
 
   if (single) {
     let drewTwoLines = false;
-    if (single.bounds.inkWidth > maxWidth * 1.2 && balineseText.includes(" ")) {
+    if (single.bounds.inkWidth > maxWidth * 1.2 && balineseTokens.length > 1) {
       const targetUnits = Math.max(
         1,
         Math.ceil(countBalineseVisualUnits(balineseText) / 2),
       );
-      const wrapped = wrapBalancedLines(
-        balineseText,
+      const wrapped = wrapBalancedTokens(
+        balineseTokens,
         targetUnits,
         countBalineseVisualUnits,
       );
@@ -551,6 +553,7 @@ export function BalineseNameStudio() {
         canvas,
         themeId,
         result.balineseText,
+        result.tokens.map((t) => t.glyph),
         result.input.trim(),
         tagline,
         logoImg,
@@ -914,7 +917,16 @@ export function BalineseNameStudio() {
                     activeTheme.scriptClass,
                   )}
                 >
-                  {displayBalinese}
+                  {hasText
+                    ? result.tokens.map((token, idx) => (
+                        <Fragment key={`${token.latin}-${idx}`}>
+                          {idx > 0 &&
+                            token.glyph !== "\u1B5E" &&
+                            token.glyph !== "\u1B5F" && <wbr />}
+                          {token.glyph}
+                        </Fragment>
+                      ))
+                    : displayBalinese}
                 </p>
                 <p
                   className={cn(
@@ -1071,8 +1083,8 @@ export function BalineseNameStudio() {
 
             <p className="font-mono text-[10.5px] leading-relaxed text-graphite/80">
               {language === "en"
-                ? "Follows Balinese spelling rules: cecek (-ng) and bisah (-h) only go at the end of a word, while two consonants mid-word stack with gantungan/gempelan (like Lingga → ᬮᬶᬗ᭄ᬕ). Type é for a sharp 'é' sound (like Déwa, Kadék)."
-                : "Mengikuti kaidah tulis Aksara Bali: cecek (-ng) dan bisah (-h) hanya di akhir kata, sedangkan dua huruf mati di tengah kata digabung dengan gantungan atau gempelan (contoh Lingga → ᬮᬶᬗ᭄ᬕ). Ketik é untuk bunyi 'é' tegas (contoh Déwa, Kadék)."}
+                ? "Written in traditional nyejeh style (no spaces): closing consonants connect to the next word using gantungan or gempelan, while commas (,) become carik siki (᭞) and periods (.) become carik kalih (᭟). Type é for a sharp 'é' sound."
+                : "Ditulis dengan pakem nyejeh (tanpa spasi): huruf mati di akhir kata menyambung ke kata berikutnya dengan gantungan atau gempelan, koma (,) menjadi carik siki (᭞), dan titik (.) menjadi carik kalih (᭟). Ketik é untuk bunyi 'é' tegas."}
             </p>
           </div>
         </div>

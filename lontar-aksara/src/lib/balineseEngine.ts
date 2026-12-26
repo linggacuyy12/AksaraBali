@@ -67,6 +67,11 @@ export const UNICODE_SUARA = {
   pepet: "\u1B42", // ᭂ
 } as const;
 
+export const UNICODE_PUNCTUATION = {
+  carikSiki: "\u1B5E", // ᭞ (koma)
+  carikKalih: "\u1B5F", // ᭟ (titik)
+} as const;
+
 export const UNICODE_SPECIAL = {
   raRepa: "\u1B0B", // ᬋ
   laLenga: "\u1B0D", // ᬍ
@@ -673,14 +678,28 @@ function getConjunctLabel(wianjanaId: string): string {
   return `gantungan ${wianjanaId}`;
 }
 
-function transliterateWord(word: string): {
+type ConsonantUnit = { id: string; latin: string };
+
+const NYEJEH_NOTE_ID =
+  "Ditulis dengan pakem nyejeh (tanpa spasi): huruf mati di akhir kata menyambung ke kata berikutnya memakai gantungan atau gempelan, bukan adeg-adeg di tengah.";
+const NYEJEH_NOTE_EN =
+  "Written in traditional nyejeh style (no spaces): a closing consonant before the next word connects using gantungan or gempelan instead of a mid-phrase adeg-adeg.";
+
+function transliterateWord(
+  word: string,
+  incomingCarry: ConsonantUnit[],
+  hasNextWord: boolean,
+): {
   tokens: TransliterationToken[];
   notesId: Set<string>;
   notesEn: Set<string>;
+  trailingCarry: ConsonantUnit[];
 } {
   const tokens: TransliterationToken[] = [];
   const notesId = new Set<string>();
   const notesEn = new Set<string>();
+  let pendingCarry: ConsonantUnit[] = incomingCarry;
+  let trailingCarry: ConsonantUnit[] = [];
   let i = 0;
 
   const isVowelAt = (idx: number) => isAsciiVowel(word[idx]);
@@ -690,11 +709,22 @@ function transliterateWord(word: string): {
     if (isVowelAt(i)) {
       const v = word[i];
       const prevChar = i > 0 ? word[i - 1] : undefined;
+      const carry = pendingCarry;
+      pendingCarry = [];
       let glyphBase = WIANJANA_GLYPH_BY_ID.ha;
       let carrierId = "ha penopang";
       let carrierEn = "ha carrier";
 
-      if (prevChar === "i") {
+      if (carry.length > 0) {
+        const carryPrefixGlyph = carry
+          .map((c) => WIANJANA_GLYPH_BY_ID[c.id])
+          .join(UNICODE_TENGENAN.adegAdeg);
+        glyphBase = `${carryPrefixGlyph}${UNICODE_TENGENAN.adegAdeg}${WIANJANA_GLYPH_BY_ID.ha}`;
+        carrierId = "nyejeh · gantungan ha";
+        carrierEn = "nyejeh · gantungan ha";
+        notesId.add(NYEJEH_NOTE_ID);
+        notesEn.add(NYEJEH_NOTE_EN);
+      } else if (prevChar === "i") {
         glyphBase = WIANJANA_GLYPH_BY_ID.ya;
         carrierId = "sisipan ya";
         carrierEn = "ya-glide";
@@ -708,7 +738,14 @@ function transliterateWord(word: string): {
         notesEn.add("Vowels following 'u' insert wa (ᬯ) so vowel signs never stack.");
       }
 
-      const carrierPrefix = prevChar === "i" ? "ya" : prevChar === "u" ? "wa" : "ha";
+      const carrierPrefix =
+        carry.length > 0
+          ? "nyejeh · gantungan ha"
+          : prevChar === "i"
+            ? "ya"
+            : prevChar === "u"
+              ? "wa"
+              : "ha";
       let suaraGlyph = "";
       let ruleId: string | undefined = carrierId;
       let ruleEn: string | undefined = carrierEn;
@@ -735,19 +772,26 @@ function transliterateWord(word: string): {
         ruleEn = `${carrierPrefix} + pepet`;
       }
 
-      let syllableLatin = v;
+      const carryLatin = carry.map((c) => c.latin).join("");
+      let syllableLatin = carry.length > 0 ? `${carryLatin}·${v}` : v;
       let syllableGlyph = `${glyphBase}${suaraGlyph}`;
       i += 1;
 
       // Check immediate coda after vowel-initial syllable
-      const coda = consumeCoda(word, i, isVowelAt);
+      const coda = consumeCoda(word, i, isVowelAt, hasNextWord);
       if (coda) {
         syllableLatin += coda.latin;
         syllableGlyph += coda.glyph;
         if (coda.noteId) notesId.add(coda.noteId);
         if (coda.noteEn) notesEn.add(coda.noteEn);
-        ruleId = coda.labelId;
-        ruleEn = coda.labelEn;
+        ruleId =
+          carry.length > 0
+            ? `${ruleId} + ${coda.labelId}`
+            : coda.labelId;
+        ruleEn =
+          carry.length > 0
+            ? `${ruleEn} + ${coda.labelEn}`
+            : coda.labelEn;
         i += coda.step;
       }
 
@@ -756,7 +800,12 @@ function transliterateWord(word: string): {
     }
 
     // 2. Consonant onset or mid-word cluster (longest-first: ny, ng, then single letter)
-    const cluster: Array<{ id: string; latin: string }> = [];
+    const carry = pendingCarry;
+    pendingCarry = [];
+    const carryCount = carry.length;
+    const carryLatin = carry.map((c) => c.latin).join("");
+    const cluster: ConsonantUnit[] = [...carry];
+
     while (i < word.length && !isVowelAt(i)) {
       const pair = word.slice(i, i + 2);
       if (pair === "ny") {
@@ -778,9 +827,16 @@ function transliterateWord(word: string): {
     }
 
     let specificClusterNoteAdded = false;
+    if (carryCount > 0) {
+      specificClusterNoteAdded = true;
+      notesId.add(NYEJEH_NOTE_ID);
+      notesEn.add(NYEJEH_NOTE_EN);
+    }
+
     if (cluster.length >= 2) {
-      // Talawya homorganic nasal rule: 'n' before 'c' or 'j' uses nya (ᬜ) + gantungan
-      for (let k = 0; k < cluster.length - 1; k += 1) {
+      // Intra-word talawya rule: 'n' before 'c' or 'j' uses nya (ᬜ) + gantungan.
+      // Start at carryCount so cross-word 'n' + 'c'/'j' keeps na + gantungan.
+      for (let k = carryCount; k < cluster.length - 1; k += 1) {
         const nextId = cluster[k + 1].id;
         if (cluster[k].id === "na" && (nextId === "ca" || nextId === "ja")) {
           cluster[k].id = "nya";
@@ -794,7 +850,7 @@ function transliterateWord(word: string): {
         }
       }
 
-      const prefixIds = cluster.slice(0, -1).map((c) => c.id);
+      const prefixIds = cluster.slice(carryCount, -1).map((c) => c.id);
       if (prefixIds.includes("nga")) {
         specificClusterNoteAdded = true;
         notesId.add(
@@ -822,8 +878,14 @@ function transliterateWord(word: string): {
       const isTalengE = v === "é" || v === "è" || (v === "e" && isFinalVowel);
       const isPepetE = v === "e" && !isFinalVowel;
 
-      const clusterLatin = cluster.map((c) => c.latin).join("");
-      let syllableLatin = `${clusterLatin}${v}`;
+      const localClusterLatin = cluster
+        .slice(carryCount)
+        .map((c) => c.latin)
+        .join("");
+      let syllableLatin =
+        carryCount > 0
+          ? `${carryLatin}·${localClusterLatin}${v}`
+          : `${localClusterLatin}${v}`;
       let syllableGlyph = "";
       let ruleId: string | undefined;
       let ruleEn: string | undefined;
@@ -875,8 +937,8 @@ function transliterateWord(word: string): {
 
         if (lastItem.id === "ra" && isPepetE) {
           syllableGlyph = `${prefixGlyph}${UNICODE_SPECIAL.guwungMacelek}`;
-          ruleId = "guwung macelek";
-          ruleEn = "guwung macelek";
+          ruleId = carryCount > 0 ? "nyejeh · guwung macelek" : "guwung macelek";
+          ruleEn = ruleId;
           notesId.add(
             "Dua huruf mati sebelum 're' lemah memakai tanda Guwung Macelek (ᬓᬺ).",
           );
@@ -885,8 +947,11 @@ function transliterateWord(word: string): {
           );
         } else if (lastItem.id === "la" && isPepetE) {
           syllableGlyph = `${prefixGlyph}${UNICODE_SPECIAL.gantunganLaLenga}`;
-          ruleId = "gantungan la lenga";
-          ruleEn = "gantungan la lenga";
+          ruleId =
+            carryCount > 0
+              ? "nyejeh · gantungan la lenga"
+              : "gantungan la lenga";
+          ruleEn = ruleId;
           notesId.add(
             "Dua huruf mati sebelum 'le' lemah memakai gantungan La Lenga.",
           );
@@ -922,7 +987,10 @@ function transliterateWord(word: string): {
             .slice(1)
             .map((c) => getConjunctLabel(c.id))
             .join(" + ");
-          ruleId = vowelLabel ? `${conjunctParts} + ${vowelLabel}` : conjunctParts;
+          const baseLabel = vowelLabel
+            ? `${conjunctParts} + ${vowelLabel}`
+            : conjunctParts;
+          ruleId = carryCount > 0 ? `nyejeh · ${baseLabel}` : baseLabel;
           ruleEn = ruleId;
 
           if (!specificClusterNoteAdded) {
@@ -938,7 +1006,7 @@ function transliterateWord(word: string): {
 
       i += 1;
 
-      const coda = consumeCoda(word, i, isVowelAt);
+      const coda = consumeCoda(word, i, isVowelAt, hasNextWord);
       if (coda) {
         syllableLatin += coda.latin;
         syllableGlyph += coda.glyph;
@@ -952,7 +1020,7 @@ function transliterateWord(word: string): {
       tokens.push({ latin: syllableLatin, glyph: syllableGlyph, ruleId, ruleEn });
     } else {
       // End-of-word bare consonant(s)
-      if (cluster.length === 1 && cluster[0].id === "nga") {
+      if (carryCount === 0 && cluster.length === 1 && cluster[0].id === "nga") {
         tokens.push({
           latin: "ng",
           glyph: UNICODE_TENGENAN.cecek,
@@ -961,7 +1029,7 @@ function transliterateWord(word: string): {
         });
         notesId.add("Akhiran -ng di ujung kata ditulis dengan cecek.");
         notesEn.add("Word-final -ng is written with cecek.");
-      } else if (cluster.length === 1 && cluster[0].id === "ra") {
+      } else if (carryCount === 0 && cluster.length === 1 && cluster[0].id === "ra") {
         tokens.push({
           latin: "r",
           glyph: UNICODE_TENGENAN.surang,
@@ -970,7 +1038,7 @@ function transliterateWord(word: string): {
         });
         notesId.add("Konsonan mati -r ditulis dengan surang.");
         notesEn.add("Silent -r is written with surang.");
-      } else if (cluster.length === 1 && cluster[0].id === "ha") {
+      } else if (carryCount === 0 && cluster.length === 1 && cluster[0].id === "ha") {
         tokens.push({
           latin: "h",
           glyph: UNICODE_TENGENAN.bisah,
@@ -979,6 +1047,9 @@ function transliterateWord(word: string): {
         });
         notesId.add("Akhiran -h di ujung kata ditulis dengan bisah.");
         notesEn.add("Word-final -h is written with bisah.");
+      } else if (hasNextWord) {
+        // Nyejeh rule: carry closing consonant(s) into the next word instead of adeg-adeg
+        trailingCarry = cluster;
       } else {
         const bareLatin = cluster.map((c) => c.latin).join("");
         const bareGlyph = `${cluster
@@ -996,13 +1067,14 @@ function transliterateWord(word: string): {
     }
   }
 
-  return { tokens, notesId, notesEn };
+  return { tokens, notesId, notesEn, trailingCarry };
 }
 
 function consumeCoda(
   word: string,
   index: number,
   isVowelAt: (idx: number) => boolean,
+  hasNextWord: boolean,
 ): {
   latin: string;
   glyph: string;
@@ -1051,6 +1123,12 @@ function consumeCoda(
       noteId: "Akhiran -h di ujung kata ditulis dengan bisah.",
       noteEn: "Word-final -h is written with bisah.",
     };
+  }
+
+  // In nyejeh style, never emit adeg-adeg when another word follows;
+  // let the consonant loop collect it and carry it into the next word.
+  if (hasNextWord) {
+    return null;
   }
 
   // Word-final 'ny' -> nya + adeg-adeg
@@ -1103,26 +1181,75 @@ export function transliterateLatinToBalinese(rawInput: string): TransliterationR
     };
   }
 
-  const words = trimmed.split(" ").filter(Boolean);
+  const rawPieces = trimmed.match(/[.,]|[^.,\s]+/g) ?? [];
+  type InputSegment =
+    | { kind: "word"; value: string }
+    | { kind: "comma" }
+    | { kind: "period" };
+
+  const segments: InputSegment[] = [];
+  let hasAdaptedLetter = false;
+  let wordCount = 0;
+
+  for (const piece of rawPieces) {
+    if (piece === ",") {
+      segments.push({ kind: "comma" });
+    } else if (piece === ".") {
+      segments.push({ kind: "period" });
+    } else {
+      const { normalized, adapted } = normalizeWordChars(piece);
+      if (adapted) hasAdaptedLetter = true;
+      if (normalized) {
+        segments.push({ kind: "word", value: normalized });
+        wordCount += 1;
+      }
+    }
+  }
+
   const allTokens: TransliterationToken[] = [];
   const allNotesId = new Set<string>();
   const allNotesEn = new Set<string>();
-  let hasAdaptedLetter = false;
+  let carry: ConsonantUnit[] = [];
 
-  words.forEach((word, wIdx) => {
-    const { normalized, adapted } = normalizeWordChars(word);
-    if (adapted) hasAdaptedLetter = true;
-    if (!normalized) return;
-
-    if (allTokens.length > 0 && wIdx > 0) {
-      allTokens.push({ latin: " ", glyph: " ", isSpace: true });
+  segments.forEach((segment, idx) => {
+    if (segment.kind === "comma") {
+      carry = [];
+      allTokens.push({
+        latin: ",",
+        glyph: UNICODE_PUNCTUATION.carikSiki,
+        ruleId: "carik siki (,)",
+        ruleEn: "carik siki (,)",
+      });
+      allNotesId.add("Tanda koma (,) ditulis memakai carik siki (᭞).");
+      allNotesEn.add("Commas (,) are written with carik siki (᭞).");
+      return;
     }
 
-    const res = transliterateWord(normalized);
+    if (segment.kind === "period") {
+      carry = [];
+      allTokens.push({
+        latin: ".",
+        glyph: UNICODE_PUNCTUATION.carikKalih,
+        ruleId: "carik kalih (.)",
+        ruleEn: "carik kalih (.)",
+      });
+      allNotesId.add("Tanda titik (.) ditulis memakai carik kalih (᭟).");
+      allNotesEn.add("Periods (.) are written with carik kalih (᭟).");
+      return;
+    }
+
+    const hasNextWord = segments[idx + 1]?.kind === "word";
+    const res = transliterateWord(segment.value, carry, hasNextWord);
     allTokens.push(...res.tokens);
+    carry = res.trailingCarry;
     res.notesId.forEach((n) => allNotesId.add(n));
     res.notesEn.forEach((n) => allNotesEn.add(n));
   });
+
+  if (wordCount > 1) {
+    allNotesId.add(NYEJEH_NOTE_ID);
+    allNotesEn.add(NYEJEH_NOTE_EN);
+  }
 
   if (hasAdaptedLetter) {
     allNotesId.add("Huruf serapan (f/v, q, x, z) disesuaikan ke bunyi terdekat yang ada (p, k, ks, j).");

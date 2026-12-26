@@ -126,9 +126,10 @@ describe("transliterateLatinToBalinese", () => {
     expect(transliterateLatinToBalinese("Lega").balineseText).toBe("ᬍᬕ");
   });
 
-  it("preserves spaces for multi-word phrases and adapts loan letters", () => {
+  it("preserves spaceless nyejeh style for multi-word phrases and adapts loan letters", () => {
     const multi = transliterateLatinToBalinese("Putu Ayu");
-    expect(multi.balineseText).toBe("ᬧᬸᬢᬸ ᬳᬬᬸ");
+    expect(multi.balineseText).toBe("ᬧᬸᬢᬸᬳᬬᬸ");
+    expect(multi.balineseText.includes(" ")).toBe(false);
 
     const adapted = transliterateLatinToBalinese("Fani");
     expect(adapted.hasAdaptedLetter).toBe(true);
@@ -150,7 +151,7 @@ describe("transliterateLatinToBalinese", () => {
     expect(transliterateLatinToBalinese("Bangku").balineseText).toBe("ᬩᬗ᭄ᬓᬸ");
     expect(transliterateLatinToBalinese("Bangli").balineseText).toBe("ᬩᬗ᭄ᬮᬶ");
     expect(transliterateLatinToBalinese("Klungkung").balineseText).toBe("ᬓ᭄ᬮᬸᬗ᭄ᬓᬸᬂ");
-    expect(transliterateLatinToBalinese("Agung Lingga").balineseText).toBe("ᬳᬕᬸᬂ ᬮᬶᬗ᭄ᬕ");
+    expect(transliterateLatinToBalinese("Agung Lingga").balineseText).toBe("ᬳᬕᬸᬂᬮᬶᬗ᭄ᬕ");
   });
 
   it("uses ha + conjunct (never bisah) for mid-word -h- and bisah only at word end", () => {
@@ -179,9 +180,51 @@ describe("transliterateLatinToBalinese", () => {
     const fullName = "I Gusti Ngurah Made Surya Wijaya Putra";
     const res = transliterateLatinToBalinese(fullName);
     expect(res.input).toBe(fullName);
-    expect(res.balineseText.split(" ").length).toBe(7);
+    expect(res.balineseText.includes(" ")).toBe(false);
 
     const overLimit = "I Gusti Ngurah Made Surya Wijaya Putra Kertanegara";
     expect(transliterateLatinToBalinese(overLimit).input.length).toBe(48);
+  });
+
+  it("writes multi-word names in traditional nyejeh style without mid-phrase adeg-adeg", () => {
+    const cases: Array<[string, string]> = [
+      ["Nyoman Putu", "ᬜᭀᬫᬦ᭄ᬧᬸᬢᬸ"],
+      ["Ketut Made", "ᬓᭂᬢᬸᬢ᭄ᬫᬤᬾ"],
+      ["Ketut Ayu", "ᬓᭂᬢᬸᬢ᭄ᬳᬬᬸ"],
+      ["Anak Agung", "ᬳᬦᬓ᭄ᬳᬕᬸᬂ"],
+      ["Wayan Pratama", "ᬯᬬᬦ᭄ᬧ᭄ᬭᬢᬫ"],
+      ["Wayan Rega", "ᬯᬬᬦᬺᬕ"],
+      ["Ni Putu Citta Nirima Praban", "ᬦᬶᬧᬸᬢᬸᬘᬶᬢ᭄ᬢᬦᬶᬭᬶᬫᬧ᭄ᬭᬩᬦ᭄"],
+      ["Ngurah Made", "ᬗᬸᬭᬄᬫᬤᬾ"],
+      ["Pasar Badung", "ᬧᬲᬃᬩᬤᬸᬂ"],
+    ];
+
+    for (const [input, expected] of cases) {
+      const res = transliterateLatinToBalinese(input);
+      expect(res.balineseText).toBe(expected);
+      expect(res.balineseText.includes(" ")).toBe(false);
+
+      // No non-final token may end with a bare adeg-adeg (U+1B44)
+      for (let i = 0; i < res.tokens.length - 1; i++) {
+        expect(res.tokens[i].glyph.endsWith("\u1B44")).toBe(false);
+      }
+    }
+  });
+
+  it("converts commas to carik siki (᭞) and periods to carik kalih (᭟) while closing preceding consonants", () => {
+    const cases: Array<[string, string]> = [
+      ["Putu.", "ᬧᬸᬢᬸ᭟"],
+      ["Putu, Made.", "ᬧᬸᬢᬸ᭞ᬫᬤᬾ᭟"],
+      ["Nyoman, Putu.", "ᬜᭀᬫᬦ᭄᭞ᬧᬸᬢᬸ᭟"],
+      ["Ketut, Ayu.", "ᬓᭂᬢᬸᬢ᭄᭞ᬳᬬᬸ᭟"],
+      ["Anak Agung, Ngurah.", "ᬳᬦᬓ᭄ᬳᬕᬸᬂ᭞ᬗᬸᬭᬄ᭟"],
+      ["Ni Putu Citta Nirima Praban.", "ᬦᬶᬧᬸᬢᬸᬘᬶᬢ᭄ᬢᬦᬶᬭᬶᬫᬧ᭄ᬭᬩᬦ᭄᭟"],
+    ];
+
+    for (const [input, expected] of cases) {
+      const res = transliterateLatinToBalinese(input);
+      expect(res.balineseText).toBe(expected);
+      expect(res.balineseText.includes(" ")).toBe(false);
+    }
   });
 });
