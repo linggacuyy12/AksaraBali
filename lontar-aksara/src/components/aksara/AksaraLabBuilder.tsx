@@ -170,6 +170,7 @@ export function AksaraLabBuilder({
                       onClick={() => {
                         setActiveIndex(idx);
                         setAddBlockedMsg(null);
+                        setTransientNotice(null);
                       }}
                       className="min-h-11 px-3 py-2 flex items-center gap-2.5 cursor-pointer"
                     >

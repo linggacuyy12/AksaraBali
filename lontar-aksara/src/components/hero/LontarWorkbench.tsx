@@ -189,8 +189,12 @@ const BoardGlyphTile = memo(function BoardGlyphTile({
       aria-pressed={selected}
       aria-label={`${tile.label}, ${categoryText}`}
       onClick={() => onToggle(tile.id)}
-      onPointerEnter={() => onActive(tile.id)}
-      onPointerLeave={() => onActive(null)}
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") onActive(tile.id);
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType === "mouse") onActive(null);
+      }}
       onFocus={() => onActive(tile.id)}
       onBlur={() => onActive(null)}
       style={style}

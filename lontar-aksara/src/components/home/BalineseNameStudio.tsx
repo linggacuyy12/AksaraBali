@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Copy, Download, RotateCcw } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import {
@@ -230,6 +230,15 @@ export function BalineseNameStudio() {
   const [nameInput, setNameInput] = useState("Putu");
   const [themeId, setThemeId] = useState<CardThemeId>("ornamen");
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const result = useMemo(() => transliterateLatinToBalinese(nameInput), [nameInput]);
   const activeTheme =
@@ -254,7 +263,13 @@ export function BalineseNameStudio() {
       document.body.removeChild(textarea);
     }
     setCopied(true);
-    window.setTimeout(() => setCopied(false), 2000);
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopied(false);
+      copyTimerRef.current = null;
+    }, 2000);
   };
 
   const handleDownload = async () => {

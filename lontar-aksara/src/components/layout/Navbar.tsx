@@ -6,6 +6,7 @@ import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { useLanguage } from "@/context/LanguageContext";
 import { useLearning } from "@/context/LearningContext";
 import { useTheme } from "@/context/ThemeContext";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
@@ -13,9 +14,19 @@ export function Navbar() {
   const { completedChapters, isExamActive } = useLearning();
   const { theme } = useTheme();
   const location = useLocation();
+  const isDesktopNav = useMediaQuery("(min-width: 1024px)");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [prevNavKey, setPrevNavKey] = useState(`${location.pathname}:${isDesktopNav}`);
   const [scrollY, setScrollY] = useState(0);
   const [activeSection, setActiveSection] = useState<string | null>(null);
+
+  const navKey = `${location.pathname}:${isDesktopNav}`;
+  if (navKey !== prevNavKey) {
+    setPrevNavKey(navKey);
+    if (mobileMenuOpen) {
+      setMobileMenuOpen(false);
+    }
+  }
 
   const isLabActive = location.pathname === "/lab";
   const isExamRoute = location.pathname === "/ujian";
@@ -98,7 +109,12 @@ export function Navbar() {
       <div className="max-w-7xl mx-auto nv-safe-x h-[var(--nv-nav-h)] flex items-center justify-between gap-2 sm:gap-4">
         <Link
           to="/"
-          onClick={() => setMobileMenuOpen(false)}
+          onClick={() => {
+            setMobileMenuOpen(false);
+            if (location.pathname === "/") {
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+          }}
           className="flex items-center gap-2 sm:gap-2.5 text-chalk hover:text-champagne transition-colors shrink-0"
         >
           <img

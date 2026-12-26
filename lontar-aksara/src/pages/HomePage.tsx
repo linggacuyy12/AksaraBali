@@ -28,7 +28,7 @@ export function HomePage() {
         document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth" });
       });
     }
-  }, [location.state, location.hash]);
+  }, [location.key, location.state, location.hash]);
 
   const scrollToLontar = () => {
     document.getElementById("peta-lontar")?.scrollIntoView({ behavior: "smooth" });

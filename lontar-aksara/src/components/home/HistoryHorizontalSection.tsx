@@ -372,8 +372,13 @@ function MobileHorizontalTrack({ history, language }: RunwayProps) {
     const target = cards[bounded];
     if (!target) return;
 
+    const targetLeft =
+      target.getBoundingClientRect().left -
+      track.getBoundingClientRect().left +
+      track.scrollLeft;
+
     track.scrollTo({
-      left: target.offsetLeft - track.offsetLeft,
+      left: targetLeft,
       behavior: "smooth",
     });
     setActiveIndex(bounded);
@@ -381,6 +386,8 @@ function MobileHorizontalTrack({ history, language }: RunwayProps) {
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.pointerType !== "mouse" || !trackRef.current) return;
+    trackRef.current.style.scrollBehavior = "auto";
+    trackRef.current.style.scrollSnapType = "none";
     dragRef.current = {
       active: true,
       startX: event.clientX,
@@ -395,6 +402,10 @@ function MobileHorizontalTrack({ history, language }: RunwayProps) {
   };
 
   const handlePointerUp = () => {
+    if (trackRef.current) {
+      trackRef.current.style.scrollBehavior = "";
+      trackRef.current.style.scrollSnapType = "";
+    }
     dragRef.current.active = false;
   };
 

@@ -127,11 +127,11 @@ export function QuizSummary({ questions, records, onRetake }: QuizSummaryProps) 
                     </div>
                     <div className="h-2 w-full bg-obsidian border border-line rounded-full overflow-hidden">
                       <div
-                        className="h-full transition-all duration-500"
-                        style={{
-                          width: `${pct}%`,
-                          backgroundColor: isMastered ? "#7AD4A6" : "#F05237",
-                        }}
+                        className={cn(
+                          "h-full transition-[width] duration-500",
+                          isMastered ? "bg-sage-light" : "bg-rust-light",
+                        )}
+                        style={{ width: `${pct}%` }}
                       />
                     </div>
                   </div>

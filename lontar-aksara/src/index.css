@@ -610,6 +610,7 @@ html[data-splash="on"] [data-nav-wordmark] {
   to {
     opacity: 0;
     visibility: hidden;
+    pointer-events: none;
   }
 }
 
