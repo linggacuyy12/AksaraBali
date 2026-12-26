@@ -243,12 +243,16 @@ export function LontarSunbeam({ reduceMotion, finePointer, lit, theme }: LontarS
       let frame = 0;
       let visible = true;
       let last = performance.now();
+      let lastDraw = 0;
       let time = 0;
       let openedAt: number | null = null;
       let stale = false;
 
       const resize = () => {
-        const scale = Math.min(window.devicePixelRatio || 1, 1.5) * SHADER_MOTION.resolution;
+        const isTouch = !flagsRef.current.finePointer;
+        const maxDpr = isTouch ? 1.25 : 1.5;
+        const resScale = isTouch ? 0.52 : SHADER_MOTION.resolution;
+        const scale = Math.min(window.devicePixelRatio || 1, maxDpr) * resScale;
         const width = Math.max(1, Math.round(canvas.clientWidth * scale));
         const height = Math.max(1, Math.round(canvas.clientHeight * scale));
         if (canvas.width !== width || canvas.height !== height) {
@@ -299,6 +303,11 @@ export function LontarSunbeam({ reduceMotion, finePointer, lit, theme }: LontarS
       };
 
       const loop = (now: number) => {
+        if (!flagsRef.current.finePointer && now - lastDraw < 32) {
+          frame = requestAnimationFrame(loop);
+          return;
+        }
+        lastDraw = now;
         draw(now);
         frame = requestAnimationFrame(loop);
       };

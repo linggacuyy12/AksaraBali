@@ -10,6 +10,7 @@ import {
 } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { assetUrl } from "@/lib/assets";
 import { cn } from "@/lib/utils";
 import type { CurriculumContent, HistoryEra, Language } from "@/types/curriculum";
 
@@ -44,11 +45,12 @@ function EraCard({ era, history, totalEras, variant }: EraCardProps) {
         )}
       >
         <img
-          src={era.image}
+          src={assetUrl(era.image)}
           alt={era.imageAlt}
           width={640}
           height={480}
           loading="lazy"
+          decoding="async"
           draggable={false}
           className="editorial-photo w-full h-full object-cover"
         />

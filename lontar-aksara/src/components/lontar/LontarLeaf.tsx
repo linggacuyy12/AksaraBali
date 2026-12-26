@@ -8,6 +8,7 @@ import {
 import {
   motion,
   useAnimationFrame,
+  useInView,
   useMotionTemplate,
   useMotionValue,
   useReducedMotion,
@@ -62,6 +63,7 @@ export function LontarLeaf({
   const { language, content } = useLanguage();
   const shouldReduceMotion = useReducedMotion();
   const leafRef = useRef<HTMLDivElement | null>(null);
+  const isInView = useInView(leafRef, { margin: "120px 0px" });
   const dragStartRef = useRef<{ x: number; y: number } | null>(null);
   const didDragRef = useRef(false);
   const [isDragging, setIsDragging] = useState(false);
@@ -83,7 +85,7 @@ export function LontarLeaf({
   const ambientRotateY = useMotionValue(0);
 
   useAnimationFrame((time) => {
-    if (shouldReduceMotion) return;
+    if (shouldReduceMotion || !isInView) return;
     const t = time / 1000;
     const phase = index * 0.9;
     const primary = Math.sin(t * 1.15 + phase);

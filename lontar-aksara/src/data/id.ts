@@ -195,7 +195,7 @@ export const idContent: CurriculumContent = {
         keyArtifact: "Stupika Tanah Liat Pejeng, Gianyar",
         significance:
           "Menjadi bukti awal bahwa masyarakat Bali sudah mengenal tradisi tulis sejak abad ke-8 Masehi.",
-        image: "/images/history/01-stupika-pejeng.jpg",
+        image: "/images/history/01-stupika-pejeng.webp",
         imageAlt: "Cetakan tanah liat stupika kuno Pejeng abad ke-8",
         credit: "Ilustrasi arsip · Navaksara",
       },
@@ -209,7 +209,7 @@ export const idContent: CurriculumContent = {
         keyArtifact: "Prasasti Sukawana A I (882 M) & Blanjong (913/914 M)",
         significance:
           "Menunjukkan bahwa sejak awal masyarakat Bali sudah terbiasa memakai lebih dari satu bahasa dan aksara.",
-        image: "/images/history/02-prasasti-blanjong.jpg",
+        image: "/images/history/02-prasasti-blanjong.webp",
         imageAlt: "Tugu batu prasasti kuno gaya Blanjong di Sanur",
         credit: "Ilustrasi arsip · Navaksara",
       },
@@ -223,7 +223,7 @@ export const idContent: CurriculumContent = {
         keyArtifact: "Naskah Daun Lontar & Pisau Pengrupak",
         significance:
           "Bentuk lengkung khas Aksara Bali lahir langsung dari cara menulis di daun lontar.",
-        image: "/images/history/03-lontar-pengrupak.jpg",
+        image: "/images/history/03-lontar-pengrupak.webp",
         imageAlt: "Naskah daun lontar dan pisau pengrupak di atas meja kayu",
         credit: "Ilustrasi arsip · Navaksara",
       },
@@ -237,7 +237,7 @@ export const idContent: CurriculumContent = {
         keyArtifact: "Kamus Van der Tuuk (1897) & Gedong Kirtya (1928)",
         significance:
           "Membantu menyelamatkan ribuan naskah klasik ketika huruf Latin mulai makin sering dipakai.",
-        image: "/images/history/04-gedong-kirtya.jpg",
+        image: "/images/history/04-gedong-kirtya.webp",
         imageAlt: "Rak arsip cakepan lontar di ruang baca heritage Bali",
         credit: "Ilustrasi arsip · Navaksara",
       },
@@ -251,7 +251,7 @@ export const idContent: CurriculumContent = {
         keyArtifact: "Unicode 5.0 (2006) & Pergub Bali No. 80/2018",
         significance:
           "Sekarang Aksara Bali bisa diketik di ponsel dan komputer sekaligus tetap terbaca di ruang publik.",
-        image: "/images/history/05-ruang-publik-digital.jpg",
+        image: "/images/history/05-ruang-publik-digital.webp",
         imageAlt: "Plakat nama jalan berarsitektur batu Bali masa kini",
         credit: "Ilustrasi arsip · Navaksara",
       },

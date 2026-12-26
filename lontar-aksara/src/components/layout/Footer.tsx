@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useLanguage } from "@/context/LanguageContext";
 import { useLearning } from "@/context/LearningContext";
 import { useTheme } from "@/context/ThemeContext";
+import { assetUrl } from "@/lib/assets";
 
 export function Footer() {
   const { language, content } = useLanguage();
@@ -19,14 +20,16 @@ export function Footer() {
         <div className="space-y-3">
           <div className="flex items-center gap-2.5">
             <img
-              src={
+              src={assetUrl(
                 theme === "dark"
-                  ? "/images/logo-mark.png"
-                  : "/images/logo-mark-light.png"
-              }
+                  ? "/images/logo-mark.webp"
+                  : "/images/logo-mark-light.webp",
+              )}
               alt=""
               width={28}
               height={28}
+              loading="lazy"
+              decoding="async"
               className="w-7 h-7 object-contain shrink-0"
             />
             <span className="font-display text-2xl text-chalk leading-none">

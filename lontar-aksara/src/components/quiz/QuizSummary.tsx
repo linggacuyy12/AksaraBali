@@ -77,7 +77,7 @@ export function QuizSummary({ questions, records, onRetake }: QuizSummaryProps) 
         </div>
       </section>
 
-      {/* 4 Diagnostic Category Cards */}
+      {/* 3 Diagnostic Category Cards */}
       <section aria-labelledby="diagnostic-breakdown-heading">
         <h3
           id="diagnostic-breakdown-heading"

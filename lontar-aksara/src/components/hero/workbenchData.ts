@@ -41,7 +41,7 @@ export const WORKBENCH_CATEGORY_LABEL: Record<
 
 /**
  * 8 interactive script specimen tiles arranged cleanly around the central
- * Pis Bolong coin of /images/hero-lontar.jpg so the coin stays unobstructed.
+ * Pis Bolong coin of /images/hero-lontar.webp so the coin stays unobstructed.
  */
 export const WORKBENCH_TILES: WorkbenchTile[] = [
   {

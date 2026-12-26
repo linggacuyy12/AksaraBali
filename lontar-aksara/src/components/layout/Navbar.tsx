@@ -7,6 +7,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { useLearning } from "@/context/LearningContext";
 import { useTheme } from "@/context/ThemeContext";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { assetUrl } from "@/lib/assets";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
@@ -115,14 +116,15 @@ export function Navbar() {
           className="flex items-center gap-2 sm:gap-2.5 text-chalk hover:text-champagne transition-colors shrink-0"
         >
           <img
-            src={
+            src={assetUrl(
               theme === "dark"
-                ? "/images/logo-mark.png"
-                : "/images/logo-mark-light.png"
-            }
+                ? "/images/logo-mark.webp"
+                : "/images/logo-mark-light.webp",
+            )}
             alt=""
             width={32}
             height={32}
+            decoding="async"
             className="w-6 h-6 min-[360px]:w-7 min-[360px]:h-7 sm:w-8 sm:h-8 object-contain shrink-0"
           />
           <span

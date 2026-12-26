@@ -589,7 +589,7 @@ export function composeWord(syllables: SyllableInput[]): ComposedWordResult {
 
 /* ---------- Latin → Balinese Name & Phrase Transliterator ---------- */
 
-export const MAX_TRANSLITERATION_LENGTH = 28;
+export const MAX_TRANSLITERATION_LENGTH = 48;
 
 export interface TransliterationToken {
   latin: string;

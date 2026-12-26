@@ -1,6 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, Copy, Download, RotateCcw } from "lucide-react";
+import { Check, Copy, Download, RotateCcw, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { assetUrl } from "@/lib/assets";
+import {
+  canvasToPngBlob,
+  countBalineseVisualUnits,
+  exportPngCard,
+  findInkBounds,
+  wrapBalancedLines,
+  type InkBounds,
+} from "@/lib/cardExport";
 import {
   MAX_TRANSLITERATION_LENGTH,
   transliterateLatinToBalinese,
@@ -56,13 +65,79 @@ const CARD_THEMES: CardThemeConfig[] = [
 
 const NAME_PRESETS = ["Putu", "Made", "Nyoman", "Ketut", "Lingga", "Ayu", "Rahajeng"];
 
+const imageCache = new Map<string, Promise<HTMLImageElement | null>>();
+
 function loadImage(src: string): Promise<HTMLImageElement | null> {
-  return new Promise((resolve) => {
+  const cached = imageCache.get(src);
+  if (cached) return cached;
+
+  const promise = new Promise<HTMLImageElement | null>((resolve) => {
     const img = new Image();
+    if (/^https?:\/\//i.test(src)) {
+      img.crossOrigin = "anonymous";
+    }
     img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
+    img.onerror = () => {
+      imageCache.delete(src);
+      resolve(null);
+    };
     img.src = src;
   });
+
+  imageCache.set(src, promise);
+  return promise;
+}
+
+function warmCardAssets(themeId: CardThemeId) {
+  const logoSrc = assetUrl(
+    themeId === "ornamen"
+      ? "/images/logo-mark.webp"
+      : "/images/logo-mark-light.webp",
+  );
+  void loadImage(logoSrc);
+  if (themeId === "ornamen") {
+    void loadImage(assetUrl("/images/kartu-ornamen-bali.webp"));
+  }
+}
+
+function renderBalineseLineToScratch(
+  text: string,
+  fontSize: number,
+  color: string,
+): { canvas: HTMLCanvasElement; bounds: InkBounds } | null {
+  try {
+    const scratch = document.createElement("canvas");
+    const scratchWidth = Math.max(
+      1600,
+      Math.min(4096, Math.ceil(text.length * fontSize * 1.15) + 320),
+    );
+    const scratchHeight = Math.ceil(fontSize * 3.2);
+    scratch.width = scratchWidth;
+    scratch.height = scratchHeight;
+
+    const sctx = scratch.getContext("2d");
+    if (!sctx) return null;
+
+    // Always draw left-aligned with no maxWidth to avoid Safari/WebKit's
+    // Canvas2D bug where `textAlign = "center"` shifts Balinese script right.
+    sctx.textAlign = "left";
+    sctx.textBaseline = "alphabetic";
+    sctx.fillStyle = color;
+    sctx.font = `600 ${fontSize}px "Noto Sans Balinese Local", "Noto Sans Balinese", sans-serif`;
+    sctx.fillText(text, 120, Math.round(scratchHeight * 0.56));
+
+    const imageData = sctx.getImageData(0, 0, scratchWidth, scratchHeight);
+    const bounds = findInkBounds(
+      imageData.data,
+      scratchWidth,
+      scratchHeight,
+    );
+    if (!bounds) return null;
+
+    return { canvas: scratch, bounds };
+  } catch {
+    return null;
+  }
 }
 
 function drawCardCanvas(
@@ -83,7 +158,7 @@ function drawCardCanvas(
   canvas.height = h;
 
   const isOrnamen = themeId === "ornamen";
-  const sidePad = isOrnamen ? 248 : 96;
+  const sidePad = isOrnamen ? 264 : 96;
   const maxWidth = w - sidePad * 2;
 
   // Background by theme
@@ -162,23 +237,166 @@ function drawCardCanvas(
   ctx.textAlign = "right";
   ctx.fillText("WARISAN BALI", w - sidePad, 96);
 
-  // Auto-scale Balinese script with generous clearance for deep descenders (gantungan/guwung)
-  ctx.textAlign = "center";
-  ctx.fillStyle = primaryColor;
-  let scriptSize = isOrnamen ? 92 : 108;
-  ctx.font = `600 ${scriptSize}px "Noto Sans Balinese Local", "Noto Sans Balinese", sans-serif`;
-  while (ctx.measureText(balineseText).width > maxWidth && scriptSize > 44) {
-    scriptSize -= 6;
-    ctx.font = `600 ${scriptSize}px "Noto Sans Balinese Local", "Noto Sans Balinese", sans-serif`;
+  // Render Balinese script via untainted scratch canvas + exact ink bounds
+  // so WebKit/iOS Safari centers and wraps glyphs accurately inside safe bounds.
+  const boxTop = 142;
+  const boxBottom = 386;
+  const boxH = boxBottom - boxTop;
+  const boxCenterY = (boxTop + boxBottom) / 2;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+
+  const singleBaseSize = isOrnamen ? 96 : 108;
+  const single = renderBalineseLineToScratch(
+    balineseText,
+    singleBaseSize,
+    primaryColor,
+  );
+
+  if (single) {
+    let drewTwoLines = false;
+    if (single.bounds.inkWidth > maxWidth * 1.2 && balineseText.includes(" ")) {
+      const targetUnits = Math.max(
+        1,
+        Math.ceil(countBalineseVisualUnits(balineseText) / 2),
+      );
+      const wrapped = wrapBalancedLines(
+        balineseText,
+        targetUnits,
+        countBalineseVisualUnits,
+      );
+      if (wrapped.length === 2) {
+        const twoLineSize = isOrnamen ? 78 : 88;
+        const line1 = renderBalineseLineToScratch(
+          wrapped[0],
+          twoLineSize,
+          primaryColor,
+        );
+        const line2 = renderBalineseLineToScratch(
+          wrapped[1],
+          twoLineSize,
+          primaryColor,
+        );
+        if (line1 && line2) {
+          const gap = 22;
+          const combinedW = Math.max(
+            line1.bounds.inkWidth,
+            line2.bounds.inkWidth,
+          );
+          const combinedH =
+            line1.bounds.inkHeight + gap + line2.bounds.inkHeight;
+          const scale = Math.min(1, maxWidth / combinedW, boxH / combinedH);
+          const startY = boxCenterY - (combinedH * scale) / 2;
+
+          ctx.drawImage(
+            line1.canvas,
+            line1.bounds.minX,
+            line1.bounds.minY,
+            line1.bounds.inkWidth,
+            line1.bounds.inkHeight,
+            w / 2 - (line1.bounds.inkWidth * scale) / 2,
+            startY,
+            line1.bounds.inkWidth * scale,
+            line1.bounds.inkHeight * scale,
+          );
+          ctx.drawImage(
+            line2.canvas,
+            line2.bounds.minX,
+            line2.bounds.minY,
+            line2.bounds.inkWidth,
+            line2.bounds.inkHeight,
+            w / 2 - (line2.bounds.inkWidth * scale) / 2,
+            startY + (line1.bounds.inkHeight + gap) * scale,
+            line2.bounds.inkWidth * scale,
+            line2.bounds.inkHeight * scale,
+          );
+          drewTwoLines = true;
+        }
+      }
+    }
+
+    if (!drewTwoLines) {
+      const scale = Math.min(
+        1,
+        maxWidth / single.bounds.inkWidth,
+        boxH / single.bounds.inkHeight,
+      );
+      const drawW = single.bounds.inkWidth * scale;
+      const drawH = single.bounds.inkHeight * scale;
+      ctx.drawImage(
+        single.canvas,
+        single.bounds.minX,
+        single.bounds.minY,
+        single.bounds.inkWidth,
+        single.bounds.inkHeight,
+        w / 2 - drawW / 2,
+        boxCenterY - drawH / 2,
+        drawW,
+        drawH,
+      );
+    }
+  } else {
+    ctx.textAlign = "center";
+    ctx.fillStyle = primaryColor;
+    ctx.font = `600 ${isOrnamen ? 64 : 76}px "Noto Sans Balinese Local", "Noto Sans Balinese", sans-serif`;
+    ctx.fillText(balineseText, w / 2, h * 0.37, maxWidth);
   }
-  ctx.fillText(balineseText, w / 2, h * 0.37, maxWidth);
 
   // Latin uppercase subtitle placed well below Balinese descenders
+  ctx.textAlign = "center";
   ctx.fillStyle = accentColor;
-  ctx.font = isOrnamen
-    ? '600 23px "IBM Plex Mono", monospace'
-    : '600 28px "IBM Plex Mono", monospace';
-  ctx.fillText(latinDisplay.toUpperCase(), w / 2, h * 0.695, maxWidth);
+  const upperLatin = latinDisplay.toUpperCase();
+  const setLatinFont = (size: number) => {
+    ctx.font = `600 ${size}px "IBM Plex Mono", monospace`;
+  };
+  let latinSize = isOrnamen ? 23 : 28;
+  const latinSingleLineMin = isOrnamen ? 17 : 20;
+  setLatinFont(latinSize);
+
+  while (
+    ctx.measureText(upperLatin).width > maxWidth &&
+    latinSize > latinSingleLineMin
+  ) {
+    latinSize -= 2;
+    setLatinFont(latinSize);
+  }
+
+  let latinLines: string[] = [upperLatin];
+  if (ctx.measureText(upperLatin).width > maxWidth && upperLatin.includes(" ")) {
+    const latinTwoLineMin = isOrnamen ? 15 : 18;
+    latinLines = wrapBalancedLines(upperLatin, maxWidth, (s) =>
+      ctx.measureText(s).width,
+    );
+    while (
+      latinLines.some((line) => ctx.measureText(line).width > maxWidth) &&
+      latinSize > latinTwoLineMin
+    ) {
+      latinSize -= 1;
+      setLatinFont(latinSize);
+      latinLines = wrapBalancedLines(upperLatin, maxWidth, (s) =>
+        ctx.measureText(s).width,
+      );
+    }
+  }
+
+  if (latinLines.length === 1) {
+    ctx.fillText(latinLines[0], w / 2, h * 0.695, maxWidth);
+  } else {
+    const latinLineHeight = latinSize * 1.35;
+    const latinCenterY = h * 0.695;
+    ctx.fillText(
+      latinLines[0],
+      w / 2,
+      latinCenterY - latinLineHeight * 0.48,
+      maxWidth,
+    );
+    ctx.fillText(
+      latinLines[1],
+      w / 2,
+      latinCenterY + latinLineHeight * 0.52,
+      maxWidth,
+    );
+  }
 
   // Divider line near bottom
   ctx.strokeStyle = dividerColor;
@@ -230,15 +448,48 @@ export function BalineseNameStudio() {
   const [nameInput, setNameInput] = useState("Putu");
   const [themeId, setThemeId] = useState<CardThemeId>("ornamen");
   const [copied, setCopied] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const [exportStatus, setExportStatus] = useState<
+    "idle" | "downloaded" | "shared" | "manual-preview"
+  >("idle");
+  const [previewCard, setPreviewCard] = useState<{
+    url: string;
+    filename: string;
+  } | null>(null);
+  const [saveModalOpen, setSaveModalOpen] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
+  const previewUrlRef = useRef<string | null>(null);
 
   useEffect(() => {
     return () => {
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current);
       }
+      if (previewUrlRef.current) {
+        URL.revokeObjectURL(previewUrlRef.current);
+        previewUrlRef.current = null;
+      }
     };
   }, []);
+
+  useEffect(() => {
+    if (!saveModalOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setSaveModalOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [saveModalOpen]);
+
+  const replacePreviewCard = (url: string, filename: string) => {
+    if (previewUrlRef.current && previewUrlRef.current !== url) {
+      URL.revokeObjectURL(previewUrlRef.current);
+    }
+    previewUrlRef.current = url;
+    setPreviewCard({ url, filename });
+  };
 
   const result = useMemo(() => transliterateLatinToBalinese(nameInput), [nameInput]);
   const activeTheme =
@@ -247,6 +498,9 @@ export function BalineseNameStudio() {
   const hasText = result.balineseText.trim().length > 0;
   const displayBalinese = hasText ? result.balineseText : "ᬧᬸᬢᬸ";
   const displayLatin = hasText ? result.input.trim() : "Putu";
+  const isLongBalinese =
+    displayBalinese.length > (themeId === "ornamen" ? 26 : 28);
+  const isLongLatin = displayLatin.length > 26;
 
   const handleCopy = async () => {
     if (!hasText) return;
@@ -273,37 +527,59 @@ export function BalineseNameStudio() {
   };
 
   const handleDownload = async () => {
-    if (!hasText) return;
-    if ("fonts" in document) {
-      await document.fonts.ready;
-    }
-    const logoSrc =
-      themeId === "ornamen"
-        ? "/images/logo-mark.png"
-        : "/images/logo-mark-light.png";
-    const [logoImg, ornamenBgImg] = await Promise.all([
-      loadImage(logoSrc),
-      themeId === "ornamen"
-        ? loadImage("/images/kartu-ornamen-bali.jpg")
-        : Promise.resolve(null),
-    ]);
-    const canvas = document.createElement("canvas");
-    const tagline =
-      language === "en" ? "LEARN BALINESE SCRIPT" : "PELAJARI AKSARA BALI";
-    drawCardCanvas(
-      canvas,
-      themeId,
-      result.balineseText,
-      result.input.trim(),
-      tagline,
-      logoImg,
-      ornamenBgImg,
-    );
+    if (!hasText || isExporting) return;
+    setIsExporting(true);
+    try {
+      if ("fonts" in document) {
+        await document.fonts.ready;
+      }
+      const logoSrc = assetUrl(
+        themeId === "ornamen"
+          ? "/images/logo-mark.webp"
+          : "/images/logo-mark-light.webp",
+      );
+      const [logoImg, ornamenBgImg] = await Promise.all([
+        loadImage(logoSrc),
+        themeId === "ornamen"
+          ? loadImage(assetUrl("/images/kartu-ornamen-bali.webp"))
+          : Promise.resolve(null),
+      ]);
+      const canvas = document.createElement("canvas");
+      const tagline =
+        language === "en" ? "LEARN BALINESE SCRIPT" : "PELAJARI AKSARA BALI";
+      drawCardCanvas(
+        canvas,
+        themeId,
+        result.balineseText,
+        result.input.trim(),
+        tagline,
+        logoImg,
+        ornamenBgImg,
+      );
 
-    const link = document.createElement("a");
-    link.download = `navaksara-${slugifyName(result.input)}.png`;
-    link.href = canvas.toDataURL("image/png");
-    link.click();
+      const blob = await canvasToPngBlob(canvas);
+      const filename = `navaksara-${slugifyName(result.input)}.png`;
+      const { outcome, previewUrl } = await exportPngCard({
+        blob,
+        filename,
+        title: `Navaksara · ${result.input.trim()}`,
+      });
+
+      replacePreviewCard(previewUrl, filename);
+
+      if (outcome === "manual-preview") {
+        setExportStatus("manual-preview");
+        setSaveModalOpen(true);
+      } else if (outcome === "downloaded" || outcome === "shared") {
+        setExportStatus(outcome);
+      } else {
+        setExportStatus("idle");
+      }
+    } catch {
+      setExportStatus("idle");
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   const notes = language === "en" ? result.notesEn : result.notesId;
@@ -373,7 +649,11 @@ export function BalineseNameStudio() {
                   type="text"
                   value={nameInput}
                   maxLength={MAX_TRANSLITERATION_LENGTH}
-                  onChange={(event) => setNameInput(event.target.value)}
+                  onChange={(event) => {
+                    setNameInput(event.target.value);
+                    setExportStatus("idle");
+                  }}
+                  onFocus={() => warmCardAssets(themeId)}
                   placeholder={language === "en" ? "e.g. Putu Ayu" : "mis. Putu Ayu"}
                   autoComplete="off"
                   spellCheck={false}
@@ -382,7 +662,10 @@ export function BalineseNameStudio() {
                 {nameInput.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => setNameInput("")}
+                    onClick={() => {
+                      setNameInput("");
+                      setExportStatus("idle");
+                    }}
                     aria-label={language === "en" ? "Clear input" : "Hapus teks"}
                     title={language === "en" ? "Clear" : "Hapus"}
                     className="absolute right-2 grid size-9 place-items-center rounded-[6px] text-graphite hover:text-chalk hover:bg-tint transition-colors cursor-pointer"
@@ -400,7 +683,10 @@ export function BalineseNameStudio() {
                     <button
                       key={preset}
                       type="button"
-                      onClick={() => setNameInput(preset)}
+                      onClick={() => {
+                        setNameInput(preset);
+                        setExportStatus("idle");
+                      }}
                       className={cn(
                         "min-h-10 px-3 py-2 rounded-[4px] border font-mono text-[11px] tracking-[0.06em] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne",
                         isActive
@@ -507,7 +793,11 @@ export function BalineseNameStudio() {
                       type="button"
                       role="radio"
                       aria-checked={active}
-                      onClick={() => setThemeId(theme.id)}
+                      onClick={() => {
+                        setThemeId(theme.id);
+                        setExportStatus("idle");
+                        warmCardAssets(theme.id);
+                      }}
                       className={cn(
                         "px-2 sm:px-3 py-2 sm:py-1.5 rounded-[4px] font-mono text-[10px] sm:text-[10.5px] leading-tight text-center uppercase tracking-[0.06em] sm:tracking-[0.08em] transition-colors cursor-pointer sm:whitespace-nowrap focus-visible:outline-2 focus-visible:outline-champagne",
                         active
@@ -535,9 +825,13 @@ export function BalineseNameStudio() {
               {/* Carved Balinese ornament plaque artwork (Ornamen Bali) */}
               {themeId === "ornamen" && (
                 <img
-                  src="/images/kartu-ornamen-bali.jpg"
+                  src={assetUrl("/images/kartu-ornamen-bali.webp")}
                   alt=""
                   aria-hidden="true"
+                  width={1200}
+                  height={630}
+                  loading="lazy"
+                  decoding="async"
                   className="pointer-events-none absolute inset-0 size-full object-cover"
                 />
               )}
@@ -605,14 +899,18 @@ export function BalineseNameStudio() {
                 <p
                   lang="ban"
                   className={cn(
-                    "font-balinese leading-[1.46] sm:leading-[1.58] pb-1 sm:pb-2.5 break-words max-w-full",
-                    themeId === "ornamen"
-                      ? displayBalinese.length > 14
-                        ? "text-[clamp(0.95rem,3.1vw,1.95rem)]"
-                        : "text-[clamp(1.15rem,4.1vw,2.6rem)]"
-                      : displayBalinese.length > 16
-                        ? "text-[clamp(1.15rem,3.8vw,2.65rem)]"
-                        : "text-[clamp(1.45rem,5vw,3.35rem)]",
+                    "font-balinese pb-1 sm:pb-2.5 break-words text-balance max-w-full",
+                    isLongBalinese
+                      ? themeId === "ornamen"
+                        ? "text-[clamp(0.76rem,2.35vw,1.42rem)] leading-[1.4] sm:leading-[1.5]"
+                        : "text-[clamp(0.9rem,2.85vw,1.85rem)] leading-[1.42] sm:leading-[1.52]"
+                      : themeId === "ornamen"
+                        ? displayBalinese.length > 14
+                          ? "text-[clamp(0.95rem,3.1vw,1.95rem)] leading-[1.46] sm:leading-[1.58]"
+                          : "text-[clamp(1.15rem,4.1vw,2.6rem)] leading-[1.46] sm:leading-[1.58]"
+                        : displayBalinese.length > 16
+                          ? "text-[clamp(1.15rem,3.8vw,2.65rem)] leading-[1.46] sm:leading-[1.58]"
+                          : "text-[clamp(1.45rem,5vw,3.35rem)] leading-[1.46] sm:leading-[1.58]",
                     activeTheme.scriptClass,
                   )}
                 >
@@ -620,10 +918,15 @@ export function BalineseNameStudio() {
                 </p>
                 <p
                   className={cn(
-                    "mt-2 sm:mt-6 font-mono font-semibold uppercase tracking-[0.14em] sm:tracking-[0.2em] max-w-full truncate",
+                    "font-mono font-semibold uppercase tracking-[0.14em] sm:tracking-[0.2em] max-w-full line-clamp-2 text-balance break-words leading-snug",
+                    isLongLatin ? "mt-1 sm:mt-3" : "mt-2 sm:mt-6",
                     themeId === "ornamen"
-                      ? "text-[8.5px] sm:text-[11px]"
-                      : "text-[9.5px] sm:text-[13px]",
+                      ? isLongLatin
+                        ? "text-[7.5px] sm:text-[10px]"
+                        : "text-[8.5px] sm:text-[11px]"
+                      : isLongLatin
+                        ? "text-[8.5px] sm:text-[11.5px]"
+                        : "text-[9.5px] sm:text-[13px]",
                     activeTheme.latinClass,
                   )}
                 >
@@ -644,14 +947,16 @@ export function BalineseNameStudio() {
               >
                 <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
                   <img
-                    src={
+                    src={assetUrl(
                       themeId === "ornamen"
-                        ? "/images/logo-mark.png"
-                        : "/images/logo-mark-light.png"
-                    }
+                        ? "/images/logo-mark.webp"
+                        : "/images/logo-mark-light.webp",
+                    )}
                     alt=""
                     width={20}
                     height={20}
+                    loading="lazy"
+                    decoding="async"
                     className={cn(
                       "object-contain shrink-0",
                       themeId === "ornamen" ? "size-3.5 sm:size-[18px]" : "size-4 sm:size-5",
@@ -699,12 +1004,20 @@ export function BalineseNameStudio() {
               <button
                 type="button"
                 onClick={handleDownload}
-                disabled={!hasText}
+                onPointerEnter={() => warmCardAssets(themeId)}
+                onFocus={() => warmCardAssets(themeId)}
+                disabled={!hasText || isExporting}
                 className="nv-sheen relative inline-flex h-12 flex-1 items-center justify-center gap-2 overflow-hidden rounded-[6px] bg-chalk px-5 font-mono text-[11.5px] font-semibold uppercase tracking-[0.12em] text-obsidian hover:bg-champagne transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
               >
                 <Download className="size-4" aria-hidden="true" />
                 <span>
-                  {language === "en" ? "Download Card (PNG)" : "Unduh Kartu (PNG)"}
+                  {isExporting
+                    ? language === "en"
+                      ? "Preparing..."
+                      : "Menyiapkan..."
+                    : language === "en"
+                      ? "Download Card (PNG)"
+                      : "Unduh Kartu (PNG)"}
                 </span>
               </button>
 
@@ -730,6 +1043,32 @@ export function BalineseNameStudio() {
               </button>
             </div>
 
+            {previewCard && exportStatus !== "idle" && (
+              <div
+                aria-live="polite"
+                className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-graphite"
+              >
+                <span>
+                  {exportStatus === "downloaded"
+                    ? language === "en"
+                      ? "Card downloaded."
+                      : "Kartu terunduh."
+                    : language === "en"
+                      ? "Card ready to save."
+                      : "Kartu siap disimpan."}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSaveModalOpen(true)}
+                  className="inline-flex min-h-9 items-center font-mono text-[11px] text-champagne hover:text-chalk underline underline-offset-4 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
+                >
+                  {language === "en"
+                    ? "Didn't download? Save manually"
+                    : "Tidak terunduh? Simpan manual"}
+                </button>
+              </div>
+            )}
+
             <p className="font-mono text-[10.5px] leading-relaxed text-graphite/80">
               {language === "en"
                 ? "Follows Balinese spelling rules: cecek (-ng) and bisah (-h) only go at the end of a word, while two consonants mid-word stack with gantungan/gempelan (like Lingga → ᬮᬶᬗ᭄ᬕ). Type é for a sharp 'é' sound (like Déwa, Kadék)."
@@ -738,6 +1077,79 @@ export function BalineseNameStudio() {
           </div>
         </div>
       </div>
+
+      {saveModalOpen && previewCard && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="save-card-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+          onClick={() => setSaveModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-xl rounded-[12px] border border-line bg-obsidian-surface p-5 sm:p-6 space-y-4 shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-3">
+              <h3
+                id="save-card-modal-title"
+                className="font-display font-semibold text-lg sm:text-xl text-chalk"
+              >
+                {language === "en" ? "Save Name Card" : "Simpan Kartu Aksara"}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setSaveModalOpen(false)}
+                aria-label={language === "en" ? "Close" : "Tutup"}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[6px] border border-line text-graphite hover:text-chalk hover:border-champagne transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne"
+              >
+                <X className="size-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <img
+              src={previewCard.url}
+              alt={
+                language === "en"
+                  ? `Balinese name card for ${result.input.trim()}`
+                  : `Kartu Aksara Bali untuk ${result.input.trim()}`
+              }
+              width={1200}
+              height={630}
+              className="w-full h-auto rounded-[8px] border border-line"
+            />
+
+            <p className="text-xs sm:text-sm text-graphite leading-relaxed">
+              {language === "en"
+                ? "On phone: press and hold the image above, then choose Save Image. On PC/laptop: right-click and Save Image As, or click download below."
+                : "Di HP: tekan dan tahan gambar di atas, lalu pilih Simpan Gambar. Di PC/laptop: klik kanan lalu Simpan Gambar Sebagai, atau klik tombol unduh di bawah."}
+            </p>
+
+            <div className="flex flex-col sm:flex-row sm:justify-end gap-2.5 pt-1">
+              <a
+                href={previewCard.url}
+                download={previewCard.filename}
+                rel="noopener"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[6px] bg-chalk px-5 font-mono text-[11.5px] font-semibold uppercase tracking-[0.1em] text-obsidian hover:bg-champagne transition-colors focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
+              >
+                <Download className="size-4" aria-hidden="true" />
+                <span>
+                  {language === "en"
+                    ? "Direct Download (PNG)"
+                    : "Unduh Langsung (PNG)"}
+                </span>
+              </a>
+              <button
+                type="button"
+                onClick={() => setSaveModalOpen(false)}
+                className="inline-flex min-h-11 items-center justify-center rounded-[6px] border border-line bg-obsidian-well px-5 font-mono text-[11.5px] font-medium uppercase tracking-[0.1em] text-chalk hover:border-champagne transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
+              >
+                {language === "en" ? "Close" : "Tutup"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

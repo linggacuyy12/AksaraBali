@@ -195,7 +195,7 @@ export const enContent: CurriculumContent = {
         keyArtifact: "Pejeng Terracotta Clay Stupikas, Gianyar",
         significance:
           "Shows that writing was already being used in Bali by the 8th century.",
-        image: "/images/history/01-stupika-pejeng.jpg",
+        image: "/images/history/01-stupika-pejeng.webp",
         imageAlt: "Ancient 8th-century terracotta clay stupikas from Pejeng",
         credit: "Archival illustration · Navaksara",
       },
@@ -209,7 +209,7 @@ export const enContent: CurriculumContent = {
         keyArtifact: "Sukawana A I (882 CE) & Blanjong Pillar (913/914 CE)",
         significance:
           "Proves early Balinese writers were comfortable working across more than one script.",
-        image: "/images/history/02-prasasti-blanjong.jpg",
+        image: "/images/history/02-prasasti-blanjong.webp",
         imageAlt: "Carved ancient stone pillar inscription resembling Blanjong",
         credit: "Archival illustration · Navaksara",
       },
@@ -223,7 +223,7 @@ export const enContent: CurriculumContent = {
         keyArtifact: "Lontar Manuscript Blades & Iron Pengrupak",
         significance:
           "The physical feel of palm leaves gave Balinese script its round, looping look.",
-        image: "/images/history/03-lontar-pengrupak.jpg",
+        image: "/images/history/03-lontar-pengrupak.webp",
         imageAlt: "Dried golden lontar palm-leaf blades with iron pengrupak stylus",
         credit: "Archival illustration · Navaksara",
       },
@@ -237,7 +237,7 @@ export const enContent: CurriculumContent = {
         keyArtifact: "Van der Tuuk Dictionary (1897) & Gedong Kirtya (1928)",
         significance:
           "Saved thousands of traditional books while Latin script was becoming everyday standard.",
-        image: "/images/history/04-gedong-kirtya.jpg",
+        image: "/images/history/04-gedong-kirtya.webp",
         imageAlt: "Archival library shelves stacked with wooden lontar boxes",
         credit: "Archival illustration · Navaksara",
       },
@@ -251,7 +251,7 @@ export const enContent: CurriculumContent = {
         keyArtifact: "Unicode 5.0 (2006) & Bali Gov. Reg. No. 80/2018",
         significance:
           "You can type Balinese on phones and laptops today and spot it on streets across the island.",
-        image: "/images/history/05-ruang-publik-digital.jpg",
+        image: "/images/history/05-ruang-publik-digital.webp",
         imageAlt: "Contemporary Balinese architectural gateway with nameplate plaque",
         credit: "Archival illustration · Navaksara",
       },

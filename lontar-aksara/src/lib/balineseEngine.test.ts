@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  MAX_TRANSLITERATION_LENGTH,
   canAddSyllable,
   composeWord,
   transliterateLatinToBalinese,
@@ -170,5 +171,17 @@ describe("transliterateLatinToBalinese", () => {
     expect(transliterateLatinToBalinese("Indra").balineseText).toBe("ᬳᬶᬦ᭄ᬤ᭄ᬭ");
     expect(transliterateLatinToBalinese("Kresna").balineseText).toBe("ᬓᬺᬲ᭄ᬦ");
     expect(transliterateLatinToBalinese("Gusti").balineseText).toBe("ᬕᬸᬲ᭄ᬢᬶ");
+  });
+
+  it("supports long full Balinese names up to MAX_TRANSLITERATION_LENGTH (48 chars)", () => {
+    expect(MAX_TRANSLITERATION_LENGTH).toBe(48);
+
+    const fullName = "I Gusti Ngurah Made Surya Wijaya Putra";
+    const res = transliterateLatinToBalinese(fullName);
+    expect(res.input).toBe(fullName);
+    expect(res.balineseText.split(" ").length).toBe(7);
+
+    const overLimit = "I Gusti Ngurah Made Surya Wijaya Putra Kertanegara";
+    expect(transliterateLatinToBalinese(overLimit).input.length).toBe(48);
   });
 });

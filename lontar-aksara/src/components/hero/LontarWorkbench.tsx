@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { PenganggeGlyph } from "@/components/aksara/PenganggeGlyph";
+import { assetUrl } from "@/lib/assets";
 import {
   WORKBENCH_CATEGORY_LABEL,
   WORKBENCH_PRESETS,
@@ -377,22 +378,23 @@ export function LontarBoard({
           initial={
             reduceMotion
               ? false
-              : { opacity: 0.01, scale: 1.06, filter: "blur(10px)" }
+              : { opacity: 0.01, scale: 1.03 }
           }
           animate={
             opened || reduceMotion
-              ? { opacity: 1, scale: 1, filter: "blur(0px)" }
-              : { opacity: 0.01, scale: 1.06, filter: "blur(10px)" }
+              ? { opacity: 1, scale: 1 }
+              : { opacity: 0.01, scale: 1.03 }
           }
-          transition={{ duration: reduceMotion ? 0.35 : 1.15, ease: EASE_OUT }}
-          src="/images/hero-lontar.jpg"
+          transition={{ duration: reduceMotion ? 0.35 : 0.95, ease: EASE_OUT }}
+          src={assetUrl("/images/hero-lontar.webp")}
           alt={
             language === "en"
               ? "Traditional Balinese lontar palm-leaf manuscript with a central pis bolong coin"
               : "Naskah daun lontar Bali tradisional dengan koin pis bolong di tengah"
           }
-          width={1600}
-          height={1200}
+          width={1152}
+          height={864}
+          decoding="async"
           fetchPriority="high"
           className="absolute inset-0 size-full object-cover"
         />
