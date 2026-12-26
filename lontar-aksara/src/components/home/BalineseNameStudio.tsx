@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Check, Copy, Download, RotateCcw, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
 import { assetUrl } from "@/lib/assets";
 import {
   canvasToPngBlob,
@@ -840,36 +841,26 @@ export function BalineseNameStudio() {
               <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-graphite">
                 {language === "en" ? "Card Style" : "Gaya Kartu"}
               </p>
-              <div
+              <SegmentedTabs
+                items={CARD_THEMES.map((theme) => ({
+                  value: theme.id,
+                  label: language === "en" ? theme.labelEn : theme.labelId,
+                }))}
+                value={themeId}
+                onChange={(nextThemeId) => {
+                  setThemeId(nextThemeId);
+                  setExportStatus("idle");
+                  warmCardAssets(nextThemeId);
+                }}
                 role="radiogroup"
-                aria-label={language === "en" ? "Card style" : "Gaya kartu"}
-                className="grid w-full grid-cols-3 sm:inline-flex sm:w-auto rounded-[6px] border border-line bg-obsidian-surface p-1 gap-1"
-              >
-                {CARD_THEMES.map((theme) => {
-                  const active = theme.id === themeId;
-                  return (
-                    <button
-                      key={theme.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={active}
-                      onClick={() => {
-                        setThemeId(theme.id);
-                        setExportStatus("idle");
-                        warmCardAssets(theme.id);
-                      }}
-                      className={cn(
-                        "px-2 sm:px-3 py-2 sm:py-1.5 rounded-[4px] font-mono text-[10px] sm:text-[10.5px] leading-tight text-center uppercase tracking-[0.06em] sm:tracking-[0.08em] transition-colors cursor-pointer sm:whitespace-nowrap focus-visible:outline-2 focus-visible:outline-champagne",
-                        active
-                          ? "bg-chalk text-obsidian font-semibold"
-                          : "text-graphite hover:text-chalk",
-                      )}
-                    >
-                      {language === "en" ? theme.labelEn : theme.labelId}
-                    </button>
-                  );
-                })}
-              </div>
+                commitMode="live"
+                ariaLabel={language === "en" ? "Card style" : "Gaya kartu"}
+                className="grid w-full grid-cols-3 sm:inline-flex sm:w-auto rounded-[10px] border border-line bg-obsidian-surface p-1 gap-1"
+                thumbClassName="rounded-[7px] bg-chalk"
+                itemClassName="min-h-10 sm:min-h-9 px-2 sm:px-3 py-2 sm:py-1.5 rounded-[7px] font-mono text-[10px] sm:text-[10.5px] leading-tight text-center uppercase tracking-[0.06em] sm:tracking-[0.08em] sm:whitespace-nowrap"
+                activeItemClassName="text-obsidian font-semibold"
+                inactiveItemClassName="text-graphite hover:text-chalk"
+              />
             </div>
 
             {/* Live Shareable Card Preview */}

@@ -3,7 +3,6 @@ import {
   useEffect,
   useRef,
   type CSSProperties,
-  type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -19,6 +18,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { PenganggeGlyph } from "@/components/aksara/PenganggeGlyph";
+import { SegmentedTabs, type SegmentedTabItem } from "@/components/ui/SegmentedTabs";
 import { assetUrl } from "@/lib/assets";
 import {
   WORKBENCH_CATEGORY_LABEL,
@@ -55,23 +55,36 @@ export function PresetPicker({
   onPick,
   onPeek,
 }: PresetPickerProps) {
-  const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const activeIndex = WORKBENCH_PRESETS.findIndex((preset) => preset.id === active);
+  const items: SegmentedTabItem<string>[] = WORKBENCH_PRESETS.map((preset) => {
+    const isActive = preset.id === active;
+    const usesTile =
+      Boolean(hoveredTile) &&
+      preset.id !== "all" &&
+      preset.tiles.includes(hoveredTile as string);
+    const label = language === "en" ? preset.labelEn : preset.labelId;
 
-  const handlePointerEnter = (event: ReactPointerEvent<HTMLButtonElement>, id: string) => {
-    if (event.pointerType === "mouse") {
-      onPeek(id === active ? null : id);
-    }
-  };
-
-  const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
-    if (!step) return;
-    event.preventDefault();
-    const next = (activeIndex + step + WORKBENCH_PRESETS.length) % WORKBENCH_PRESETS.length;
-    onPick(WORKBENCH_PRESETS[next].id);
-    buttonRefs.current[next]?.focus();
-  };
+    return {
+      value: preset.id,
+      label,
+      badge: (
+        <AnimatePresence>
+          {usesTile && (
+            <motion.span
+              aria-hidden="true"
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0 }}
+              transition={{ type: "spring", stiffness: 500, damping: 28 }}
+              className={cn(
+                "absolute top-1.5 right-1.5 size-1.5 rounded-full",
+                isActive ? "bg-obsidian" : "bg-champagne",
+              )}
+            />
+          )}
+        </AnimatePresence>
+      ),
+    };
+  });
 
   return (
     <div className="flex flex-col gap-2 2xl:flex-row 2xl:items-center 2xl:justify-between">
@@ -79,63 +92,20 @@ export function PresetPicker({
         {language === "en" ? "Pick a word example" : "Pilih contoh kata"}
       </p>
 
-      <div
+      <SegmentedTabs
+        items={items}
+        value={active}
+        onChange={onPick}
+        onItemHover={(id) => onPeek(id === null || id === active ? null : id)}
         role="radiogroup"
-        aria-label={language === "en" ? "Pick a word example" : "Pilih contoh kata"}
-        onKeyDown={handleKeyDown}
-        onPointerLeave={() => onPeek(null)}
-        className="nv-picker flex gap-1 overflow-x-auto no-scrollbar rounded-[12px] p-1"
-      >
-        {WORKBENCH_PRESETS.map((preset, index) => {
-          const isActive = preset.id === active;
-          const usesTile =
-            Boolean(hoveredTile) && preset.id !== "all" && preset.tiles.includes(hoveredTile as string);
-          const label = language === "en" ? preset.labelEn : preset.labelId;
-
-          return (
-            <button
-              key={preset.id}
-              ref={(node) => {
-                buttonRefs.current[index] = node;
-              }}
-              type="button"
-              role="radio"
-              aria-checked={isActive}
-              tabIndex={isActive ? 0 : -1}
-              onClick={() => onPick(preset.id)}
-              onPointerEnter={(event) => handlePointerEnter(event, preset.id)}
-              className={cn(
-                "relative flex h-11 flex-1 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[9px] px-2.5 sm:px-3.5 text-[12.5px] sm:text-[13px] font-medium whitespace-nowrap transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2",
-                isActive ? "text-obsidian" : "text-chalk/75 hover:text-chalk",
-              )}
-            >
-              {isActive && (
-                <motion.span
-                  layoutId="nv-picker-pill"
-                  transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                  className="absolute inset-0 rounded-[9px] bg-chalk"
-                />
-              )}
-              <span className="relative">{label}</span>
-              <AnimatePresence>
-                {usesTile && (
-                  <motion.span
-                    aria-hidden="true"
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    exit={{ scale: 0 }}
-                    transition={{ type: "spring", stiffness: 500, damping: 28 }}
-                    className={cn(
-                      "absolute top-1.5 right-1.5 size-1.5 rounded-full",
-                      isActive ? "bg-obsidian" : "bg-champagne",
-                    )}
-                  />
-                )}
-              </AnimatePresence>
-            </button>
-          );
-        })}
-      </div>
+        commitMode="live"
+        ariaLabel={language === "en" ? "Pick a word example" : "Pilih contoh kata"}
+        className="nv-picker flex gap-1 overflow-hidden rounded-[12px] p-1"
+        thumbClassName="rounded-[9px] bg-chalk"
+        itemClassName="h-11 flex-1 shrink-0 gap-1.5 rounded-[9px] px-2.5 sm:px-3.5 text-[12.5px] sm:text-[13px] font-medium whitespace-nowrap"
+        activeItemClassName="text-obsidian"
+        inactiveItemClassName="text-chalk/75 hover:text-chalk"
+      />
     </div>
   );
 }
