@@ -92,9 +92,9 @@ export const SUARA_OPTIONS: Array<{
 }> = [
   {
     id: "a",
-    name: "Lagna (Polos)",
+    name: "Polos (a)",
     vowel: "a",
-    analogyId: "seperti 'a' pada mata",
+    analogyId: "seperti 'a' di mata",
     analogyEn: "like 'a' in palm",
     glyph: "",
     iconKey: "polos",
@@ -103,7 +103,7 @@ export const SUARA_OPTIONS: Array<{
     id: "i",
     name: "Ulu",
     vowel: "i",
-    analogyId: "seperti 'i' pada padi",
+    analogyId: "seperti 'i' di padi",
     analogyEn: "like 'ee' in see",
     glyph: UNICODE_SUARA.ulu,
     iconKey: "ulu",
@@ -112,7 +112,7 @@ export const SUARA_OPTIONS: Array<{
     id: "u",
     name: "Suku",
     vowel: "u",
-    analogyId: "seperti 'u' pada guru",
+    analogyId: "seperti 'u' di guru",
     analogyEn: "like 'oo' in moon",
     glyph: UNICODE_SUARA.suku,
     iconKey: "suku",
@@ -121,7 +121,7 @@ export const SUARA_OPTIONS: Array<{
     id: "e_taleng",
     name: "Taleng",
     vowel: "é",
-    analogyId: "seperti 'é' pada saté",
+    analogyId: "seperti 'é' di saté",
     analogyEn: "like 'é' in café",
     glyph: UNICODE_SUARA.taleng,
     iconKey: "taleng",
@@ -130,7 +130,7 @@ export const SUARA_OPTIONS: Array<{
     id: "o",
     name: "Taleng Tedong",
     vowel: "o",
-    analogyId: "seperti 'o' pada kopi",
+    analogyId: "seperti 'o' di kopi",
     analogyEn: "like 'o' in coffee",
     glyph: UNICODE_SUARA.talengTedong,
     iconKey: "taleng_tedong",
@@ -139,7 +139,7 @@ export const SUARA_OPTIONS: Array<{
     id: "e_pepet",
     name: "Pepet",
     vowel: "e",
-    analogyId: "seperti 'e' pada peta",
+    analogyId: "seperti 'e' di peta",
     analogyEn: "like 'a' in about",
     glyph: UNICODE_SUARA.pepet,
     iconKey: "pepet",
@@ -159,8 +159,8 @@ export const TENGENAN_OPTIONS: Array<{
   {
     id: "none",
     name: "Tanpa Tengenan",
-    coda: "—",
-    positionId: "Suku kata terbuka",
+    coda: "-",
+    positionId: "Huruf terbuka",
     positionEn: "Open syllable",
     glyph: "",
     iconKey: "none",
@@ -170,8 +170,8 @@ export const TENGENAN_OPTIONS: Array<{
     id: "r",
     name: "Surang",
     coda: "-r",
-    positionId: "Tengah & Akhir",
-    positionEn: "Mid & End",
+    positionId: "Tengah atau akhir",
+    positionEn: "Middle or end",
     glyph: UNICODE_TENGENAN.surang,
     iconKey: "surang",
     endOnly: false,
@@ -180,8 +180,8 @@ export const TENGENAN_OPTIONS: Array<{
     id: "ng",
     name: "Cecek",
     coda: "-ng",
-    positionId: "Akhir Kata",
-    positionEn: "End Only",
+    positionId: "Khusus akhir kata",
+    positionEn: "End only",
     glyph: UNICODE_TENGENAN.cecek,
     iconKey: "cecek",
     endOnly: true,
@@ -190,8 +190,8 @@ export const TENGENAN_OPTIONS: Array<{
     id: "h",
     name: "Bisah",
     coda: "-h",
-    positionId: "Akhir Kata",
-    positionEn: "End Only",
+    positionId: "Khusus akhir kata",
+    positionEn: "End only",
     glyph: UNICODE_TENGENAN.bisah,
     iconKey: "bisah",
     endOnly: true,
@@ -200,8 +200,8 @@ export const TENGENAN_OPTIONS: Array<{
     id: "adeg",
     name: "Adeg-adeg",
     coda: "mati",
-    positionId: "Akhir Kata",
-    positionEn: "End Only",
+    positionId: "Khusus akhir kata",
+    positionEn: "End only",
     glyph: UNICODE_TENGENAN.adegAdeg,
     iconKey: "adeg_adeg",
     endOnly: true,
@@ -222,8 +222,8 @@ export const LAB_PRESETS: LabPreset[] = [
   {
     id: "kopi",
     label: "Kopi",
-    meaningId: "Minuman kopi (U+1B40)",
-    meaningEn: "Coffee (single U+1B40)",
+    meaningId: "Kopi (tanda o)",
+    meaningEn: "Coffee (o mark)",
     syllables: [
       { wianjanaId: "ka", suaraId: "o", tengenanId: "none" },
       { wianjanaId: "pa", suaraId: "i", tengenanId: "none" },
@@ -311,8 +311,8 @@ export function canAddSyllable(syllables: SyllableInput[]): {
   if (syllables.length >= MAX_SYLLABLES) {
     return {
       allowed: false,
-      reasonId: `Maksimal ${MAX_SYLLABLES} suku kata pada mode latihan dasar agar bentuk tetap rapi.`,
-      reasonEn: `Maximum of ${MAX_SYLLABLES} syllables in basic practice mode to keep words clear.`,
+      reasonId: `Supaya tetap gampang dibaca, lab dasar dibatasi maksimal ${MAX_SYLLABLES} suku kata.`,
+      reasonEn: `To keep words easy to read, the basic lab allows up to ${MAX_SYLLABLES} syllables.`,
     };
   }
   const last = syllables[syllables.length - 1];
@@ -325,8 +325,8 @@ export function canAddSyllable(syllables: SyllableInput[]): {
           : "adeg-adeg (᭄)";
     return {
       allowed: false,
-      reasonId: `Pada aturan dasar (tanpa gantungan), ${label} khusus untuk akhir kata. Ubah tengenan suku kata terakhir ke "Tanpa Tengenan" atau "Surang (-r)" untuk menambah suku kata baru.`,
-      reasonEn: `In basic rules (without conjuncts), ${label} is reserved for word endings. Switch the last syllable's coda to "None" or "Surang (-r)" before adding another syllable.`,
+      reasonId: `Di aturan dasar (tanpa huruf gantung), ${label} hanya boleh di akhir kata. Ubah tanda mati suku kata terakhir ke "Tanpa Tengenan" atau "Surang (-r)" dulu supaya bisa tambah suku kata.`,
+      reasonEn: `In basic rules (without stacked letters), ${label} only goes at the end of a word. Change the last syllable's ending mark to "None" or "Surang (-r)" before adding another syllable.`,
     };
   }
   return { allowed: true };
@@ -350,12 +350,12 @@ export function updateSyllable(
       next: syllables,
       notice: {
         id: "tengenan_end_only",
-        titleId: "Tanda Khusus Akhir Kata",
-        titleEn: "Word-Final Sign Only",
+        titleId: "Khusus di Akhir Kata",
+        titleEn: "End of Word Only",
         messageId:
-          "Pada aturan dasar (tanpa gantungan), cecek (ᬂ), bisah (ᬄ), dan adeg-adeg (᭄) hanya boleh dipasang pada suku kata terakhir. Di posisi tengah kata, hanya surang (ᬃ, -r) yang dapat dipakai.",
+          "Di aturan dasar (tanpa huruf gantung), cecek (ᬂ), bisah (ᬄ), dan adeg-adeg (᭄) hanya boleh dipasang di suku kata paling akhir. Di tengah kata, hanya surang (ᬃ, -r) yang boleh dipakai.",
         messageEn:
-          "Under basic rules (without conjuncts), cecek (ᬂ), bisah (ᬄ), and adeg-adeg (᭄) are permitted only on the final syllable. Mid-word, only surang (ᬃ, -r) is allowed.",
+          "Under basic rules (without stacked letters), cecek (ᬂ), bisah (ᬄ), and adeg-adeg (᭄) only go on the last syllable. Mid-word, only surang (ᬃ, -r) is allowed.",
         tone: "rule",
       },
     };
@@ -366,12 +366,12 @@ export function updateSyllable(
     updated.suaraId = "a";
     notice = {
       id: "adeg_no_vowel",
-      titleId: "Adeg-adeg Tidak Menerima Vokal",
-      titleEn: "Adeg-adeg Clears Vowel Signs",
+      titleId: "Adeg-adeg Tidak Pakai Vokal",
+      titleEn: "Adeg-adeg Clears Vowel Marks",
       messageId:
-        "Konsonan mati ber-adeg-adeg (᭄) sudah tidak memiliki vokal, sehingga pengangge suara otomatis dikembalikan ke polos.",
+        "Huruf yang sudah dimatikan pakai adeg-adeg (᭄) tidak punya vokal lagi, jadi tanda vokalnya otomatis dikembalikan ke polos.",
       messageEn:
-        "A consonant muted with adeg-adeg (᭄) carries no vowel, so its vowel modifier is automatically reset to unmarked.",
+        "A letter silenced by adeg-adeg (᭄) has no vowel left, so its vowel mark is reset to plain.",
       tone: "rule",
     };
   }
@@ -392,10 +392,10 @@ export function updateSyllable(
           : "bisah (ᬄ)";
     notice = {
       id: "prefer_special_tengenan",
-      titleId: "Gunakan Tanda Tengenan Khusus",
-      titleEn: "Use Dedicated Coda Sign",
-      messageId: `Untuk bunyi mati akhir tersebut, aturan Pasang Aksara memakai ${rec} — bukan huruf dasar + adeg-adeg (᭄).`,
-      messageEn: `For that closing sound, Balinese Pasang Aksara requires ${rec} instead of a base consonant + adeg-adeg (᭄).`,
+      titleId: "Pakai Tanda Mati Khusus",
+      titleEn: "Use the Special Ending Mark",
+      messageId: `Untuk bunyi akhir ini, aturan Aksara Bali langsung memakai ${rec}, bukan huruf dasar ditambah adeg-adeg (᭄).`,
+      messageEn: `For this ending sound, Balinese script uses ${rec} directly instead of a base letter plus adeg-adeg (᭄).`,
       tone: "tip",
     };
   }
@@ -433,12 +433,12 @@ export function composeWord(syllables: SyllableInput[]): ComposedWordResult {
       if (raw.suaraId !== "a") {
         rulesMap.set("adeg_no_vowel", {
           id: "adeg_no_vowel",
-          titleId: "Adeg-adeg Tidak Menerima Vokal",
-          titleEn: "Adeg-adeg Clears Vowel Signs",
+          titleId: "Adeg-adeg Tidak Pakai Vokal",
+          titleEn: "Adeg-adeg Clears Vowel Marks",
           messageId:
-            "Konsonan mati ber-adeg-adeg (᭄) tidak boleh dipasangi pengangge suara, sehingga vokal otomatis kembali ke polos.",
+            "Huruf yang dimatikan pakai adeg-adeg (᭄) tidak boleh diberi tanda vokal, jadi otomatis dikembalikan ke polos.",
           messageEn:
-            "A consonant closed with adeg-adeg (᭄) cannot hold a vowel sign, so the vowel resets to unmarked.",
+            "A letter silenced with adeg-adeg (᭄) cannot wear a vowel mark, so it resets to plain.",
           tone: "rule",
         });
       }
@@ -448,12 +448,12 @@ export function composeWord(syllables: SyllableInput[]): ComposedWordResult {
       if (w.id === "nga" || w.id === "ra" || w.id === "ha") {
         rulesMap.set("prefer_special_tengenan", {
           id: "prefer_special_tengenan",
-          titleId: "Gunakan Tengenan Khusus",
-          titleEn: "Use Dedicated Coda Sign",
+          titleId: "Pakai Tanda Mati Khusus",
+          titleEn: "Use the Special Ending Mark",
           messageId:
-            "Untuk bunyi akhir -ng, -r, dan -h gunakan cecek (ᬂ), surang (ᬃ), atau bisah (ᬄ) alih-alih adeg-adeg (᭄).",
+            "Untuk bunyi akhir -ng, -r, dan -h langsung pakai cecek (ᬂ), surang (ᬃ), atau bisah (ᬄ), jangan adeg-adeg (᭄).",
           messageEn:
-            "For closing -ng, -r, and -h, use cecek (ᬂ), surang (ᬃ), or bisah (ᬄ) instead of adeg-adeg (᭄).",
+            "For ending -ng, -r, and -h, use cecek (ᬂ), surang (ᬃ), or bisah (ᬄ) instead of adeg-adeg (᭄).",
           tone: "tip",
         });
       }
@@ -465,12 +465,12 @@ export function composeWord(syllables: SyllableInput[]): ComposedWordResult {
       resultLatin = "re";
       rulesMap.set("ra_repa", {
         id: "ra_repa",
-        titleId: "Substitusi Wajib: Ra Repa (ᬋ)",
-        titleEn: "Mandatory Substitute: Ra Repa (ᬋ)",
+        titleId: "Otomatis Jadi Ra Repa (ᬋ)",
+        titleEn: "Switches to Ra Repa (ᬋ)",
         messageId:
-          "Huruf ᬭ (ra) tidak boleh diberi pepet (ᭂ), sehingga otomatis diganti dengan huruf khusus Ra Repa (ᬋ).",
+          "Huruf ᬭ (ra) tidak boleh diberi pepet (ᭂ), jadi langsung diganti huruf Ra Repa (ᬋ).",
         messageEn:
-          "The letter ᬭ (ra) may never wear pepet (ᭂ), so it automatically becomes Ra Repa (ᬋ).",
+          "The letter ᬭ (ra) never wears pepet (ᭂ), so it switches to Ra Repa (ᬋ).",
         tone: "rule",
       });
     } else if (w.id === "la" && effectiveSuara === "e_pepet") {
@@ -481,12 +481,12 @@ export function composeWord(syllables: SyllableInput[]): ComposedWordResult {
       resultLatin = "le";
       rulesMap.set("la_lenga", {
         id: "la_lenga",
-        titleId: "Substitusi Wajib: La Lenga (ᬍ)",
-        titleEn: "Mandatory Substitute: La Lenga (ᬍ)",
+        titleId: "Otomatis Jadi La Lenga (ᬍ)",
+        titleEn: "Switches to La Lenga (ᬍ)",
         messageId:
-          "Huruf ᬮ (la) tidak boleh diberi pepet (ᭂ), sehingga otomatis diganti dengan huruf khusus La Lenga (ᬍ).",
+          "Huruf ᬮ (la) tidak boleh diberi pepet (ᭂ), jadi langsung diganti huruf La Lenga (ᬍ).",
         messageEn:
-          "The letter ᬮ (la) may never wear pepet (ᭂ), so it automatically becomes La Lenga (ᬍ).",
+          "The letter ᬮ (la) never wears pepet (ᭂ), so it switches to La Lenga (ᬍ).",
         tone: "rule",
       });
     } else {
@@ -500,12 +500,12 @@ export function composeWord(syllables: SyllableInput[]): ComposedWordResult {
       if (effectiveSuara === "o") {
         rulesMap.set("taleng_tedong_single", {
           id: "taleng_tedong_single",
-          titleId: "Taleng Tedong Satu Kode (U+1B40)",
-          titleEn: "Single-Codepoint Taleng Tedong (U+1B40)",
+          titleId: "Taleng Tedong (Tanda 'o')",
+          titleEn: "Taleng Tedong ('o' Mark)",
           messageId:
-            "Bunyi 'o' memakai satu kode Unicode standar ᭀ (U+1B40) agar tampilan akurat di seluruh peramban.",
+            "Tanda vokal 'o' (ᭀ) ini langsung mengapit sisi kiri dan kanan huruf sekaligus.",
           messageEn:
-            "The 'o' sound uses the single Unicode standard codepoint ᭀ (U+1B40) for reliable rendering across browsers.",
+            "This 'o' vowel mark (ᭀ) wraps around both the left and right sides of the letter at once.",
           tone: "tip",
         });
       }
@@ -580,8 +580,8 @@ export function composeWord(syllables: SyllableInput[]): ComposedWordResult {
     latinText: formattedLatin,
     breakdowns,
     phoneticGuide: {
-      id: analogyIdParts.length > 0 ? `Suku kata: ${latinParts.join(" · ")} — ${analogyIdParts.join(", ")}` : "",
-      en: analogyEnParts.length > 0 ? `Syllables: ${latinParts.join(" · ")} — ${analogyEnParts.join(", ")}` : "",
+      id: analogyIdParts.length > 0 ? `Suku kata: ${latinParts.join(" · ")} (${analogyIdParts.join(", ")})` : "",
+      en: analogyEnParts.length > 0 ? `Syllables: ${latinParts.join(" · ")} (${analogyEnParts.join(", ")})` : "",
     },
     activeRules: Array.from(rulesMap.values()),
   };
@@ -786,10 +786,10 @@ function transliterateWord(word: string): {
           cluster[k].id = "nya";
           specificClusterNoteAdded = true;
           notesId.add(
-            "Huruf 'n' sebelum 'c'/'j' mengikuti kaidah warga talawya memakai aksara nya (ᬜ) + gantungan.",
+            "Huruf 'n' sebelum 'c' atau 'j' dalam Aksara Bali ditulis memakai huruf nya (ᬜ) lalu digantung huruf berikutnya.",
           );
           notesEn.add(
-            "In Balinese orthography, 'n' before 'c'/'j' uses nya (ᬜ) with a subjoined conjunct.",
+            "In Balinese spelling, 'n' before 'c' or 'j' uses nya (ᬜ) with the next letter hanging below it.",
           );
         }
       }
@@ -798,19 +798,19 @@ function transliterateWord(word: string): {
       if (prefixIds.includes("nga")) {
         specificClusterNoteAdded = true;
         notesId.add(
-          "Bunyi -ng- di tengah kata tidak memakai cecek, melainkan aksara nga (ᬗ) diikuti gantungan huruf berikutnya.",
+          "Bunyi -ng- di tengah kata tidak pakai cecek, tapi pakai huruf nga (ᬗ) lalu digantung huruf berikutnya.",
         );
         notesEn.add(
-          "Mid-word -ng- never uses cecek; it uses nga (ᬗ) with the following consonant hanging as a gantungan.",
+          "Mid-word -ng- never uses cecek. It uses nga (ᬗ) with the next letter hanging underneath.",
         );
       }
       if (prefixIds.includes("ha")) {
         specificClusterNoteAdded = true;
         notesId.add(
-          "Bunyi -h- di tengah kata tidak memakai bisah, melainkan aksara ha (ᬳ) diikuti gantungan huruf berikutnya.",
+          "Bunyi -h- di tengah kata tidak pakai bisah, tapi pakai huruf ha (ᬳ) lalu diikuti huruf gantung.",
         );
         notesEn.add(
-          "Mid-word -h- never uses bisah; it uses ha (ᬳ) followed by a conjunct.",
+          "Mid-word -h- never uses bisah. It uses ha (ᬳ) with the next letter stacked below.",
         );
       }
     }
@@ -878,20 +878,20 @@ function transliterateWord(word: string): {
           ruleId = "guwung macelek";
           ruleEn = "guwung macelek";
           notesId.add(
-            "Gugus konsonan diikuti 're' lemah memakai Guwung Macelek (ᬓᬺ).",
+            "Dua huruf mati ketemu 're' lemah memakai tanda Guwung Macelek (ᬓᬺ).",
           );
           notesEn.add(
-            "Consonant clusters before weak 're' use Guwung Macelek (ᬓᬺ).",
+            "A consonant pair before weak 're' uses Guwung Macelek (ᬓᬺ).",
           );
         } else if (lastItem.id === "la" && isPepetE) {
           syllableGlyph = `${prefixGlyph}${UNICODE_SPECIAL.gantunganLaLenga}`;
           ruleId = "gantungan la lenga";
           ruleEn = "gantungan la lenga";
           notesId.add(
-            "Gugus konsonan diikuti 'le' lemah memakai gantungan La Lenga.",
+            "Dua huruf mati ketemu 'le' lemah memakai gantungan La Lenga.",
           );
           notesEn.add(
-            "Consonant clusters before weak 'le' use subjoined La Lenga.",
+            "A consonant pair before weak 'le' uses a hanging La Lenga.",
           );
         } else {
           const baseClusterGlyph = cluster
@@ -927,10 +927,10 @@ function transliterateWord(word: string): {
 
           if (!specificClusterNoteAdded) {
             notesId.add(
-              "Gugus konsonan di tengah kata dirangkai memakai gantungan/gempelan.",
+              "Dua huruf mati di tengah kata digabung memakai gantungan atau gempelan.",
             );
             notesEn.add(
-              "Mid-word consonant clusters are joined using gantungan/gempelan.",
+              "Two consonants together mid-word are stacked using gantungan or gempelan.",
             );
           }
         }
@@ -1125,8 +1125,8 @@ export function transliterateLatinToBalinese(rawInput: string): TransliterationR
   });
 
   if (hasAdaptedLetter) {
-    allNotesId.add("Huruf serapan (f/v, q, x, z) diselaraskan ke bunyi Wianjana terdekat (p, k, ks, j).");
-    allNotesEn.add("Loan letters (f/v, q, x, z) are mapped to the closest Wianjana sounds (p, k, ks, j).");
+    allNotesId.add("Huruf serapan (f/v, q, x, z) disesuaikan ke bunyi terdekat yang ada (p, k, ks, j).");
+    allNotesEn.add("Borrowed letters (f/v, q, x, z) are mapped to the closest Balinese sounds (p, k, ks, j).");
   }
 
   return {

@@ -34,9 +34,9 @@ export const WORKBENCH_CATEGORY_LABEL: Record<
   WorkbenchCategory,
   { id: string; en: string }
 > = {
-  wianjana: { id: "Wianjana", en: "Wianjana" },
-  suara: { id: "Pengangge Suara", en: "Vowel Sign" },
-  tengenan: { id: "Tengenan", en: "Coda Sign" },
+  wianjana: { id: "Huruf Dasar", en: "Base Letter" },
+  suara: { id: "Tanda Vokal", en: "Vowel Mark" },
+  tengenan: { id: "Tanda Mati", en: "Ending Mark" },
 };
 
 /**
@@ -119,8 +119,8 @@ export const WORKBENCH_PRESETS: WorkbenchPreset[] = [
     id: "all",
     labelId: "Semua",
     labelEn: "All",
-    titleId: ["Merawat Taksu", "Lewat Goresan", "Aksara."],
-    titleEn: ["Preserving Taksu", "Through Every Stroke", "Of Script."],
+    titleId: ["Belajar baca", "dan tulis", "Aksara Bali."],
+    titleEn: ["Learn to read", "and write", "Balinese."],
     tiles: [],
     syllables: [],
   },
@@ -128,8 +128,8 @@ export const WORKBENCH_PRESETS: WorkbenchPreset[] = [
     id: "bali",
     labelId: "Bali",
     labelEn: "Bali",
-    titleId: ["Rangkai kata", "suku dasar", "Bali."],
-    titleEn: ["Compose your", "first word", "Bali."],
+    titleId: ["Coba rangkai", "kata pertama", "Bali."],
+    titleEn: ["Build your", "first word", "Bali."],
     tiles: ["ba", "la", "ulu"],
     syllables: [
       { wianjanaId: "ba", suaraId: "a", tengenanId: "none" },
@@ -140,8 +140,8 @@ export const WORKBENCH_PRESETS: WorkbenchPreset[] = [
     id: "sari",
     labelId: "Sari",
     labelEn: "Sari",
-    titleId: ["Kenali bunyi", "tanda vokal", "Sari."],
-    titleEn: ["Shape vowels", "with suara", "Sari."],
+    titleId: ["Ubah bunyi", "vokal jadi", "Sari."],
+    titleEn: ["Switch vowel", "sounds to", "Sari."],
     tiles: ["sa", "ra", "ulu"],
     syllables: [
       { wianjanaId: "sa", suaraId: "a", tengenanId: "none" },
@@ -152,8 +152,8 @@ export const WORKBENCH_PRESETS: WorkbenchPreset[] = [
     id: "kasur",
     labelId: "Kasur",
     labelEn: "Kasur",
-    titleId: ["Padukan vokal", "dan tengenan", "Kasur."],
-    titleEn: ["Combine vowels", "and codas", "Kasur."],
+    titleId: ["Gabung vokal", "dan mati:", "Kasur."],
+    titleEn: ["Add ending", "sounds for", "Kasur."],
     tiles: ["ka", "sa", "suku", "surang"],
     syllables: [
       { wianjanaId: "ka", suaraId: "a", tengenanId: "none" },

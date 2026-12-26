@@ -320,7 +320,7 @@ export function NavaksaraSplash({ onOpenHero }: NavaksaraSplashProps) {
           >
             ᬦᬯᬓ᭄ᬱᬭ
           </span>
-          · {language === "en" ? "BALINESE SCRIPT HERITAGE" : "WARISAN AKSARA BALI"}
+          · {language === "en" ? "LEARN BALINESE SCRIPT" : "BELAJAR AKSARA BALI"}
         </motion.p>
       </motion.div>
     </div>

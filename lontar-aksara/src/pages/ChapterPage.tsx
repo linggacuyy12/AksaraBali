@@ -123,7 +123,7 @@ export function ChapterPage() {
               {blade && (
                 <span className="inline-flex items-center gap-1 font-mono text-[11px] text-graphite">
                   <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{blade.estimatedMinutes} min</span>
+                  <span>{blade.estimatedMinutes} {content.ui.lontarMap.minutesUnit}</span>
                 </span>
               )}
             </div>

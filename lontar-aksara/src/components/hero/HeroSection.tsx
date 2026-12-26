@@ -84,14 +84,14 @@ const VerifiedFactRow = memo(function VerifiedFactRow({ language }: VerifiedFact
   const facts =
     language === "en"
       ? [
-          { icon: BookOpen, label: "18 Wianjana Syllables" },
-          { icon: Layers, label: "4 Lontar Blades" },
-          { icon: Compass, label: "Open Syllable Lab" },
+          { icon: BookOpen, label: "18 Base Letters" },
+          { icon: Layers, label: "4 Learning Blades" },
+          { icon: Compass, label: "Interactive Word Lab" },
         ]
       : [
-          { icon: BookOpen, label: "18 Aksara Wianjana" },
-          { icon: Layers, label: "4 Bilah Lontar" },
-          { icon: Compass, label: "Lab Suku Kata Terbuka" },
+          { icon: BookOpen, label: "18 Huruf Dasar" },
+          { icon: Layers, label: "4 Bilah Materi" },
+          { icon: Compass, label: "Lab Rangkai Kata" },
         ];
 
   return (

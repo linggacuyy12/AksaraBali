@@ -273,8 +273,8 @@ export function PisBolongPendulum({
 
   const tooltipLabel =
     language === "id"
-      ? "Pis Bolong · sentuh atau arahkan kursor secara halus"
-      : "Pis Bolong · gently touch or guide with cursor";
+      ? "Pis Bolong · geser atau sentuh pelan"
+      : "Pis Bolong · drag or hover gently";
 
   return (
     <div

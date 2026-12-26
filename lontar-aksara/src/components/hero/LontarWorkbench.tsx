@@ -460,8 +460,8 @@ export function LontarBoard({
               <MousePointerClick className="size-3 text-[#F0CE86]" aria-hidden="true" />
               <span>
                 {language === "en"
-                  ? "Tap glyphs on the lontar bench"
-                  : "Klik aksara di meja lontar"}
+                  ? "Tap letters on the board"
+                  : "Klik huruf di meja lontar"}
               </span>
             </motion.p>
           )}
@@ -520,7 +520,7 @@ export const LontarDock = memo(function LontarDock({
     <div className="nv-dock flex flex-col gap-3.5 rounded-[14px] p-3 sm:flex-row sm:items-center sm:gap-4 sm:pl-4">
       <div className="min-w-0 shrink-0">
         <p className="font-mono text-[10px] tracking-[0.16em] uppercase text-graphite">
-          {language === "en" ? "Live reading" : "Hasil baca"}
+          {language === "en" ? "Live preview" : "Hasil baca"}
         </p>
         <span className="sr-only" aria-live="polite">
           {count} {language === "en" ? "items selected" : "unsur dipilih"}
@@ -640,7 +640,7 @@ export const LontarDock = memo(function LontarDock({
           className="nv-sheen group relative inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-[6px] bg-chalk px-4 text-[13px] font-semibold text-obsidian transition-colors duration-250 hover:bg-champagne disabled:cursor-not-allowed disabled:opacity-45 sm:flex-none focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
         >
           <span className="relative">
-            {language === "en" ? "Build in Lab" : "Rangkai di Lab"}
+            {language === "en" ? "Try in Lab" : "Rangkai di Lab"}
           </span>
           {isExamActive ? (
             <Lock className="relative size-3.5" aria-hidden="true" />

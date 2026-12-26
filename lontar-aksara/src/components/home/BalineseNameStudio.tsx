@@ -334,8 +334,8 @@ export function BalineseNameStudio() {
 
             <p className="mt-4 max-w-[34rem] text-[15.5px] leading-[1.68] text-graphite">
               {language === "en"
-                ? "Type any name or Balinese greeting to see each syllable rule instantly, then save a crisp card to share."
-                : "Ketik nama atau sapaan Bali untuk melihat kaidah setiap suku kata secara langsung, lalu unduh kartunya."}
+                ? "Type any name or Balinese greeting to see how each syllable is written, then save the card as an image."
+                : "Ketik nama atau sapaan Bali untuk melihat cara tulis tiap suku katanya, lalu simpan kartunya jadi gambar."}
             </p>
 
             {/* Input Field */}
@@ -717,8 +717,8 @@ export function BalineseNameStudio() {
 
             <p className="font-mono text-[10.5px] leading-relaxed text-graphite/80">
               {language === "en"
-                ? "Follows Balinese Pasang Aksara rules: cecek (-ng) and bisah (-h) are word-final only, while mid-word clusters use gantungan/gempelan (e.g. Lingga → ᬮᬶᬗ᭄ᬕ). Type é for mid-word taleng (e.g. Déwa, Kadék)."
-                : "Mengikuti kaidah Pasang Aksara Bali: cecek (-ng) dan bisah (-h) khusus di akhir kata, sedangkan konsonan rangkap di tengah kata memakai gantungan/gempelan (mis. Lingga → ᬮᬶᬗ᭄ᬕ). Ketik é untuk taleng di tengah kata (mis. Déwa, Kadék)."}
+                ? "Follows Balinese spelling rules: cecek (-ng) and bisah (-h) only go at the end of a word, while two consonants mid-word stack with gantungan/gempelan (like Lingga → ᬮᬶᬗ᭄ᬕ). Type é for a sharp 'é' sound (like Déwa, Kadék)."
+                : "Aturannya ikut cara tulis Aksara Bali: cecek (-ng) dan bisah (-h) hanya di akhir kata, sedangkan dua huruf mati di tengah kata digabung pakai gantungan atau gempelan (contoh Lingga → ᬮᬶᬗ᭄ᬕ). Ketik é kalau mau bunyi 'é' tegas (contoh Déwa, Kadék)."}
             </p>
           </div>
         </div>

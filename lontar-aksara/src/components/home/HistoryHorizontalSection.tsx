@@ -315,8 +315,8 @@ function DesktopHorizontalRunway({ history, language }: RunwayProps) {
             </div>
             <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-graphite shrink-0">
               {language === "en"
-                ? "Scroll down to glide through the timeline"
-                : "Gulir ke bawah untuk menggeser lini masa"}
+                ? "Scroll down to move through eras"
+                : "Gulir ke bawah untuk pindah era"}
             </span>
           </div>
         </div>
@@ -484,7 +484,7 @@ export function HistoryHorizontalSection() {
         <div className="grid grid-cols-1 md:grid-cols-3 border border-line bg-obsidian-surface rounded-[10px] overflow-hidden divide-y md:divide-y-0 md:divide-x divide-line">
           <div className="p-5 sm:p-7 space-y-2.5">
             <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-champagne font-medium">
-              A · Profan
+              {language === "en" ? "A · Everyday" : "A · Sehari-hari"}
             </span>
             <h3 className="font-display font-semibold text-lg sm:text-xl text-chalk leading-snug">
               {history.dualRoles.secularTitle}
@@ -495,7 +495,7 @@ export function HistoryHorizontalSection() {
           </div>
           <div className="p-5 sm:p-7 space-y-2.5">
             <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-sage-light font-medium">
-              B · Sakral
+              {language === "en" ? "B · Sacred" : "B · Upacara & Doa"}
             </span>
             <h3 className="font-display font-semibold text-lg sm:text-xl text-chalk leading-snug">
               {history.dualRoles.sacredTitle}
