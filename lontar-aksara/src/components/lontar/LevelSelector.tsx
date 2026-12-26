@@ -62,8 +62,8 @@ export function LevelSelector() {
       aria-labelledby="level-selector-heading"
       className="nv-flow-level text-chalk scroll-mt-[var(--nv-nav-h)]"
     >
-      <div className="max-w-7xl mx-auto nv-safe-x py-10 md:py-16">
-        <div className="max-w-2xl space-y-2 mb-7 md:mb-9">
+      <div className="max-w-7xl mx-auto nv-safe-x py-9 sm:py-12 lg:py-16">
+        <div className="max-w-2xl space-y-2 mb-5 sm:mb-7 lg:mb-9">
           <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-champagne">
             03 · {language === "en" ? "Learning Path" : "Jalur Belajar"}
           </p>
@@ -80,7 +80,7 @@ export function LevelSelector() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 border-y border-line divide-y md:divide-y-0 md:divide-x divide-line">
+        <div className="grid grid-cols-1 gap-2.5 sm:gap-3 lg:grid-cols-3 lg:gap-0 lg:border-y lg:border-line lg:divide-x lg:divide-line">
           {LEVEL_ORDER.map((levelKey, idx) => {
             const item = content.ui.levelSelector.options[levelKey];
             const challenge = LEVEL_CHALLENGE[levelKey];
@@ -92,20 +92,25 @@ export function LevelSelector() {
                 type="button"
                 onClick={() => setSelectedLevel(levelKey)}
                 aria-pressed={isSelected}
-                className="group relative w-full text-left py-6 md:py-7 md:px-6 md:first:pl-0 md:last:pr-0 flex flex-col justify-between gap-5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-[-2px]"
+                className={cn(
+                  "group relative w-full text-left px-3.5 py-3.5 sm:px-5 sm:py-4 lg:py-7 lg:px-6 lg:first:pl-0 lg:last:pr-0 flex items-stretch justify-between gap-3 sm:gap-5 lg:flex-col lg:justify-between lg:gap-5 rounded-[10px] border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2 lg:focus-visible:outline-offset-[-2px] lg:rounded-none lg:border-0 lg:bg-transparent",
+                  isSelected
+                    ? "border-champagne/70 bg-champagne/[0.06]"
+                    : "border-line bg-obsidian-surface/60 hover:border-champagne/40 active:bg-obsidian-elevated",
+                )}
               >
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "absolute top-0 inset-x-0 h-[2px] transition-colors",
+                    "hidden lg:block absolute top-0 inset-x-0 h-[2px] transition-colors",
                     isSelected ? "bg-champagne" : "bg-transparent",
                   )}
                 />
 
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <div className="order-2 lg:order-1 flex flex-col items-end justify-center shrink-0 text-right pl-3 sm:pl-5 border-l border-line/70 min-w-[100px] sm:min-w-[144px] max-w-[44%] lg:flex-row lg:flex-wrap lg:items-baseline lg:justify-start lg:text-left lg:pl-0 lg:border-l-0 lg:min-w-0 lg:max-w-none lg:gap-x-3 lg:gap-y-1">
                   <span
                     className={cn(
-                      "font-balinese text-3xl sm:text-4xl !leading-none transition-colors",
+                      "font-balinese text-[21px] min-[380px]:text-[25px] sm:text-3xl lg:text-4xl leading-[1.55] transition-colors",
                       isSelected
                         ? "text-champagne"
                         : "text-chalk/90 group-hover:text-champagne",
@@ -116,42 +121,49 @@ export function LevelSelector() {
                   </span>
                   <span
                     className={cn(
-                      "font-mono text-xs transition-colors",
+                      "font-mono text-[11px] sm:text-xs transition-colors",
                       isSelected
                         ? "font-medium text-champagne"
-                        : "text-graphite/70 group-hover:text-champagne/80",
+                        : "text-graphite/75 group-hover:text-champagne/80",
                     )}
                   >
                     {isSelected ? `= ${challenge.reading}` : "= ?"}
                   </span>
                 </div>
 
-                <div className="space-y-1.5">
-                  <h3 className="font-display font-semibold text-lg sm:text-xl text-chalk leading-snug">
-                    <span className="font-mono text-xs font-normal text-graphite mr-2 tabular-nums">
-                      0{idx + 1} ·
-                    </span>
-                    {item.title}
-                  </h3>
-                  <p className="text-sm text-graphite leading-relaxed">
-                    {language === "en" ? challenge.cueEn : challenge.cueId}
-                  </p>
-                </div>
+                <div className="order-1 lg:order-2 flex-1 min-w-0 flex flex-col justify-between gap-2.5 lg:gap-4">
+                  <div className="space-y-1">
+                    <h3 className="font-display font-semibold text-[15px] sm:text-lg lg:text-xl text-chalk leading-snug">
+                      <span
+                        className={cn(
+                          "font-mono text-xs font-normal mr-1.5 sm:mr-2 tabular-nums transition-colors",
+                          isSelected ? "text-champagne" : "text-graphite",
+                        )}
+                      >
+                        0{idx + 1} ·
+                      </span>
+                      {item.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-graphite leading-relaxed">
+                      {language === "en" ? challenge.cueEn : challenge.cueId}
+                    </p>
+                  </div>
 
-                <span
-                  className={cn(
-                    "font-mono text-[11px] transition-colors",
-                    isSelected ? "text-champagne" : "text-graphite",
-                  )}
-                >
-                  {item.recommendation}
-                </span>
+                  <span
+                    className={cn(
+                      "font-mono text-[10.5px] sm:text-[11px] leading-snug transition-colors",
+                      isSelected ? "text-champagne" : "text-graphite/85",
+                    )}
+                  >
+                    {item.recommendation}
+                  </span>
+                </div>
               </button>
             );
           })}
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="mt-4 sm:mt-5 pt-3.5 lg:pt-0 border-t border-line/60 lg:border-t-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 text-xs">
           <p className="text-graphite">
             {selectedLevel
               ? language === "en"
@@ -165,12 +177,12 @@ export function LevelSelector() {
           <Link
             to={activeChallenge.href}
             state={{ transitionDir: 1 }}
-            className="inline-flex items-center gap-1.5 min-h-11 font-mono text-[11px] uppercase tracking-[0.12em] font-semibold text-champagne hover:text-chalk transition-colors focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
+            className="inline-flex w-full sm:w-auto items-center justify-between sm:justify-end gap-2 min-h-11 px-4 sm:px-0 py-2.5 sm:py-0 rounded-[8px] sm:rounded-none border border-champagne/40 sm:border-0 bg-champagne/[0.07] sm:bg-transparent font-mono text-[11px] uppercase tracking-[0.12em] font-semibold text-champagne hover:text-chalk transition-colors focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
           >
             <span>
               {language === "en" ? activeChallenge.ctaEn : activeChallenge.ctaId}
             </span>
-            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           </Link>
         </div>
       </div>
