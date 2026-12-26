@@ -1,19 +1,124 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
+import {
+  AnimatePresence,
+  animate,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  type AnimationPlaybackControls,
+} from "framer-motion";
 import { X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useLearning } from "@/context/LearningContext";
 import { WIANJANA_DATA } from "@/data/wianjanaData";
+import {
+  clampDragPosition,
+  computeDockedPosition,
+  resolveSnapTarget,
+  type DockBounds,
+  type DockSide,
+  type DockState,
+} from "@/lib/floatingSnap";
+import { cn } from "@/lib/utils";
 
 const PANEL_EASE = [0.22, 1, 0.36, 1] as const;
+const DOCK_STORAGE_KEY = "navaksara_wianjana_dock_v1";
+const DEFAULT_DOCK_STATE: DockState = { side: "right", yRatio: 1 };
+const DRAG_THRESHOLD_PX = 6;
+const KEYBOARD_STEP_Y = 0.12;
+
+interface DragSession {
+  pointerId: number;
+  startClientX: number;
+  startClientY: number;
+  startX: number;
+  startY: number;
+  lastClientX: number;
+  lastTime: number;
+  velocityX: number;
+  moved: boolean;
+}
+
+function readStoredDockState(): DockState {
+  if (typeof window === "undefined") return DEFAULT_DOCK_STATE;
+  try {
+    const raw = window.localStorage.getItem(DOCK_STORAGE_KEY);
+    if (!raw) return DEFAULT_DOCK_STATE;
+    const parsed = JSON.parse(raw) as Partial<DockState>;
+    const side: DockSide =
+      parsed.side === "left" || parsed.side === "right"
+        ? parsed.side
+        : DEFAULT_DOCK_STATE.side;
+    const yRatio =
+      typeof parsed.yRatio === "number" && Number.isFinite(parsed.yRatio)
+        ? Math.min(1, Math.max(0, parsed.yRatio))
+        : DEFAULT_DOCK_STATE.yRatio;
+    return { side, yRatio };
+  } catch {
+    return DEFAULT_DOCK_STATE;
+  }
+}
+
+function persistDockState(state: DockState): void {
+  try {
+    window.localStorage.setItem(DOCK_STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage write failures in private browsing
+  }
+}
+
+function readBounds(el: HTMLElement | null): DockBounds {
+  const viewportWidth = typeof window === "undefined" ? 1280 : window.innerWidth;
+  const viewportHeight = typeof window === "undefined" ? 720 : window.innerHeight;
+  const edgeMargin = viewportWidth >= 640 ? 20 : 12;
+  const headerHeight =
+    typeof document === "undefined"
+      ? 64
+      : (document.querySelector("header")?.getBoundingClientRect().height ?? 64);
+  const rect = el?.getBoundingClientRect();
+
+  return {
+    viewportWidth,
+    viewportHeight,
+    elementWidth: rect && rect.width > 0 ? rect.width : viewportWidth >= 1024 ? 136 : 44,
+    elementHeight: rect && rect.height > 0 ? rect.height : 44,
+    edgeMargin,
+    topInset: headerHeight + edgeMargin,
+    bottomInset: edgeMargin,
+  };
+}
 
 export function FloatingWianjana() {
   const { language, content } = useLanguage();
   const { isExamActive } = useLearning();
   const shouldReduceMotion = useReducedMotion();
+
   const [open, setOpen] = useState(false);
   const [prevExamActive, setPrevExamActive] = useState(isExamActive);
+  const [dockState, setDockState] = useState<DockState>(() => readStoredDockState());
+  const [isDragging, setIsDragging] = useState(false);
+  const [previewSide, setPreviewSide] = useState<DockSide | null>(null);
+
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const dragRef = useRef<DragSession | null>(null);
+  const isDraggingRef = useRef(false);
+  const suppressClickRef = useRef(false);
+  const suppressTimerRef = useRef<number | null>(null);
+  const activeAnimRef = useRef<{
+    x: AnimationPlaybackControls | null;
+    y: AnimationPlaybackControls | null;
+  }>({ x: null, y: null });
+
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
 
   if (isExamActive !== prevExamActive) {
     setPrevExamActive(isExamActive);
@@ -21,6 +126,78 @@ export function FloatingWianjana() {
       setOpen(false);
     }
   }
+
+  const stopAnimations = useCallback(() => {
+    activeAnimRef.current.x?.stop();
+    activeAnimRef.current.y?.stop();
+    activeAnimRef.current = { x: null, y: null };
+  }, []);
+
+  const syncDockedPosition = useCallback(
+    (targetState: DockState, animated = false) => {
+      const pos = computeDockedPosition(targetState, readBounds(triggerRef.current));
+      stopAnimations();
+
+      if (!animated) {
+        x.set(pos.x);
+        y.set(pos.y);
+        return;
+      }
+
+      const transition = shouldReduceMotion
+        ? { duration: 0.08 }
+        : { type: "spring" as const, stiffness: 420, damping: 28, mass: 0.75 };
+
+      activeAnimRef.current = {
+        x: animate(x, pos.x, transition),
+        y: animate(y, pos.y, transition),
+      };
+    },
+    [shouldReduceMotion, stopAnimations, x, y],
+  );
+
+  useLayoutEffect(() => {
+    if (open || isExamActive || isDraggingRef.current) return;
+    syncDockedPosition(dockState, false);
+  }, [dockState, isExamActive, open, syncDockedPosition]);
+
+  useEffect(() => {
+    if (open || isExamActive) return;
+
+    const handleResize = () => {
+      if (isDraggingRef.current) return;
+      syncDockedPosition(dockState, false);
+    };
+
+    window.addEventListener("resize", handleResize);
+
+    const el = triggerRef.current;
+    const observer =
+      el && typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => {
+            if (!isDraggingRef.current) {
+              syncDockedPosition(dockState, false);
+            }
+          })
+        : null;
+    if (el && observer) {
+      observer.observe(el);
+    }
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      observer?.disconnect();
+    };
+  }, [dockState, isExamActive, open, syncDockedPosition]);
+
+  useEffect(() => {
+    return () => {
+      stopAnimations();
+      if (suppressTimerRef.current !== null) {
+        window.clearTimeout(suppressTimerRef.current);
+      }
+    };
+  }, [stopAnimations]);
 
   const closePanel = useCallback(() => {
     setOpen(false);
@@ -47,13 +224,175 @@ export function FloatingWianjana() {
     };
   }, [open, isExamActive]);
 
+  const handlePointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+
+    stopAnimations();
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // Ignore if pointer capture is unavailable
+    }
+
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startClientX: event.clientX,
+      startClientY: event.clientY,
+      startX: x.get(),
+      startY: y.get(),
+      lastClientX: event.clientX,
+      lastTime: performance.now(),
+      velocityX: 0,
+      moved: false,
+    };
+  };
+
+  const handlePointerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const session = dragRef.current;
+    if (!session || session.pointerId !== event.pointerId) return;
+
+    const dx = event.clientX - session.startClientX;
+    const dy = event.clientY - session.startClientY;
+
+    if (!session.moved) {
+      if (Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return;
+      session.moved = true;
+      isDraggingRef.current = true;
+      setIsDragging(true);
+    }
+
+    const now = performance.now();
+    const dtSec = Math.max(0.008, (now - session.lastTime) / 1000);
+    const instantVx = (event.clientX - session.lastClientX) / dtSec;
+    session.velocityX = session.velocityX * 0.65 + instantVx * 0.35;
+    session.lastClientX = event.clientX;
+    session.lastTime = now;
+
+    const bounds = readBounds(event.currentTarget);
+    const clamped = clampDragPosition(session.startX + dx, session.startY + dy, bounds);
+    x.set(clamped.x);
+    y.set(clamped.y);
+
+    const target = resolveSnapTarget(clamped.x, clamped.y, session.velocityX, bounds);
+    setPreviewSide((prev) => (prev === target.side ? prev : target.side));
+  };
+
+  const finishDrag = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const session = dragRef.current;
+    if (!session || session.pointerId !== event.pointerId) return;
+
+    dragRef.current = null;
+    try {
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+      }
+    } catch {
+      // Ignore if pointer already released
+    }
+
+    const wasMoved = session.moved;
+    isDraggingRef.current = false;
+    setIsDragging(false);
+    setPreviewSide(null);
+
+    if (!wasMoved) return;
+
+    suppressClickRef.current = true;
+    if (suppressTimerRef.current !== null) {
+      window.clearTimeout(suppressTimerRef.current);
+    }
+    suppressTimerRef.current = window.setTimeout(() => {
+      suppressClickRef.current = false;
+      suppressTimerRef.current = null;
+    }, 120);
+
+    const bounds = readBounds(event.currentTarget);
+    const target = resolveSnapTarget(x.get(), y.get(), session.velocityX, bounds);
+    const nextState: DockState = { side: target.side, yRatio: target.yRatio };
+
+    setDockState(nextState);
+    persistDockState(nextState);
+
+    stopAnimations();
+    const transition = shouldReduceMotion
+      ? { duration: 0.08 }
+      : { type: "spring" as const, stiffness: 420, damping: 28, mass: 0.75 };
+
+    activeAnimRef.current = {
+      x: animate(x, target.x, transition),
+      y: animate(y, target.y, transition),
+    };
+  };
+
+  const handleTriggerClick = () => {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      if (suppressTimerRef.current !== null) {
+        window.clearTimeout(suppressTimerRef.current);
+        suppressTimerRef.current = null;
+      }
+      return;
+    }
+    setOpen(true);
+  };
+
+  const handleTriggerKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
+    let nextState: DockState | null = null;
+    if (event.key === "ArrowLeft") {
+      nextState = { side: "left", yRatio: dockState.yRatio };
+    } else if (event.key === "ArrowRight") {
+      nextState = { side: "right", yRatio: dockState.yRatio };
+    } else if (event.key === "ArrowUp") {
+      nextState = {
+        side: dockState.side,
+        yRatio: Math.max(0, Number((dockState.yRatio - KEYBOARD_STEP_Y).toFixed(3))),
+      };
+    } else if (event.key === "ArrowDown") {
+      nextState = {
+        side: dockState.side,
+        yRatio: Math.min(1, Number((dockState.yRatio + KEYBOARD_STEP_Y).toFixed(3))),
+      };
+    }
+
+    if (!nextState) return;
+    event.preventDefault();
+    setDockState(nextState);
+    persistDockState(nextState);
+    syncDockedPosition(nextState, true);
+  };
+
   // Completely hidden during Exam Mode (Bilah 04 /ujian)
   if (isExamActive) {
     return null;
   }
 
+  const triggerLabel =
+    language === "en"
+      ? "18 Wianjana Letter Chart (click to open, drag to left or right edge)"
+      : "Daftar 18 Huruf Wianjana (klik untuk buka, geser ke tepi kiri atau kanan)";
+
+  const dialogAlignClass =
+    dockState.side === "left"
+      ? "md:left-5 md:right-auto md:origin-bottom-left"
+      : "md:right-5 md:left-auto md:origin-bottom-right";
+
   return (
     <AnimatePresence initial={false}>
+      {isDragging && previewSide && (
+        <motion.div
+          key="wianjana-snap-rail"
+          aria-hidden="true"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.14 }}
+          className={cn(
+            "fixed top-1/2 -translate-y-1/2 z-40 h-24 w-[3px] rounded-full bg-champagne/80 pointer-events-none",
+            previewSide === "left" ? "left-1.5" : "right-1.5",
+          )}
+        />
+      )}
+
       {open && (
         <motion.div
           key="wianjana-backdrop"
@@ -88,7 +427,10 @@ export function FloatingWianjana() {
             duration: shouldReduceMotion ? 0.12 : 0.22,
             ease: PANEL_EASE,
           }}
-          className="fixed z-50 inset-x-0 bottom-0 md:inset-x-auto md:bottom-5 md:right-5 w-full md:w-[720px] max-h-[85dvh] origin-bottom md:origin-bottom-right flex flex-col bg-obsidian-surface border border-line text-chalk shadow-2xl rounded-t-[14px] md:rounded-[12px] overflow-hidden pb-[env(safe-area-inset-bottom)] md:pb-0 will-change-transform"
+          className={cn(
+            "fixed z-50 inset-x-0 bottom-0 md:inset-x-auto md:bottom-5 w-full md:w-[720px] max-h-[85dvh] origin-bottom flex flex-col bg-obsidian-surface border border-line text-chalk shadow-2xl rounded-t-[14px] md:rounded-[12px] overflow-hidden pb-[env(safe-area-inset-bottom)] md:pb-0 will-change-transform",
+            dialogAlignClass,
+          )}
         >
           <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-line bg-obsidian text-chalk flex items-start justify-between gap-4">
             <div className="space-y-1">
@@ -124,7 +466,10 @@ export function FloatingWianjana() {
                   <span className="font-mono text-[10px] text-graphite self-start">
                     {item.order.toString().padStart(2, "0")}
                   </span>
-                  <span className="font-balinese text-3xl sm:text-4xl text-champagne leading-tight my-1" lang="ban">
+                  <span
+                    className="font-balinese text-3xl sm:text-4xl text-champagne leading-tight my-1"
+                    lang="ban"
+                  >
                     {item.glyph}
                   </span>
                   <span className="font-mono text-xs font-semibold text-chalk">
@@ -148,16 +493,26 @@ export function FloatingWianjana() {
           initial={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.92 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.92 }}
-          whileHover={shouldReduceMotion ? undefined : { y: -2 }}
+          whileHover={shouldReduceMotion || isDragging ? undefined : { scale: 1.03 }}
           whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
           transition={{ duration: shouldReduceMotion ? 0.1 : 0.18, ease: PANEL_EASE }}
-          onClick={() => setOpen(true)}
-          aria-label={content.ui.floatingWianjana.panelTitle}
-          title={content.ui.floatingWianjana.panelTitle}
-          className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] right-[max(0.75rem,env(safe-area-inset-right))] sm:bottom-[max(1.25rem,env(safe-area-inset-bottom))] sm:right-[max(1.25rem,env(safe-area-inset-right))] z-40 h-11 w-11 lg:w-auto px-0 lg:px-3.5 rounded-[12px] border border-[#8A6338] overflow-hidden flex items-center justify-center gap-0 lg:gap-2.5 shadow-[0_12px_28px_rgba(0,0,0,0.6)] select-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={finishDrag}
+          onPointerCancel={finishDrag}
+          onClick={handleTriggerClick}
+          onKeyDown={handleTriggerKeyDown}
+          aria-label={triggerLabel}
+          title={triggerLabel}
           style={{
+            x,
+            y,
             background: "linear-gradient(180deg, #DEC08A 0%, #C79E5E 100%)",
           }}
+          className={cn(
+            "fixed top-0 left-0 z-40 h-11 w-11 lg:w-auto px-0 lg:px-3.5 rounded-[12px] border border-[#8A6338] overflow-hidden flex items-center justify-center gap-0 lg:gap-2.5 shadow-[0_12px_28px_rgba(0,0,0,0.6)] select-none touch-none focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne will-change-transform",
+            isDragging ? "cursor-grabbing" : "cursor-grab",
+          )}
         >
           {/* Subtle inner golden rim frame on compact mobile/tablet emblem */}
           <span
@@ -166,8 +521,14 @@ export function FloatingWianjana() {
           />
 
           {/* 2 subtle pasihan lines */}
-          <span aria-hidden="true" className="hidden lg:block absolute inset-x-2 top-2.5 h-px bg-[#6E4E2B]/30 pointer-events-none" />
-          <span aria-hidden="true" className="hidden lg:block absolute inset-x-2 bottom-2.5 h-px bg-[#6E4E2B]/30 pointer-events-none" />
+          <span
+            aria-hidden="true"
+            className="hidden lg:block absolute inset-x-2 top-2.5 h-px bg-[#6E4E2B]/30 pointer-events-none"
+          />
+          <span
+            aria-hidden="true"
+            className="hidden lg:block absolute inset-x-2 bottom-2.5 h-px bg-[#6E4E2B]/30 pointer-events-none"
+          />
 
           {/* Binding hole with Tridatu knot accent (desktop) */}
           <span
@@ -182,7 +543,10 @@ export function FloatingWianjana() {
           </span>
 
           <span className="relative z-10 flex items-center gap-1.5 whitespace-nowrap">
-            <span className="font-balinese text-xl lg:text-lg text-ink-deep leading-none" lang="ban">
+            <span
+              className="font-balinese text-xl lg:text-lg text-ink-deep leading-none"
+              lang="ban"
+            >
               ᬳ
             </span>
             <span className="hidden lg:inline font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-deep">
