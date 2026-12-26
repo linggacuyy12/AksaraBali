@@ -14,143 +14,131 @@ interface PenganggeGlyphProps {
   className?: string;
 }
 
+type AuthenticKind = Exclude<PenganggeGlyphProps["kind"], "polos" | "none">;
+
+interface GlyphGeometry {
+  anchor: { cx: number; cy: number; r: number };
+  paths: string[];
+}
+
 /**
- * Clean architectural SVG icons for Balinese pengangge signs without using
- * Unicode dotted-circle placeholders (U+25CC).
+ * Authentic vector outlines extracted from NotoSansBalinese-Regular.woff2
+ * normalized to a 100x100 viewBox with matching circular dashed anchors.
  */
-export function PenganggeGlyph({ kind, className = "w-9 h-9" }: PenganggeGlyphProps) {
+const AUTHENTIC_GLYPHS: Record<AuthenticKind, GlyphGeometry> = {
+  ulu: {
+    anchor: { cx: 50, cy: 67.5, r: 17.1 },
+    paths: [
+      "M36.6 33.4 38.9 30.5Q40.5 31.9 42.5 33Q44.4 34.2 46.6 34.9L46.7 34.6Q43.2 32.3 41.8 29.7Q40.4 27.1 40.4 24.5Q40.4 19.9 43.5 17.2Q46.6 14.6 51.8 14.6Q57.2 14.6 60.2 17.6Q63.3 20.7 63.3 26.9Q63.3 31.2 61.8 38.1L57.6 37.3Q58 34.5 58.1 32.6Q58.2 30.7 58.2 29.5Q58.2 24.7 56.5 22.4Q54.8 20.1 51.5 20.1Q48.8 20.1 47.3 21.6Q45.9 23.2 45.9 25.9Q45.9 28.8 47.5 31Q49.2 33.1 52.4 34.9L50.6 38.9Q46.6 38.8 43 37.4Q39.4 36 36.6 33.4Z",
+    ],
+  },
+  suku: {
+    anchor: { cx: 50, cy: 21.7, r: 14.1 },
+    paths: [
+      "M55.9 82.3V64.2Q55.9 61.5 56.1 59.6Q56.3 57.7 56.6 56.4H55.4V37.7H60.7V83Q60.7 86.2 59.9 88.5Q59 90.7 57.2 91.9Q55.4 93 52.6 93Q50.3 93 48.3 92.1Q46.3 91.2 45.2 89.2Q44 87.2 44 83.6Q44 81.1 44.6 78.3Q45.2 75.5 46.3 72.2Q47.4 68.9 48.9 65.2L56.9 45.1V54.7L53.3 65.7Q51.6 70.8 50.7 74.1Q49.7 77.4 49.3 79.5Q48.9 81.6 48.9 83.1Q48.9 85.3 49.6 86.5Q50.3 87.6 51.1 88Q52 88.3 52.6 88.3Q53.9 88.3 54.5 87.6Q55.2 86.9 55.6 85.5Q55.9 84.2 55.9 82.3Z",
+    ],
+  },
+  taleng: {
+    anchor: { cx: 69.8, cy: 27.3, r: 15.3 },
+    paths: [
+      "M42.9 93Q38.5 88.2 36.2 81.5Q33.9 74.7 33.9 65.7Q33.9 61.2 34.5 56Q35.1 50.7 36.5 45.1L40.3 29.1Q41 26.3 41.3 24.3Q41.6 22.4 41.6 20.9Q41.6 17.1 39.8 14.9Q38 12.6 34.4 12.6Q31.6 12.6 29.8 14Q28 15.4 27.2 17.7Q26.4 19.9 26.4 22.6V23.7L23.6 25.4L14.2 10.6L18.1 7.9L24.8 18L23.3 17.5Q24.1 14.1 25.8 11.8Q27.5 9.4 29.9 8.2Q32.4 7 35.6 7Q39.5 7 42.2 8.6Q44.9 10.2 46.3 13.1Q47.7 16 47.7 19.9Q47.7 21.7 47.4 23.7Q47.2 25.7 46.5 28.3L42.6 44.7Q41 51.2 40.4 57.1Q39.8 62.9 39.8 67.2Q39.8 75.1 41.5 80.8Q43.2 86.5 45.4 90.7Z",
+    ],
+  },
+  taleng_tedong: {
+    anchor: { cx: 50.5, cy: 32.2, r: 12 },
+    paths: [
+      "M29.4 83.6Q26 79.9 24.2 74.6Q22.4 69.3 22.4 62.3Q22.4 58.8 22.9 54.7Q23.4 50.6 24.4 46.1L27.4 33.7Q28 31.4 28.2 29.9Q28.4 28.4 28.4 27.2Q28.4 24.3 27 22.5Q25.6 20.7 22.8 20.7Q20.6 20.7 19.2 21.8Q17.8 22.9 17.2 24.7Q16.5 26.5 16.5 28.5V29.4L14.3 30.7L7 19.2L10 17.1L15.3 24.9L14.1 24.6Q14.7 21.9 16 20.1Q17.4 18.2 19.3 17.3Q21.2 16.4 23.8 16.4Q26.8 16.4 28.9 17.6Q31 18.9 32.1 21.1Q33.2 23.4 33.2 26.4Q33.2 27.8 33 29.4Q32.8 31 32.3 33.1L29.2 45.9Q28 51 27.5 55.5Q27 60.1 27 63.5Q27 69.6 28.3 74.1Q29.7 78.6 31.4 81.9Z",
+      "M63.2 23.5Q66.8 20 70.5 18.2Q74.1 16.4 78.4 16.4Q82.9 16.4 86.2 18.4Q89.5 20.5 91.2 24.1Q93 27.8 93 32.5Q93 37 91.4 40.3Q89.9 43.7 87.1 45.5Q84.3 47.3 80.4 47.3Q76 47.3 73.2 45.1Q70.4 43 69.3 39.3L72.7 38.1Q73.9 40.5 75.7 41.9Q77.5 43.3 80.3 43.3Q84.3 43.3 86.3 40.3Q88.4 37.3 88.4 32.5Q88.4 27.1 85.8 23.7Q83.1 20.4 77.9 20.4Q74.3 20.4 71.2 22.1Q68.1 23.8 65 26.5Z",
+    ],
+  },
+  pepet: {
+    anchor: { cx: 50, cy: 70.6, r: 17.1 },
+    paths: [
+      "M26.1 23.4H31.2Q31.2 27.1 31.8 29.6Q32.4 32.1 34 33.7Q35.5 35.3 38.3 36.3L36.9 37.2Q35.9 35.4 35.3 33.4Q34.7 31.3 34.7 29.1Q34.7 23.8 38.1 19.9Q41.5 15.9 47.2 13.7Q52.9 11.5 59.7 11.5Q64.3 11.5 67.5 12.5Q70.6 13.6 72.3 15.6Q73.9 17.6 73.9 20.5Q73.9 24.6 70.4 26.6Q67 28.6 61.1 28.6Q58.4 28.6 55.2 28.2Q52.1 27.7 48.7 26.9L49 22.7Q52.2 23.2 54.9 23.5Q57.6 23.8 59.9 23.8Q63.9 23.8 65.6 22.8Q67.3 21.9 67.3 20.6Q67.3 19.1 65.4 18.1Q63.5 17.1 59.2 17.1Q54 17.1 49.6 18.6Q45.3 20.2 42.7 23.3Q40 26.4 40 30.9Q40 33.1 40.7 35.3Q41.4 37.5 42.7 39.1L40.7 42.2Q35.3 40.9 32 38.5Q28.8 36.2 27.5 32.5Q26.1 28.8 26.1 23.4Z",
+    ],
+  },
+  surang: {
+    anchor: { cx: 50, cy: 67.5, r: 17.1 },
+    paths: [
+      "M67 38.6Q59.8 38.6 54.1 37.3Q48.3 35.9 44 33.2Q39.8 30.5 37 26.5Q34.2 22.4 32.9 17L38.4 14.6Q40.9 24.2 47.8 29.2Q51.3 31.6 56 32.9Q60.8 34.2 67 34.2Z",
+    ],
+  },
+  cecek: {
+    anchor: { cx: 50, cy: 67.4, r: 17.1 },
+    paths: [
+      "M52.7 37.5Q51.8 18.5 44.9 18.5Q44.3 18.5 43.8 18.5Q43.2 18.6 43.1 18.7L42.8 15.8Q44.2 15.2 45.4 15Q46.6 14.7 47.6 14.7Q52.7 14.7 54.9 20Q55.7 21.7 56.1 24.2Q56.6 26.7 56.9 29.8Q57.1 31.5 57.1 33.5Q57.2 35.4 57.2 37.5Z",
+    ],
+  },
+  bisah: {
+    anchor: { cx: 36, cy: 27.1, r: 15.2 },
+    paths: [
+      "M59.7 16.1Q60.7 11.5 63.4 9.3Q66.1 7 70.1 7Q74.3 7 77.1 9.5Q79.8 12.1 79.8 16.7Q79.8 20.6 77.7 22.6Q75.5 24.7 71.2 25.7Q75.4 27.9 77.6 30.7Q79.7 33.6 79.7 37Q79.7 39.2 78.9 42.7Q78.1 46.1 76 50.1Q74 54.2 72.3 58.5Q70.6 62.9 70.6 69Q70.6 75.5 72.6 81.1Q74.7 86.6 77.2 90.7L74.7 93Q70.3 88.3 67.5 81.8Q64.7 75.2 64.7 67.6Q64.7 61.6 66.3 57.3Q67.9 53 69.8 49.2Q71.6 45.5 72.7 42.5Q73.8 39.6 73.8 37.5Q73.8 34.4 70.9 31.8Q68 29.3 62.1 26.8V23.2Q68.3 23 71.1 21.3Q74 19.5 74 16.7Q74 14.7 72.7 13.4Q71.4 12.1 69.7 12.1Q68 12.1 66.2 13.6Q64.5 15.1 62.9 18.1Z",
+    ],
+  },
+  adeg_adeg: {
+    anchor: { cx: 41.6, cy: 37.8, r: 10.9 },
+    paths: [
+      "M64.1 93Q60.6 89.9 58.9 84.7Q57.2 79.5 57.2 72.1Q57.2 65.5 58.6 55.6Q60 45.8 63.3 32.4Q64.5 27.6 64.9 24.5Q65.3 21.4 65.3 19.7Q65.3 15.5 63.6 13.3Q62 11.2 58.7 11.2Q55.7 11.2 53.7 13.2Q51.7 15.3 49.7 20.3L47 19.5Q47.8 15.9 49.4 13.1Q50.9 10.3 53.4 8.6Q55.8 7 59.3 7Q62.5 7 64.9 8.5Q67.2 10 68.5 12.7Q69.8 15.3 69.8 18.9Q69.8 21.4 69.2 25.1Q68.5 28.8 67.2 33.9Q63.9 47 62.7 56.9Q61.4 66.9 61.4 72.8Q61.4 79.6 62.6 84Q63.8 88.4 65.6 91.6Z",
+    ],
+  },
+};
+
+export function PenganggeGlyph({ kind, className = "w-11 h-11" }: PenganggeGlyphProps) {
+  if (kind === "polos" || kind === "none") {
+    return (
+      <svg
+        viewBox="0 0 100 100"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className={className}
+        aria-hidden="true"
+      >
+        <circle
+          cx={50}
+          cy={50}
+          r={22}
+          stroke="currentColor"
+          strokeOpacity="0.34"
+          strokeWidth="2.8"
+          strokeDasharray="6 4.5"
+        />
+        {kind === "polos" ? (
+          <circle cx={50} cy={50} r={5.5} fill="currentColor" />
+        ) : (
+          <path
+            d="M38 50H62"
+            stroke="currentColor"
+            strokeOpacity="0.6"
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
+        )}
+      </svg>
+    );
+  }
+
+  const glyph = AUTHENTIC_GLYPHS[kind];
+
   return (
     <svg
-      viewBox="0 0 40 40"
+      viewBox="0 0 100 100"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       aria-hidden="true"
     >
-      {/* Subtle architectural base slot representing the Wianjana anchor */}
-      <rect
-        x="14"
-        y="15"
-        width="12"
-        height="11"
-        rx="1.5"
+      <circle
+        cx={glyph.anchor.cx}
+        cy={glyph.anchor.cy}
+        r={glyph.anchor.r}
         stroke="currentColor"
-        strokeOpacity="0.28"
-        strokeWidth="1.2"
-        strokeDasharray="2 2"
+        strokeOpacity="0.34"
+        strokeWidth="2.6"
+        strokeDasharray="5 4"
       />
-
-      {kind === "polos" && (
-        <circle cx="20" cy="20.5" r="2.2" fill="currentColor" />
-      )}
-
-      {kind === "none" && (
-        <path
-          d="M15 20.5H25"
-          stroke="currentColor"
-          strokeOpacity="0.55"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        />
-      )}
-
-      {/* Ulu (i) — small ring curve perched above the letter */}
-      {kind === "ulu" && (
-        <circle
-          cx="20"
-          cy="9.5"
-          r="3.4"
-          stroke="currentColor"
-          strokeWidth="2.1"
-        />
-      )}
-
-      {/* Suku (u) — curved hook sweeping below the letter */}
-      {kind === "suku" && (
-        <path
-          d="M16 28C16 32.2 19 34 22.8 33.2C25.2 32.6 26.2 31 25.6 29.2C24.8 27.6 22 28.4 22.6 30.8"
-          stroke="currentColor"
-          strokeWidth="2.1"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      )}
-
-      {/* Taleng (é) — spiral mark standing to the left of the letter */}
-      {kind === "taleng" && (
-        <path
-          d="M9.5 14C6.5 14 5.5 16.5 5.5 20.5C5.5 24.5 7 27 10 27C11.8 27 12.2 25.2 10.6 24.2"
-          stroke="currentColor"
-          strokeWidth="2.1"
-          strokeLinecap="round"
-        />
-      )}
-
-      {/* Taleng Tedong (o) — flanking marks left and right */}
-      {kind === "taleng_tedong" && (
-        <>
-          <path
-            d="M9.5 14C6.5 14 5.5 16.5 5.5 20.5C5.5 24.5 7 27 10 27C11.6 27 11.8 25.2 10.3 24.2"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-          <path
-            d="M30.5 15V24.5C30.5 26.4 31.8 27 33.2 26.6C34.6 26.2 35.2 24.6 34.4 23"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-        </>
-      )}
-
-      {/* Pepet (e) — larger rounded loop above the letter */}
-      {kind === "pepet" && (
-        <path
-          d="M14.5 11.5C14.5 7.4 25.5 7.4 25.5 11.5C25.5 13 24.2 13.6 22.8 12.6C21.6 11.8 21.8 9.6 20 9.6"
-          stroke="currentColor"
-          strokeWidth="2.1"
-          strokeLinecap="round"
-        />
-      )}
-
-      {/* Surang (-r) — sweeping horizontal stroke over top */}
-      {kind === "surang" && (
-        <path
-          d="M13 11.5H27C28.5 11.5 29 10.2 28 9.2"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-        />
-      )}
-
-      {/* Cecek (-ng) — comma dot above right */}
-      {kind === "cecek" && (
-        <path
-          d="M23.5 9.2C23.5 7.6 26 7.6 26 9.2C26 11 24.8 12.2 23.4 13"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-        />
-      )}
-
-      {/* Bisah (-h) — pair of stacked vertical dots to the right */}
-      {kind === "bisah" && (
-        <>
-          <circle cx="31.5" cy="17.2" r="2.2" stroke="currentColor" strokeWidth="1.9" />
-          <circle cx="31.5" cy="24.5" r="2.2" stroke="currentColor" strokeWidth="1.9" />
-        </>
-      )}
-
-      {/* Adeg-adeg (virama) — curving vertical slash to the right */}
-      {kind === "adeg_adeg" && (
-        <path
-          d="M31.5 14C34.2 16 34.2 21.5 31.8 26.2C30.8 28 29.4 29.2 28 29.8"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-        />
-      )}
+      {glyph.paths.map((d, idx) => (
+        <path key={idx} d={d} fill="currentColor" />
+      ))}
     </svg>
   );
 }

@@ -228,7 +228,7 @@ const BoardGlyphTile = memo(function BoardGlyphTile({
         ) : tile.penganggeKind ? (
           <PenganggeGlyph
             kind={tile.penganggeKind}
-            className="w-6 h-6 sm:w-8 sm:h-8 text-white"
+            className="w-7 h-7 sm:w-9 sm:h-9 text-white"
           />
         ) : null}
         <span className="font-mono text-[9px] sm:text-[10.5px] tracking-[0.06em] sm:tracking-[0.08em] text-white/92 truncate max-w-full">

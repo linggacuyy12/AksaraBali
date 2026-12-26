@@ -158,7 +158,7 @@ export function SuaraBlocks({ chapter }: { chapter: SuaraChapterContent }) {
           {chapter.signs.map((sign) => (
             <div key={sign.id} className="border-r border-b border-line bg-obsidian-surface p-4 sm:p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <PenganggeGlyph kind={suaraIconKey(sign.id)} className="w-9 h-9 text-champagne" />
+                <PenganggeGlyph kind={suaraIconKey(sign.id)} className="w-12 h-12 text-champagne" />
                 <span className="font-mono text-xs font-semibold px-2 py-0.5 border border-line bg-obsidian-well text-champagne rounded-[4px]">
                   {sign.sound}
                 </span>
@@ -268,7 +268,7 @@ export function TengenanBlocks({ chapter }: { chapter: TengenanChapterContent })
           {chapter.signs.map((sign) => (
             <div key={sign.id} className="border-r border-b border-line bg-obsidian-surface p-4 sm:p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <PenganggeGlyph kind={tengenanIconKey(sign.id)} className="w-9 h-9 text-sage-light" />
+                <PenganggeGlyph kind={tengenanIconKey(sign.id)} className="w-12 h-12 text-sage-light" />
                 <span className="font-mono text-xs font-semibold px-2 py-0.5 border border-line bg-obsidian-well text-sage-light rounded-[4px]">
                   {sign.sound}
                 </span>

@@ -444,7 +444,7 @@ export const enContent: CurriculumContent = {
         { id: "i", name: "Ulu", sound: "i", glyph: "ᬶ", unicode: "U+1B36", position: "Above letter", description: "A small loop on top. Sounds like 'ee' in 'see'.", sampleOnKa: { glyph: "ᬓᬶ", latin: "ki" }, examples: [{ glyph: "ᬧᬤᬶ", latin: "padi", meaning: "rice paddy" }] },
         { id: "u", name: "Suku", sound: "u", glyph: "ᬸ", unicode: "U+1B38", position: "Below letter", description: "A curled tail underneath. Sounds like 'oo' in 'moon'.", sampleOnKa: { glyph: "ᬓᬸ", latin: "ku" }, examples: [{ glyph: "ᬕᬸᬭᬸ", latin: "guru", meaning: "teacher" }] },
         { id: "e_taleng", name: "Taleng", sound: "é", glyph: "ᬾ", unicode: "U+1B3E", position: "Left of letter", description: "Sits to the left. Makes a clear, sharp 'é' like in 'café'.", sampleOnKa: { glyph: "ᬓᬾ", latin: "ké" }, examples: [{ glyph: "ᬲᬢᬾ", latin: "saté", meaning: "satay" }] },
-        { id: "o", name: "Taleng Tedong", sound: "o", glyph: "ᭀ", unicode: "U+1B40", position: "Both left & right", description: "Wraps around both sides of the letter. Sounds like 'o' in 'coffee'.", sampleOnKa: { glyph: "ᬓᭀ", latin: "ko" }, examples: [{ glyph: "ᬓᭀᬧᬶ", latin: "kopi", meaning: "coffee" }] },
+        { id: "o", name: "Taleng Tedong", sound: "o", glyph: "ᭀ", unicode: "U+1B40", position: "Both left & right", description: "Wraps around both sides of the letter (on letters like 'ka', the right side curves smoothly into the letter's right leg). Sounds like 'o' in 'coffee'.", sampleOnKa: { glyph: "ᬓᭀ", latin: "ko" }, examples: [{ glyph: "ᬓᭀᬧᬶ", latin: "kopi", meaning: "coffee" }] },
         { id: "e_pepet", name: "Pepet", sound: "e", glyph: "ᭂ", unicode: "U+1B42", position: "Above letter", description: "A larger rounded mark on top. Soft 'e' like the 'a' in 'about'.", sampleOnKa: { glyph: "ᬓᭂ", latin: "ke" }, examples: [{ glyph: "ᬫᭂᬮᬶ", latin: "meli", meaning: "to buy" }] },
       ],
       specialCharactersNote: {
@@ -565,8 +565,8 @@ export const enContent: CurriculumContent = {
       signsHeading: "4 Ending Marks (Pengangge Tengenan)",
       signs: [
         { id: "r", name: "Surang", sound: "-r", glyph: "ᬃ", unicode: "U+1B03", position: "Middle or end", description: "The most flexible mark. Works in the middle of a word (kursi) and at the end (pasar).", sampleOnKa: { glyph: "ᬓᬃ", latin: "kar" }, examples: [{ glyph: "ᬧᬲᬃ", latin: "pasar" }, { glyph: "ᬓᬸᬃᬲᬶ", latin: "kursi" }] },
-        { id: "ng", name: "Cecek", sound: "-ng", glyph: "ᬂ", unicode: "U+1B02", position: "End of word only", description: "A small dot above the letter for an ending -ng sound.", sampleOnKa: { glyph: "ᬓᬂ", latin: "kang" }, examples: [{ glyph: "ᬩᬯᬂ", latin: "bawang" }] },
-        { id: "h", name: "Bisah", sound: "-h", glyph: "ᬄ", unicode: "U+1B04", position: "End of word only", description: "Two dots on the right for an ending -h sound.", sampleOnKa: { glyph: "ᬓᬄ", latin: "kah" }, examples: [{ glyph: "ᬲᬯᬄ", latin: "sawah" }] },
+        { id: "ng", name: "Cecek", sound: "-ng", glyph: "ᬂ", unicode: "U+1B02", position: "End of word only", description: "A short curved mark above the letter for an ending -ng sound.", sampleOnKa: { glyph: "ᬓᬂ", latin: "kang" }, examples: [{ glyph: "ᬩᬯᬂ", latin: "bawang" }] },
+        { id: "h", name: "Bisah", sound: "-h", glyph: "ᬄ", unicode: "U+1B04", position: "End of word only", description: "A curved vertical mark on the right for an ending -h sound.", sampleOnKa: { glyph: "ᬓᬄ", latin: "kah" }, examples: [{ glyph: "ᬲᬯᬄ", latin: "sawah" }] },
         { id: "adeg", name: "Adeg-adeg", sound: "silent", glyph: "᭄", unicode: "U+1B44", position: "End of word only", description: "Mutes any ending consonant other than -ng, -r, or -h.", sampleOnKa: { glyph: "ᬓ᭄", latin: "k" }, examples: [{ glyph: "ᬓᬧᬮ᭄", latin: "kapal" }] },
       ],
       perSignRulesHeading: "Where Each Mark Can Go",

@@ -392,7 +392,7 @@ export function AksaraLabBuilder({
                     <div className="flex items-center justify-between gap-2">
                       <PenganggeGlyph
                         kind={opt.iconKey}
-                        className={cn("w-8 h-8", isSelected ? "text-obsidian" : "text-champagne")}
+                        className={cn("w-10 h-10", isSelected ? "text-obsidian" : "text-champagne")}
                       />
                       <span
                         className={cn(
@@ -452,7 +452,7 @@ export function AksaraLabBuilder({
                     <div className="flex items-center justify-between gap-2">
                       <PenganggeGlyph
                         kind={opt.iconKey}
-                        className={cn("w-8 h-8", isSelected ? "text-obsidian" : "text-sage-light")}
+                        className={cn("w-10 h-10", isSelected ? "text-obsidian" : "text-sage-light")}
                       />
                       <span
                         className={cn(
