@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Lock, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 export function Navbar() {
   const { language, content } = useLanguage();
-  const { completedChapters, isExamActive } = useLearning();
+  const { completedChapters } = useLearning();
   const { theme } = useTheme();
   const location = useLocation();
   const isDesktopNav = useMediaQuery("(min-width: 1024px)");
@@ -27,9 +27,6 @@ export function Navbar() {
       setMobileMenuOpen(false);
     }
   }
-
-  const isLabActive = location.pathname === "/lab";
-  const isExamRoute = location.pathname === "/ujian";
 
   useEffect(() => {
     const updateScroll = () => {
@@ -150,6 +147,22 @@ export function Navbar() {
           <div className="hidden lg:flex items-center gap-4 xl:gap-6 font-mono text-[11px] uppercase tracking-[0.12em] xl:tracking-[0.14em] whitespace-nowrap">
             <Link
               to="/"
+              onClick={() => {
+                if (location.pathname === "/") {
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }
+              }}
+              className={cn(
+                "transition-colors",
+                location.pathname === "/" && activeSection === null
+                  ? "text-champagne font-semibold border-b border-champagne/70 pb-0.5"
+                  : "text-graphite hover:text-chalk",
+              )}
+            >
+              Home
+            </Link>
+            <Link
+              to="/"
               state={{ scrollTo: "sejarah" }}
               className={cn(
                 "transition-colors",
@@ -158,7 +171,7 @@ export function Navbar() {
                   : "text-graphite hover:text-chalk",
               )}
             >
-              {content.ui.nav.history}
+              {language === "en" ? "Balinese History" : "Sejarah Aksara Bali"}
             </Link>
             <Link
               to="/"
@@ -170,7 +183,7 @@ export function Navbar() {
                   : "text-graphite hover:text-chalk",
               )}
             >
-              {language === "en" ? "Name Card" : "Kartu Aksara"}
+              {language === "en" ? "Name Card" : "Kartu Aksara Bali"}
             </Link>
             <Link
               to="/"
@@ -182,45 +195,7 @@ export function Navbar() {
                   : "text-graphite hover:text-chalk",
               )}
             >
-              {content.ui.nav.lontarMap}
-            </Link>
-
-            {isExamActive ? (
-              <span
-                aria-disabled="true"
-                title={content.ui.nav.lockedDuringExam}
-                className="inline-flex items-center gap-1.5 text-graphite/70 cursor-not-allowed select-none"
-              >
-                <Lock className="w-3 h-3 text-champagne" aria-hidden="true" />
-                <span>{content.ui.nav.lab}</span>
-                <span className="text-[10px] tracking-[0.06em] normal-case text-champagne">
-                  ({content.ui.nav.lockedDuringExam})
-                </span>
-              </span>
-            ) : (
-              <Link
-                to="/lab"
-                className={cn(
-                  "transition-colors",
-                  isLabActive
-                    ? "text-champagne font-semibold border-b border-champagne/70 pb-0.5"
-                    : "text-graphite hover:text-chalk",
-                )}
-              >
-                {content.ui.nav.lab}
-              </Link>
-            )}
-
-            <Link
-              to="/ujian"
-              className={cn(
-                "transition-colors",
-                isExamRoute
-                  ? "text-champagne font-semibold border-b border-champagne/70 pb-0.5"
-                  : "text-graphite hover:text-champagne",
-              )}
-            >
-              {content.ui.nav.finalExam}
+              {language === "en" ? "Study Map" : "Peta Belajar"}
             </Link>
           </div>
 
@@ -288,11 +263,23 @@ export function Navbar() {
           </div>
           <Link
             to="/"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              if (location.pathname === "/") {
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }
+            }}
+            className="min-h-11 flex items-center py-3 text-chalk hover:text-champagne border-b border-line transition-colors"
+          >
+            Home
+          </Link>
+          <Link
+            to="/"
             state={{ scrollTo: "sejarah" }}
             onClick={() => setMobileMenuOpen(false)}
             className="min-h-11 flex items-center py-3 text-chalk hover:text-champagne border-b border-line transition-colors"
           >
-            {content.ui.nav.history}
+            {language === "en" ? "Balinese History" : "Sejarah Aksara Bali"}
           </Link>
           <Link
             to="/"
@@ -300,39 +287,15 @@ export function Navbar() {
             onClick={() => setMobileMenuOpen(false)}
             className="min-h-11 flex items-center py-3 text-chalk hover:text-champagne border-b border-line transition-colors"
           >
-            {language === "en" ? "Name Card" : "Kartu Aksara"}
+            {language === "en" ? "Name Card" : "Kartu Aksara Bali"}
           </Link>
           <Link
             to="/"
             state={{ scrollTo: "peta-lontar" }}
             onClick={() => setMobileMenuOpen(false)}
-            className="min-h-11 flex items-center py-3 text-chalk hover:text-champagne border-b border-line transition-colors"
-          >
-            {content.ui.nav.lontarMap}
-          </Link>
-          {isExamActive ? (
-            <span className="min-h-11 py-3 inline-flex items-center gap-2 text-graphite border-b border-line">
-              <Lock className="w-3.5 h-3.5 text-champagne" aria-hidden="true" />
-              <span>{content.ui.nav.lab}</span>
-              <span className="normal-case text-[11px] text-champagne">
-                · {content.ui.nav.lockedDuringExam}
-              </span>
-            </span>
-          ) : (
-            <Link
-              to="/lab"
-              onClick={() => setMobileMenuOpen(false)}
-              className="min-h-11 flex items-center py-3 text-chalk hover:text-champagne border-b border-line transition-colors"
-            >
-              {content.ui.nav.lab}
-            </Link>
-          )}
-          <Link
-            to="/ujian"
-            onClick={() => setMobileMenuOpen(false)}
             className="min-h-11 flex items-center py-3 text-chalk hover:text-champagne transition-colors"
           >
-            {content.ui.nav.finalExam}
+            {language === "en" ? "Study Map" : "Peta Belajar"}
           </Link>
         </div>
       )}
