@@ -148,11 +148,13 @@ html[data-theme="light"] {
 .font-display {
   font-family: var(--font-display);
   font-weight: 600;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.015em;
+  word-spacing: 0.04em;
 }
 
 .font-hero {
   font-family: var(--font-hero);
+  word-spacing: 0.04em;
 }
 
 .font-balinese {

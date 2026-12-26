@@ -141,7 +141,7 @@ export function ChapterPage() {
               {blade.accentGlyphs}
             </p>
           )}
-          <h1 className="mt-1 font-display font-semibold text-[1.75rem] sm:text-4xl md:text-5xl lg:text-6xl text-chalk tracking-[-0.032em] leading-[1.08] sm:leading-[1.03]">
+          <h1 className="mt-1 font-display font-semibold text-[1.75rem] sm:text-4xl md:text-5xl lg:text-6xl text-chalk tracking-[-0.018em] leading-[1.08] sm:leading-[1.03]">
             {chapter.title}
           </h1>
           <p className="mt-3 text-base sm:text-lg text-graphite max-w-3xl leading-relaxed">

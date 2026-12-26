@@ -56,7 +56,7 @@ export function LontarLeaf({
   onLeafInfluence,
   onOpen,
 }: LontarLeafProps) {
-  const { content } = useLanguage();
+  const { language, content } = useLanguage();
   const shouldReduceMotion = useReducedMotion();
   const leafRef = useRef<HTMLDivElement | null>(null);
   const dragStartRef = useRef<{ x: number; y: number } | null>(null);
@@ -380,7 +380,7 @@ export function LontarLeaf({
             )}
             {isExamBlade && !isCompleted && (
               <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] px-2 py-0.5 border border-[#6E4E2B] text-ink-deep rounded-[2px]">
-                Prada
+                {language === "en" ? "Exam" : "Ujian"}
               </span>
             )}
           </div>

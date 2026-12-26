@@ -11,7 +11,7 @@ export const enContent: CurriculumContent = {
     nav: {
       home: "Home",
       history: "History",
-      lontarMap: "Lontar Map",
+      lontarMap: "Study Map",
       lab: "Script Lab",
       finalExam: "Final Exam",
       lockedDuringExam: "Locked during exam",
@@ -25,7 +25,7 @@ export const enContent: CurriculumContent = {
       line2Em: "Balinese",
       description:
         "Walk through a short history, meet the 18 base letters (Wianjana), try vowel marks, and build words with ending sounds. Everything is open from the start with no login required.",
-      ctaPrimary: "OPEN LONTAR MAP",
+      ctaPrimary: "OPEN STUDY MAP",
       ctaHistory: "Read History",
       ctaLab: "Open Script Lab",
     },
@@ -58,7 +58,7 @@ export const enContent: CurriculumContent = {
       },
     },
     lontarMap: {
-      heading: "Your Study Map on Palm Leaves",
+      heading: "Lontar Study Map",
       subheading:
         "Four hanging lontar blades taking you from base letters, vowel marks, and ending sounds to the final exam.",
       desktopHint: "Hover or gently pull any blade and the pis bolong coin to see them swing.",
@@ -82,7 +82,7 @@ export const enContent: CurriculumContent = {
       previewLabel: "Balinese Script Output",
       phoneticLabel: "How to Say It",
       breakdownLabel: "Step-by-Step Breakdown",
-      rulesInfoLabel: "Rules Happening Right Now",
+      rulesInfoLabel: "Active Rules",
       noRulesActive: "No special rules triggered yet. Everything here follows the basic pattern.",
       wianjanaPanelTitle: "1. Pick a Base Letter (Wianjana)",
       suaraPanelTitle: "2. Pick a Vowel Mark (Pengangge Suara)",
@@ -94,7 +94,7 @@ export const enContent: CurriculumContent = {
       openFullLab: "Open Full Lab",
     },
     chapterUi: {
-      backToMap: "Back to Lontar Map",
+      backToMap: "Back to Study Map",
       nextChapter: "Next Blade",
       prevChapter: "Previous Blade",
       goToFinalQuiz: "Go to Lontar Exam (Blade 04)",
@@ -128,7 +128,7 @@ export const enContent: CurriculumContent = {
     },
     examUi: {
       startExam: "Start Lontar Exam",
-      examInProgress: "Exam mode is on: the Wianjana chart and Script Lab link are hidden for now.",
+      examInProgress: "Exam mode is active: the Wianjana chart is hidden and Script Lab access is locked for now.",
       diagnosticHeading: "Results by Topic",
       diagnosticSubheading:
         "Check which parts from Blades 01 to 03 feel solid and which ones are worth a quick reread.",
@@ -136,7 +136,7 @@ export const enContent: CurriculumContent = {
       needsReviewBadge: "Review",
       reviewSectionAction: "Reread",
       retakeExam: "Retake Lontar Exam",
-      backToLontar: "Back to Lontar Map",
+      backToLontar: "Back to Study Map",
       exitExam: "Exit Exam",
     },
     floatingWianjana: {
@@ -151,8 +151,8 @@ export const enContent: CurriculumContent = {
     },
   },
   history: {
-    eyebrow: "01 · HISTORY & USES",
-    heading: "From Clay Stamps to Phone Screens",
+    eyebrow: "01 · BALINESE SCRIPT HISTORY",
+    heading: "From Clay Stamps to Digital Screens",
     subheading:
       "For over a thousand years, Balinese script changed shape to fit whatever people wrote on. Today it is still used for daily signs as well as prayers and temple texts.",
     dualRoles: {
@@ -453,7 +453,7 @@ export const enContent: CurriculumContent = {
         raRepa: { glyph: "ᬋ", name: "Ra Repa", unicode: "U+1B0B", example: { glyph: "ᬋᬕ", latin: "rega", meaning: "price" } },
         laLenga: { glyph: "ᬍ", name: "La Lenga", unicode: "U+1B0D", example: { glyph: "ᬍᬕ", latin: "lega", meaning: "glad" } },
       },
-      rulesHeading: "4 Rules People Often Mix Up",
+      rulesHeading: "4 Key Rules to Watch",
       rules: [
         { number: 1, title: "No pepet on ra and la", description: "For weak 're' (like rega), use Ra Repa (ᬋ). For weak 'le' (like lega), use La Lenga (ᬍ).", examples: [{ glyph: "ᬋᬕ", latin: "rega", meaning: "price" }, { glyph: "ᬍᬕ", latin: "lega", meaning: "glad" }] },
         { number: 2, title: "Leave word-final 'a' bare", description: "In spoken Balinese, words like bapa, lima, teka, and sega often sound soft at the end. In writing, keep the last letter plain with no pepet.", examples: [{ glyph: "ᬮᬶᬫ", latin: "lima", meaning: "five / hand" }, { glyph: "ᬢᭂᬓ", latin: "teka", meaning: "to arrive" }] },
@@ -577,7 +577,7 @@ export const enContent: CurriculumContent = {
         { number: 4, title: "Adeg-adeg (silent): end only", description: "Closes final consonants other than -ng, -r, and -h, like kapal (ᬓᬧᬮ᭄)." },
       ],
       beginnerScopeNote:
-        "Good to know if you go further later: muting a consonant in the middle of a word (like 'bakti' or 'pantai') uses stacked letters called gantungan and gempelan.",
+        "For the next stage: muting a consonant in the middle of a word (like 'bakti' or 'pantai') uses stacked letters called gantungan and gempelan.",
       labHeading: "Test the Position Rules",
       labIntro: "Pick cecek (-ng), bisah (-h), or adeg-adeg, then click 'Add Syllable'. The lab will tell you right away if it breaks the basic rule.",
       examplesHeading: "Words With Ending Marks",
@@ -675,9 +675,9 @@ export const enContent: CurriculumContent = {
     id: 4,
     title: "The Lontar Exam",
     subtitle: "Mixed practice covering Blades 01 to 03 and real public signs from Bali.",
-    introHeading: "See How Well You Can Read Now",
+    introHeading: "Test Your Balinese Reading",
     introDescription:
-      "10 mixed questions. While the exam runs, the Wianjana chart hides and the Script Lab link pauses so you can check what you truly remember.",
+      "10 mixed questions across all chapters. While the exam runs, the Wianjana chart stays hidden and Script Lab access is locked so you can check what you truly remember.",
     examModeNotice:
       "Exam mode stays on until you finish or exit. After that, all menus unlock and you will see your results by topic.",
     categoryLabels: {

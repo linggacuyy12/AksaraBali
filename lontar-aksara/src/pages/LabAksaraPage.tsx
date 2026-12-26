@@ -54,7 +54,7 @@ export function LabAksaraPage() {
             <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-champagne font-medium">
               {labUi.pageEyebrow}
             </p>
-            <h1 className="font-display font-semibold text-[1.75rem] sm:text-4xl md:text-5xl text-chalk tracking-[-0.032em] leading-[1.08]">
+            <h1 className="font-display font-semibold text-[1.75rem] sm:text-4xl md:text-5xl text-chalk tracking-[-0.018em] leading-[1.08]">
               {labUi.pageTitle}
             </h1>
             <p className="text-[15px] sm:text-base text-graphite leading-[1.68]">

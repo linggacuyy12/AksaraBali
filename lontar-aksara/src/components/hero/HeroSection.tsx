@@ -206,7 +206,7 @@ export function HeroSection({ onExplore, onReadHistory, opened }: HeroSectionPro
             <span>{heroCopy.eyebrow}</span>
           </motion.p>
 
-          <h1 className="font-hero font-semibold text-[clamp(1.7rem,6vw,2.5rem)] [@media(min-width:640px)_and_(orientation:landscape)]:text-[clamp(1.65rem,3.4vw,2.4rem)] md:text-[clamp(1.85rem,3.1vw,2.85rem)] lg:text-[clamp(2.25rem,3.4vw,3.45rem)] leading-[1.08] lg:leading-[1.03] tracking-[-0.036em] text-chalk mt-3 sm:mt-4">
+          <h1 className="font-hero font-semibold text-[clamp(1.7rem,6vw,2.5rem)] [@media(min-width:640px)_and_(orientation:landscape)]:text-[clamp(1.65rem,3.4vw,2.4rem)] md:text-[clamp(1.85rem,3.1vw,2.85rem)] lg:text-[clamp(2.25rem,3.4vw,3.45rem)] leading-[1.08] lg:leading-[1.03] tracking-[-0.02em] text-chalk mt-3 sm:mt-4">
             <span className="sr-only">{titleLines.join(" ")}</span>
             {titleLines.map((line, index) => (
               <span key={index} aria-hidden="true" className="nv-mask block">

@@ -325,7 +325,7 @@ export function canAddSyllable(syllables: SyllableInput[]): {
           : "adeg-adeg (᭄)";
     return {
       allowed: false,
-      reasonId: `Di aturan dasar (tanpa huruf gantung), ${label} hanya boleh di akhir kata. Ubah tanda mati suku kata terakhir ke "Tanpa Tengenan" atau "Surang (-r)" dulu supaya bisa tambah suku kata.`,
+      reasonId: `Pada aturan dasar (tanpa huruf gantung), ${label} hanya boleh di akhir kata. Ubah tanda mati suku kata terakhir ke "Tanpa Tengenan" atau "Surang (-r)" terlebih dahulu untuk menambah suku kata.`,
       reasonEn: `In basic rules (without stacked letters), ${label} only goes at the end of a word. Change the last syllable's ending mark to "None" or "Surang (-r)" before adding another syllable.`,
     };
   }
@@ -369,7 +369,7 @@ export function updateSyllable(
       titleId: "Adeg-adeg Tidak Pakai Vokal",
       titleEn: "Adeg-adeg Clears Vowel Marks",
       messageId:
-        "Huruf yang sudah dimatikan pakai adeg-adeg (᭄) tidak punya vokal lagi, jadi tanda vokalnya otomatis dikembalikan ke polos.",
+        "Huruf yang sudah dimatikan dengan adeg-adeg (᭄) tidak memiliki vokal lagi, sehingga tanda vokalnya otomatis dikembalikan ke polos.",
       messageEn:
         "A letter silenced by adeg-adeg (᭄) has no vowel left, so its vowel mark is reset to plain.",
       tone: "rule",
@@ -436,7 +436,7 @@ export function composeWord(syllables: SyllableInput[]): ComposedWordResult {
           titleId: "Adeg-adeg Tidak Pakai Vokal",
           titleEn: "Adeg-adeg Clears Vowel Marks",
           messageId:
-            "Huruf yang dimatikan pakai adeg-adeg (᭄) tidak boleh diberi tanda vokal, jadi otomatis dikembalikan ke polos.",
+            "Huruf yang dimatikan dengan adeg-adeg (᭄) tidak boleh diberi tanda vokal, sehingga otomatis dikembalikan ke polos.",
           messageEn:
             "A letter silenced with adeg-adeg (᭄) cannot wear a vowel mark, so it resets to plain.",
           tone: "rule",
@@ -878,7 +878,7 @@ function transliterateWord(word: string): {
           ruleId = "guwung macelek";
           ruleEn = "guwung macelek";
           notesId.add(
-            "Dua huruf mati ketemu 're' lemah memakai tanda Guwung Macelek (ᬓᬺ).",
+            "Dua huruf mati sebelum 're' lemah memakai tanda Guwung Macelek (ᬓᬺ).",
           );
           notesEn.add(
             "A consonant pair before weak 're' uses Guwung Macelek (ᬓᬺ).",
@@ -888,7 +888,7 @@ function transliterateWord(word: string): {
           ruleId = "gantungan la lenga";
           ruleEn = "gantungan la lenga";
           notesId.add(
-            "Dua huruf mati ketemu 'le' lemah memakai gantungan La Lenga.",
+            "Dua huruf mati sebelum 'le' lemah memakai gantungan La Lenga.",
           );
           notesEn.add(
             "A consonant pair before weak 'le' uses a hanging La Lenga.",

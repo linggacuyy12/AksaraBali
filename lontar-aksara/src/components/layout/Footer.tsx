@@ -55,7 +55,7 @@ export function Footer() {
               state={{ scrollTo: "kartu-aksara" }}
               className="py-1 hover:text-champagne transition-colors"
             >
-              {language === "en" ? "Name Card" : "Kartu Aksara"}
+              {language === "en" ? "Name Card" : "Kartu Aksara Bali"}
             </Link>
             <Link
               to="/"

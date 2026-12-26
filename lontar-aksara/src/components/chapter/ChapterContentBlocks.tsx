@@ -237,7 +237,7 @@ export function TengenanBlocks({ chapter }: { chapter: TengenanChapterContent })
   return (
     <div className="space-y-12">
       <div className="space-y-3 max-w-3xl">
-        <h2 className="font-display font-semibold text-3xl text-chalk">{chapter.introHeading}</h2>
+        <h2 className="font-display font-semibold text-2xl sm:text-3xl leading-tight text-chalk">{chapter.introHeading}</h2>
         {chapter.introParagraphs.map((p, idx) => (
           <p key={idx} className="text-base text-chalk/88 leading-relaxed">{p}</p>
         ))}

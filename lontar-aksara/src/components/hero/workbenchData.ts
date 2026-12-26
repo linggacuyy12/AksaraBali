@@ -140,7 +140,7 @@ export const WORKBENCH_PRESETS: WorkbenchPreset[] = [
     id: "sari",
     labelId: "Sari",
     labelEn: "Sari",
-    titleId: ["Ubah bunyi", "vokal jadi", "Sari."],
+    titleId: ["Ubah bunyi", "vokal menjadi", "Sari."],
     titleEn: ["Switch vowel", "sounds to", "Sari."],
     tiles: ["sa", "ra", "ulu"],
     syllables: [
@@ -152,8 +152,8 @@ export const WORKBENCH_PRESETS: WorkbenchPreset[] = [
     id: "kasur",
     labelId: "Kasur",
     labelEn: "Kasur",
-    titleId: ["Gabung vokal", "dan mati:", "Kasur."],
-    titleEn: ["Add ending", "sounds for", "Kasur."],
+    titleId: ["Gabung vokal", "dan akhiran", "Kasur."],
+    titleEn: ["Mix vowels", "and endings", "Kasur."],
     tiles: ["ka", "sa", "suku", "surang"],
     syllables: [
       { wianjanaId: "ka", suaraId: "a", tengenanId: "none" },

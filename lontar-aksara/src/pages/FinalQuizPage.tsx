@@ -79,7 +79,7 @@ export function FinalQuizPage() {
               <p className="mt-3 font-balinese text-2xl sm:text-3xl text-champagne" lang="ban">
                 ᬧᬭᬶᬓ᭄ᬱᬮᭀᬦ᭄ᬢᬃ
               </p>
-              <h1 className="mt-2 font-display font-semibold text-[1.85rem] sm:text-5xl lg:text-6xl text-chalk tracking-[-0.032em] leading-[1.06]">
+              <h1 className="mt-2 font-display font-semibold text-[1.85rem] sm:text-5xl lg:text-6xl text-chalk tracking-[-0.018em] leading-[1.06]">
                 {finalQuiz.title}
               </h1>
               <p className="mt-3 text-base sm:text-lg text-graphite max-w-3xl leading-relaxed">
@@ -114,7 +114,7 @@ export function FinalQuizPage() {
               <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-champagne">
                 04 · {finalQuiz.title}
               </span>
-              <h1 className="mt-2 font-display font-semibold text-[1.75rem] sm:text-4xl md:text-5xl text-chalk tracking-[-0.032em] leading-[1.08]">
+              <h1 className="mt-2 font-display font-semibold text-[1.75rem] sm:text-4xl md:text-5xl text-chalk tracking-[-0.018em] leading-[1.08]">
                 {examUi.diagnosticHeading}
               </h1>
               <p className="mt-2 text-sm sm:text-base text-graphite max-w-2xl leading-relaxed">

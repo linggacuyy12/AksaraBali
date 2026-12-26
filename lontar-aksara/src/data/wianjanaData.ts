@@ -100,7 +100,7 @@ export const WIANJANA_DATA: WianjanaChar[] = [
     glyph: "ᬓ",
     unicode: "U+1B13",
     latin: "ka",
-    phoneticId: "Bunyi 'ka' yang biasa dan jelas",
+    phoneticId: "Bunyi 'ka' seperti di kata kaca",
     phoneticEn: "Sounds like 'ka' in karma",
     analogyId: "seperti 'ka' di kaca",
     analogyEn: "like 'ka' in karma",
@@ -132,7 +132,7 @@ export const WIANJANA_DATA: WianjanaChar[] = [
     row: 2,
     rowLabel: "Da - La",
     noteId:
-      "Bunyinya sama dengan 'da' biasa. Bagian bawahnya dibuat membulat supaya dulu gampang digores di daun lontar.",
+      "Bunyinya sama dengan 'da' biasa. Bagian bawahnya membulat agar mudah digores di atas daun lontar tanpa merobek serat daun.",
     noteEn:
       "Plain 'da' sound. Its rounded bottom made it easier to carve on palm leaves without tearing them.",
     sampleWord: {
@@ -295,7 +295,7 @@ export const WIANJANA_DATA: WianjanaChar[] = [
     row: 3,
     rowLabel: "Ma - Nga",
     noteId:
-      "Bentuknya agak mirip ᬫ (ma) dan ᬗ (nga), tapi ciri gampangnya ᬩ punya lekukan terbuka di sisi kanan.",
+      "Bentuknya mirip ᬫ (ma) dan ᬗ (nga), namun ᬩ punya ciri lekukan terbuka di sisi kanan.",
     noteEn:
       "Looks close to ᬫ (ma) at first glance, so spot ᬩ by its open curve on the right side.",
     sampleWord: {
@@ -343,7 +343,7 @@ export const WIANJANA_DATA: WianjanaChar[] = [
     row: 4,
     rowLabel: "Pa - Nya",
     noteId:
-      "Bentuknya simpel dan gampang dikenali. Sering muncul di kata umum seperti 'pasar' (ᬧᬲᬃ) dan 'padi' (ᬧᬤᬶ).",
+      "Bentuknya sederhana dan mudah dikenali. Sering muncul pada kata umum seperti 'pasar' (ᬧᬲᬃ) dan 'padi' (ᬧᬤᬶ).",
     noteEn:
       "Simple shape that is easy to spot in everyday words like 'pasar' (ᬧᬲᬃ) and 'padi' (ᬧᬤᬶ).",
     sampleWord: {

@@ -326,13 +326,13 @@ export function BalineseNameStudio() {
             <div className="flex items-center gap-3">
               <span aria-hidden="true" className="nv-tridatu-bar block h-[2px] w-8 shrink-0" />
               <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-graphite">
-                {language === "en" ? "02 · Name Card Studio" : "02 · Kartu Aksara"}
+                {language === "en" ? "02 · Name Card Studio" : "02 · Kartu Aksara Bali"}
               </p>
             </div>
 
             <h2
               id="kartu-aksara-heading"
-              className="mt-4 font-display text-[clamp(1.75rem,6.4vw,3.35rem)] leading-[1.06] tracking-[-0.035em] text-chalk"
+              className="mt-4 font-display text-[clamp(1.75rem,6.4vw,3.35rem)] leading-[1.06] tracking-[-0.018em] text-chalk"
             >
               {language === "en" ? (
                 <>
@@ -733,7 +733,7 @@ export function BalineseNameStudio() {
             <p className="font-mono text-[10.5px] leading-relaxed text-graphite/80">
               {language === "en"
                 ? "Follows Balinese spelling rules: cecek (-ng) and bisah (-h) only go at the end of a word, while two consonants mid-word stack with gantungan/gempelan (like Lingga → ᬮᬶᬗ᭄ᬕ). Type é for a sharp 'é' sound (like Déwa, Kadék)."
-                : "Aturannya ikut cara tulis Aksara Bali: cecek (-ng) dan bisah (-h) hanya di akhir kata, sedangkan dua huruf mati di tengah kata digabung pakai gantungan atau gempelan (contoh Lingga → ᬮᬶᬗ᭄ᬕ). Ketik é kalau mau bunyi 'é' tegas (contoh Déwa, Kadék)."}
+                : "Mengikuti kaidah tulis Aksara Bali: cecek (-ng) dan bisah (-h) hanya di akhir kata, sedangkan dua huruf mati di tengah kata digabung dengan gantungan atau gempelan (contoh Lingga → ᬮᬶᬗ᭄ᬕ). Ketik é untuk bunyi 'é' tegas (contoh Déwa, Kadék)."}
             </p>
           </div>
         </div>

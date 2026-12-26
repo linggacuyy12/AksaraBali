@@ -105,13 +105,13 @@ export function LontarMap() {
     >
       <div className="max-w-7xl mx-auto nv-safe-x py-12 md:py-24 [@media(orientation:landscape)_and_(max-height:520px)]:py-10">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 md:mb-10 pb-6 border-b border-line">
-          <div className="space-y-2 max-w-xl">
+          <div className="space-y-2 max-w-2xl">
             <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-champagne">
               04 · {content.ui.nav.lontarMap}
             </p>
             <h2
               id="peta-lontar-heading"
-              className="font-display font-semibold text-[1.75rem] sm:text-5xl text-chalk tracking-[-0.032em] leading-[1.08]"
+              className="font-display font-semibold text-[1.75rem] sm:text-5xl text-chalk tracking-[-0.018em] leading-[1.08]"
             >
               {content.ui.lontarMap.heading}
             </h2>
