@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Check, Copy, Download, RotateCcw, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
@@ -1154,78 +1155,80 @@ export function BalineseNameStudio() {
         </div>
       </div>
 
-      {saveModalOpen && previewCard && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="save-card-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/82 sm:backdrop-blur-sm p-4"
-          onClick={() => setSaveModalOpen(false)}
-        >
+      {saveModalOpen && previewCard && typeof document !== "undefined" &&
+        createPortal(
           <div
-            className="w-full max-w-xl max-h-[90dvh] overflow-y-auto overscroll-contain rounded-[12px] border border-line bg-obsidian-surface p-5 sm:p-6 space-y-4 shadow-2xl"
-            onClick={(event) => event.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="save-card-modal-title"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/82 sm:backdrop-blur-sm px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]"
+            onClick={() => setSaveModalOpen(false)}
           >
-            <div className="flex items-center justify-between gap-3">
-              <h3
-                id="save-card-modal-title"
-                className="font-display font-semibold text-lg sm:text-xl text-chalk"
-              >
-                {language === "en" ? "Save Name Card" : "Simpan Kartu Aksara"}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setSaveModalOpen(false)}
-                aria-label={language === "en" ? "Close" : "Tutup"}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[6px] border border-line text-graphite hover:text-chalk hover:border-champagne transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne"
-              >
-                <X className="size-4" aria-hidden="true" />
-              </button>
+            <div
+              className="w-full max-w-xl max-h-[90dvh] overflow-y-auto overscroll-contain rounded-[12px] border border-line bg-obsidian-surface p-5 sm:p-6 space-y-4 shadow-2xl"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="flex items-center justify-between gap-3">
+                <h3
+                  id="save-card-modal-title"
+                  className="font-display font-semibold text-lg sm:text-xl text-chalk"
+                >
+                  {language === "en" ? "Save Name Card" : "Simpan Kartu Aksara"}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setSaveModalOpen(false)}
+                  aria-label={language === "en" ? "Close" : "Tutup"}
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[6px] border border-line text-graphite hover:text-chalk hover:border-champagne transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne"
+                >
+                  <X className="size-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <img
+                src={previewCard.url}
+                alt={
+                  language === "en"
+                    ? `Balinese name card for ${result.input.trim()}`
+                    : `Kartu Aksara Bali untuk ${result.input.trim()}`
+                }
+                width={1200}
+                height={630}
+                className="w-full h-auto rounded-[8px] border border-line"
+              />
+
+              <p className="text-xs sm:text-sm text-graphite leading-relaxed">
+                {language === "en"
+                  ? "On phone: press and hold the image above, then choose Save Image. On PC/laptop: right-click and Save Image As, or click download below."
+                  : "Di HP: tekan dan tahan gambar di atas, lalu pilih Simpan Gambar. Di PC/laptop: klik kanan lalu Simpan Gambar Sebagai, atau klik tombol unduh di bawah."}
+              </p>
+
+              <div className="flex flex-col sm:flex-row sm:justify-end gap-2.5 pt-1">
+                <a
+                  href={previewCard.url}
+                  download={previewCard.filename}
+                  rel="noopener"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[6px] bg-chalk px-5 font-mono text-[11.5px] font-semibold uppercase tracking-[0.1em] text-obsidian hover:bg-champagne transition-colors focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
+                >
+                  <Download className="size-4" aria-hidden="true" />
+                  <span>
+                    {language === "en"
+                      ? "Direct Download (PNG)"
+                      : "Unduh Langsung (PNG)"}
+                  </span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setSaveModalOpen(false)}
+                  className="inline-flex min-h-11 items-center justify-center rounded-[6px] border border-line bg-obsidian-well px-5 font-mono text-[11.5px] font-medium uppercase tracking-[0.1em] text-chalk hover:border-champagne transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
+                >
+                  {language === "en" ? "Close" : "Tutup"}
+                </button>
+              </div>
             </div>
-
-            <img
-              src={previewCard.url}
-              alt={
-                language === "en"
-                  ? `Balinese name card for ${result.input.trim()}`
-                  : `Kartu Aksara Bali untuk ${result.input.trim()}`
-              }
-              width={1200}
-              height={630}
-              className="w-full h-auto rounded-[8px] border border-line"
-            />
-
-            <p className="text-xs sm:text-sm text-graphite leading-relaxed">
-              {language === "en"
-                ? "On phone: press and hold the image above, then choose Save Image. On PC/laptop: right-click and Save Image As, or click download below."
-                : "Di HP: tekan dan tahan gambar di atas, lalu pilih Simpan Gambar. Di PC/laptop: klik kanan lalu Simpan Gambar Sebagai, atau klik tombol unduh di bawah."}
-            </p>
-
-            <div className="flex flex-col sm:flex-row sm:justify-end gap-2.5 pt-1">
-              <a
-                href={previewCard.url}
-                download={previewCard.filename}
-                rel="noopener"
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[6px] bg-chalk px-5 font-mono text-[11.5px] font-semibold uppercase tracking-[0.1em] text-obsidian hover:bg-champagne transition-colors focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
-              >
-                <Download className="size-4" aria-hidden="true" />
-                <span>
-                  {language === "en"
-                    ? "Direct Download (PNG)"
-                    : "Unduh Langsung (PNG)"}
-                </span>
-              </a>
-              <button
-                type="button"
-                onClick={() => setSaveModalOpen(false)}
-                className="inline-flex min-h-11 items-center justify-center rounded-[6px] border border-line bg-obsidian-well px-5 font-mono text-[11.5px] font-medium uppercase tracking-[0.1em] text-chalk hover:border-champagne transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
-              >
-                {language === "en" ? "Close" : "Tutup"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </section>
   );
 }

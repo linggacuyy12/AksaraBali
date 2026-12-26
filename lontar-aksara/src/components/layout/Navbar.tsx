@@ -94,7 +94,7 @@ export function Navbar() {
         "sticky top-0 z-40 w-full border-b text-chalk transition-colors duration-300",
         isTransparent
           ? "bg-transparent border-transparent"
-          : "bg-obsidian/96 md:bg-obsidian/84 md:backdrop-blur-md border-line",
+          : "bg-obsidian/96 lg:bg-obsidian/84 lg:backdrop-blur-md border-line",
       )}
     >
       <a
