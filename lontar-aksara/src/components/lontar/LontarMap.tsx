@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import {
   motion,
   useMotionValue,
+  useReducedMotion,
   useSpring,
   useTransform,
 } from "framer-motion";
@@ -11,6 +12,7 @@ import { PisBolongPendulum } from "@/components/lontar/PisBolongPendulum";
 import { useLanguage } from "@/context/LanguageContext";
 import { useLearning } from "@/context/LearningContext";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { readDeviceCapability } from "@/lib/devicePerformance";
 
 const PIS_BOLONG_REST_Y = 56;
 
@@ -19,6 +21,11 @@ export function LontarMap() {
   const { selectedLevel, completedChapters, quizScores } = useLearning();
   const navigate = useNavigate();
   const isDesktop = useMediaQuery("(min-width: 768px)");
+  const shouldReduceMotion = Boolean(useReducedMotion());
+  const lowPower = useMemo(
+    () => readDeviceCapability(shouldReduceMotion),
+    [shouldReduceMotion],
+  );
 
   const assemblyRef = useRef<HTMLDivElement | null>(null);
   const isPisActiveRef = useRef(false);
@@ -101,7 +108,7 @@ export function LontarMap() {
     <section
       id="peta-lontar"
       aria-labelledby="peta-lontar-heading"
-      className="nv-flow-lontar text-chalk scroll-mt-[var(--nv-nav-h)]"
+      className="nv-flow-lontar nv-cv-auto text-chalk scroll-mt-[var(--nv-nav-h)]"
     >
       <div className="max-w-7xl mx-auto nv-safe-x py-12 md:py-24 [@media(orientation:landscape)_and_(max-height:520px)]:py-10">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 md:mb-10 pb-6 border-b border-line">
@@ -205,6 +212,7 @@ export function LontarMap() {
                 isCompleted={isCompleted}
                 quizScore={quizScores[blade.id]}
                 isDesktop={isDesktop}
+                lowPower={lowPower}
                 chainX={pisSpringX}
                 chainY={pisSpringY}
                 leafCenterX={leafCenterX}
@@ -225,6 +233,7 @@ export function LontarMap() {
           anchorOffsetX={leafX3}
           anchorOffsetY={leafY3}
           restY={PIS_BOLONG_REST_Y}
+          lowPower={lowPower}
           onActiveChange={handlePisActiveChange}
         />
         </div>

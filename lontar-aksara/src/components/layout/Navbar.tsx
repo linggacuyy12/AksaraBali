@@ -94,7 +94,7 @@ export function Navbar() {
         "sticky top-0 z-40 w-full border-b text-chalk transition-colors duration-300",
         isTransparent
           ? "bg-transparent border-transparent"
-          : "bg-obsidian/84 backdrop-blur-md border-line",
+          : "bg-obsidian/96 md:bg-obsidian/84 md:backdrop-blur-md border-line",
       )}
     >
       <a
@@ -254,7 +254,7 @@ export function Navbar() {
           />
           <div
             id="mobile-nav-drawer"
-            className="lg:hidden relative z-10 border-t border-line bg-obsidian/96 backdrop-blur-md text-chalk nv-safe-x py-2 flex flex-col font-mono text-xs uppercase tracking-[0.14em] max-h-[calc(100dvh-var(--nv-nav-h))] overflow-y-auto overscroll-contain"
+            className="lg:hidden relative z-10 border-t border-line bg-obsidian/98 text-chalk nv-safe-x py-2 flex flex-col font-mono text-xs uppercase tracking-[0.14em] max-h-[calc(100dvh-var(--nv-nav-h))] overflow-y-auto overscroll-contain"
           >
           <div className="sm:hidden flex items-center justify-between gap-3 min-h-11 py-3 border-b border-line normal-case">
             <span className="inline-flex items-center gap-2 text-graphite uppercase">

@@ -86,7 +86,7 @@ export function canvasToPngBlob(canvas: HTMLCanvasElement): Promise<Blob> {
   });
 }
 
-export function triggerBlobDownload(blobUrl: string, filename: string): boolean {
+function triggerBlobDownload(blobUrl: string, filename: string): boolean {
   try {
     const link = document.createElement("a");
     link.download = filename;

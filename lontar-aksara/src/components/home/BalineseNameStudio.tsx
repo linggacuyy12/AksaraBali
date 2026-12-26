@@ -618,7 +618,7 @@ export function BalineseNameStudio() {
     <section
       id="kartu-aksara"
       aria-labelledby="kartu-aksara-heading"
-      className="nv-flow-studio relative overflow-x-clip border-t border-line py-12 sm:py-16 lg:py-24 [@media(orientation:landscape)_and_(max-height:520px)]:py-10 text-chalk scroll-mt-[var(--nv-nav-h)]"
+      className="nv-flow-studio nv-cv-auto relative overflow-x-clip border-t border-line py-12 sm:py-16 lg:py-24 [@media(orientation:landscape)_and_(max-height:520px)]:py-10 text-chalk scroll-mt-[var(--nv-nav-h)]"
     >
       <div
         aria-hidden="true"
@@ -861,9 +861,9 @@ export function BalineseNameStudio() {
                 role="radiogroup"
                 commitMode="live"
                 ariaLabel={language === "en" ? "Card style" : "Gaya kartu"}
-                className="grid w-full grid-cols-3 sm:inline-flex sm:w-auto rounded-[10px] border border-line bg-obsidian-surface p-1 gap-1"
+                className="grid w-full grid-cols-3 xl:inline-flex xl:w-auto rounded-[10px] border border-line bg-obsidian-surface p-1 gap-1"
                 thumbClassName="rounded-[7px] bg-chalk"
-                itemClassName="min-h-10 sm:min-h-9 px-2 sm:px-3 py-2 sm:py-1.5 rounded-[7px] font-mono text-[10px] sm:text-[10.5px] leading-tight text-center uppercase tracking-[0.06em] sm:tracking-[0.08em] sm:whitespace-nowrap"
+                itemClassName="min-h-11 sm:min-h-10 min-w-0 px-1.5 sm:px-3 py-2 sm:py-1.5 rounded-[7px] font-mono text-[10px] sm:text-[10.5px] leading-tight text-center uppercase tracking-[0.04em] sm:tracking-[0.08em] xl:whitespace-nowrap"
                 activeItemClassName="text-obsidian font-semibold"
                 inactiveItemClassName="text-graphite hover:text-chalk"
               />
@@ -1159,7 +1159,7 @@ export function BalineseNameStudio() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="save-card-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/82 sm:backdrop-blur-sm p-4"
           onClick={() => setSaveModalOpen(false)}
         >
           <div

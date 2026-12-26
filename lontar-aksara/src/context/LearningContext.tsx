@@ -20,7 +20,7 @@ export interface QuizScoreRecord {
   records?: QuizAnswerRecord[];
 }
 
-export interface LearningPersistedState {
+interface LearningPersistedState {
   selectedLevel: UserLevel | null;
   completedChapters: ChapterId[];
   quizScores: Partial<Record<ChapterId, QuizScoreRecord>>;

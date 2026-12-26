@@ -15,7 +15,7 @@ import {
 } from "@/lib/balineseEngine";
 import { cn } from "@/lib/utils";
 
-export type AksaraLabMode = "chapter1" | "chapter2" | "chapter3" | "full";
+type AksaraLabMode = "chapter1" | "chapter2" | "chapter3" | "full";
 
 interface AksaraLabBuilderProps {
   mode: AksaraLabMode;

@@ -59,7 +59,7 @@ export interface LabPreset {
 
 export const MAX_SYLLABLES = 3;
 
-export const UNICODE_SUARA = {
+const UNICODE_SUARA = {
   ulu: "\u1B36", // ᬶ
   suku: "\u1B38", // ᬸ
   taleng: "\u1B3E", // ᬾ
@@ -67,12 +67,12 @@ export const UNICODE_SUARA = {
   pepet: "\u1B42", // ᭂ
 } as const;
 
-export const UNICODE_PUNCTUATION = {
+const UNICODE_PUNCTUATION = {
   carikSiki: "\u1B5E", // ᭞ (koma)
   carikKalih: "\u1B5F", // ᭟ (titik)
 } as const;
 
-export const UNICODE_AKSARA_SUARA = {
+const UNICODE_AKSARA_SUARA = {
   aKara: "\u1B05", // ᬅ
   iKara: "\u1B07", // ᬇ
   uKara: "\u1B09", // ᬉ
@@ -80,14 +80,14 @@ export const UNICODE_AKSARA_SUARA = {
   oKara: "\u1B11", // ᬑ
 } as const;
 
-export const UNICODE_SPECIAL = {
+const UNICODE_SPECIAL = {
   raRepa: "\u1B0B", // ᬋ
   laLenga: "\u1B0D", // ᬍ
   guwungMacelek: "\u1B3A", // ᬺ (conjunct Ra Repa)
   gantunganLaLenga: "\u1B3C", // ᬼ (conjunct La Lenga)
 } as const;
 
-export const UNICODE_TENGENAN = {
+const UNICODE_TENGENAN = {
   cecek: "\u1B02", // ᬂ
   surang: "\u1B03", // ᬃ
   bisah: "\u1B04", // ᬄ

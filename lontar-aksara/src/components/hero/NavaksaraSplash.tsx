@@ -180,7 +180,7 @@ export function NavaksaraSplash({ onOpenHero }: NavaksaraSplashProps) {
         className="absolute inset-0 bg-obsidian"
       />
 
-      {/* Quiet Prada Gold ambient aura */}
+      {/* Ambient gold aura */}
       <motion.div
         initial={{ opacity: 0, scale: 0.92 }}
         animate={{
@@ -229,7 +229,6 @@ export function NavaksaraSplash({ onOpenHero }: NavaksaraSplashProps) {
                   initial={{
                     opacity: 0,
                     y: "55%",
-                    filter: "blur(4px)",
                     color: goldColor,
                   }}
                   animate={
@@ -237,13 +236,11 @@ export function NavaksaraSplash({ onOpenHero }: NavaksaraSplashProps) {
                       ? {
                           opacity: 1,
                           y: "0%",
-                          filter: "blur(0px)",
                           color: [goldColor, inkColor],
                         }
                       : {
                           opacity: 0,
                           y: "55%",
-                          filter: "blur(4px)",
                           color: goldColor,
                         }
                   }
@@ -254,11 +251,6 @@ export function NavaksaraSplash({ onOpenHero }: NavaksaraSplashProps) {
                       ease: EASE_OUT,
                     },
                     y: {
-                      duration: LETTER_DURATION,
-                      delay: FIRST_DELAY + index * LETTER_STAGGER,
-                      ease: EASE_OUT,
-                    },
-                    filter: {
                       duration: LETTER_DURATION,
                       delay: FIRST_DELAY + index * LETTER_STAGGER,
                       ease: EASE_OUT,

@@ -30,6 +30,7 @@ interface LontarLeafProps {
   isCompleted: boolean;
   quizScore?: QuizScoreRecord;
   isDesktop: boolean;
+  lowPower: boolean;
   chainX: MotionValue<number>;
   chainY: MotionValue<number>;
   leafCenterX: MotionValue<number>;
@@ -53,6 +54,7 @@ export function LontarLeaf({
   isCompleted,
   quizScore,
   isDesktop,
+  lowPower,
   chainX,
   chainY,
   leafCenterX,
@@ -85,7 +87,7 @@ export function LontarLeaf({
   const ambientRotateY = useMotionValue(0);
 
   useAnimationFrame((time) => {
-    if (shouldReduceMotion || !isInView) return;
+    if (shouldReduceMotion || !isInView || lowPower) return;
     const t = time / 1000;
     const phase = index * 0.9;
     const primary = Math.sin(t * 1.15 + phase);
@@ -101,7 +103,9 @@ export function LontarLeaf({
         dampFactor *
         swayScale,
     );
-    ambientRotateY.set(Math.sin(t * 0.9 + phase + 0.6) * (0.8 + index * 0.3) * dampFactor);
+    if (isDesktop) {
+      ambientRotateY.set(Math.sin(t * 0.9 + phase + 0.6) * (0.8 + index * 0.3) * dampFactor);
+    }
   });
 
   const localX = useMotionValue(0);
@@ -288,7 +292,13 @@ export function LontarLeaf({
       style={{
         x: shouldReduceMotion ? 0 : totalX,
         y: shouldReduceMotion ? 0 : totalY,
-        rotate: shouldReduceMotion ? 0 : isDesktop ? desktopRotateZ : mobileRotateZ,
+        rotate: shouldReduceMotion
+          ? 0
+          : isDesktop
+            ? desktopRotateZ
+            : lowPower
+              ? baseTilt
+              : mobileRotateZ,
         rotateY: isDesktop && !shouldReduceMotion ? desktopRotateY : 0,
         rotateX: isDesktop && !shouldReduceMotion ? desktopRotateX : 0,
         transformOrigin: "50% 50%",
@@ -300,13 +310,13 @@ export function LontarLeaf({
           "inset 0 1px 0 rgba(255, 250, 236, 0.55), inset 0 -2px 5px rgba(110, 78, 43, 0.25), 0 18px 34px -14px rgba(0, 0, 0, 0.72)",
       }}
       className={cn(
-        "group relative w-full min-h-[126px] md:h-[132px] rounded-[24px] border overflow-hidden select-none cursor-pointer will-change-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne",
+        "group relative w-full min-h-[126px] md:h-[132px] rounded-[24px] border overflow-hidden select-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne",
         isExamBlade ? "border-[#A88138]" : "border-[#8A6338]",
-        isDesktop && !shouldReduceMotion && isDragging && "cursor-grabbing z-30",
+        isDesktop && !shouldReduceMotion && isDragging && "cursor-grabbing z-30 will-change-transform",
         isRecommended && "ring-2 ring-champagne ring-offset-2 ring-offset-obsidian",
       )}
     >
-      {!shouldReduceMotion && (
+      {isDesktop && !shouldReduceMotion && (
         <motion.div
           aria-hidden="true"
           className="absolute inset-0 pointer-events-none"

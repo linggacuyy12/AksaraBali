@@ -60,7 +60,7 @@ export function LevelSelector() {
     <section
       id="mulai-belajar"
       aria-labelledby="level-selector-heading"
-      className="nv-flow-level text-chalk scroll-mt-[var(--nv-nav-h)]"
+      className="nv-flow-level nv-cv-auto text-chalk scroll-mt-[var(--nv-nav-h)]"
     >
       <div className="max-w-7xl mx-auto nv-safe-x py-9 sm:py-12 lg:py-16">
         <div className="max-w-2xl space-y-2 mb-5 sm:mb-7 lg:mb-9">

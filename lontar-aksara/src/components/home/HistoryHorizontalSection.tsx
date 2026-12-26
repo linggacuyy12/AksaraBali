@@ -151,17 +151,17 @@ function EraControlsBar({
   const activeEra = history.eras[activeIndex] ?? history.eras[0];
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-stretch sm:justify-between gap-2.5 sm:gap-3">
+    <div className="flex flex-col lg:flex-row lg:items-stretch lg:justify-between gap-2.5 lg:gap-3">
       <SegmentedTabs
         items={history.eras.map((era) => ({
           value: era.id,
           ariaLabel: `${era.index} ${era.period}`,
           label: (
-            <span className="flex flex-col items-center sm:items-start leading-tight">
+            <span className="flex flex-col items-center lg:items-start leading-tight">
               <span className="block font-mono text-[11px] font-medium tracking-[0.12em] text-champagne group-data-[highlighted=true]:text-obsidian group-data-[highlighted=true]:font-semibold transition-colors">
                 {era.index}
               </span>
-              <span className="hidden sm:block font-mono text-[10px] mt-0.5 whitespace-nowrap">
+              <span className="hidden md:block font-mono text-[10px] mt-0.5 whitespace-nowrap">
                 {era.period}
               </span>
             </span>
@@ -176,17 +176,17 @@ function EraControlsBar({
         role="tablist"
         commitMode="live"
         ariaLabel={history.heading}
-        className="grid grid-cols-5 sm:inline-flex sm:items-stretch w-full sm:w-auto rounded-[12px] border border-line bg-obsidian-surface p-1 gap-1"
+        className="grid grid-cols-5 lg:inline-flex lg:items-stretch w-full lg:w-auto rounded-[12px] border border-line bg-obsidian-surface p-1 gap-1"
         thumbClassName="rounded-[8px] bg-chalk"
-        itemClassName="group min-h-11 px-2 sm:px-3.5 py-2 sm:py-2.5 rounded-[8px] text-center sm:text-left"
+        itemClassName="group min-h-11 min-w-0 px-1 sm:px-2 lg:px-3.5 py-2 lg:py-2.5 rounded-[8px] text-center lg:text-left"
         activeItemClassName="text-obsidian"
         inactiveItemClassName="text-graphite hover:text-chalk"
       />
 
-      <div className="flex items-center justify-between sm:justify-end rounded-[12px] border border-line bg-obsidian-surface overflow-hidden shrink-0">
-        <span className="px-3.5 py-2 sm:py-0 font-mono text-[11px] text-graphite truncate">
+      <div className="flex items-center justify-between lg:justify-end rounded-[12px] border border-line bg-obsidian-surface overflow-hidden shrink-0">
+        <span className="px-3.5 py-2 lg:py-0 font-mono text-[11px] text-graphite truncate">
           {activeEra.index} / 0{totalEras}
-          <span className="sm:hidden"> · {activeEra.period}</span>
+          <span className="md:hidden"> · {activeEra.period}</span>
         </span>
         <div className="flex items-center shrink-0">
           <button
@@ -478,6 +478,7 @@ function MobileHorizontalTrack({
   const isScrubbingRef = useRef(false);
   const isProgrammaticScrollRef = useRef(false);
   const scrollAnimRef = useRef<AnimationPlaybackControls | null>(null);
+  const unlockRafRef = useRef<number | null>(null);
 
   const totalEras = history.eras.length;
   const minFill = 1 / Math.max(1, totalEras);
@@ -494,7 +495,16 @@ function MobileHorizontalTrack({
   const stopScrollAnim = useCallback(() => {
     scrollAnimRef.current?.stop();
     scrollAnimRef.current = null;
+    if (unlockRafRef.current !== null) {
+      cancelAnimationFrame(unlockRafRef.current);
+      unlockRafRef.current = null;
+    }
     isProgrammaticScrollRef.current = false;
+    const track = trackRef.current;
+    if (track) {
+      track.style.scrollSnapType = "";
+      track.style.scrollBehavior = "";
+    }
   }, []);
 
   const syncProgressFromScroll = useCallback(() => {
@@ -521,6 +531,12 @@ function MobileHorizontalTrack({
     if (!track) return;
 
     syncProgressFromScroll();
+
+    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+    if (maxScroll > 0 && track.scrollLeft >= maxScroll - 4) {
+      setActiveIndex((prev) => (prev === totalEras - 1 ? prev : totalEras - 1));
+      return;
+    }
 
     const cards = Array.from(track.querySelectorAll<HTMLElement>("[data-era-card]"));
     if (cards.length === 0) return;
@@ -581,8 +597,11 @@ function MobileHorizontalTrack({
         onComplete: () => {
           track.style.scrollSnapType = "";
           track.style.scrollBehavior = "";
-          isProgrammaticScrollRef.current = false;
           scrollAnimRef.current = null;
+          unlockRafRef.current = requestAnimationFrame(() => {
+            unlockRafRef.current = null;
+            isProgrammaticScrollRef.current = false;
+          });
         },
       });
     },
@@ -666,6 +685,7 @@ function MobileHorizontalTrack({
         <div
           ref={trackRef}
           onScroll={updateScrollState}
+          onTouchStart={stopScrollAnim}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
@@ -851,9 +871,9 @@ function InherentVowelDemo({
         ariaLabel={
           language === "en" ? "Switch vowel sound on ka" : "Pilih bunyi pada huruf ka"
         }
-        className="flex w-full gap-1 rounded-[10px] border border-line bg-obsidian-surface p-1"
+        className="grid w-full grid-cols-6 gap-0.5 sm:gap-1 rounded-[10px] border border-line bg-obsidian-surface p-1"
         thumbClassName="rounded-[7px] bg-chalk"
-        itemClassName="min-h-11 flex-1 min-w-0 rounded-[7px] px-1 sm:px-2 font-mono text-[11px] sm:text-xs whitespace-nowrap"
+        itemClassName="min-h-11 min-w-0 rounded-[7px] px-0.5 sm:px-2 font-mono text-[11px] sm:text-xs whitespace-nowrap"
         activeItemClassName="text-obsidian font-semibold"
         inactiveItemClassName="text-chalk/85 hover:text-chalk"
       />

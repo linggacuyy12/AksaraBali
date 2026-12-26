@@ -64,15 +64,15 @@ interface DragState {
   grabCenterOffset: number;
   targetIndex: number;
   abortedByScroll: boolean;
-  captured: boolean;
   holdTimer: ReturnType<typeof setTimeout> | null;
 }
 
 const DRAG_THRESHOLD_PX = 5;
-const SCROLL_ABORT_PX = 6;
+const SCROLL_ABORT_PX = 10;
 const HOLD_MOVE_TOLERANCE_PX = 6;
 const ACTIVE_HOLD_MS = 140;
 const INACTIVE_HOLD_MS = 180;
+const CLICK_SUPPRESS_MS = 400;
 const PRESS_SCALE = 0.97;
 const DRAG_SCALE = 1.02;
 
@@ -126,6 +126,8 @@ export function SegmentedTabs<T extends string>({
   const prevValueRef = useRef<T>(value);
   const suppressClickRef = useRef(false);
   const clickResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const orientationRafRef = useRef<number | null>(null);
+  const windowCleanupRef = useRef<(() => void) | null>(null);
 
   const animsRef = useRef<{
     x: AnimationPlaybackControls | null;
@@ -155,7 +157,6 @@ export function SegmentedTabs<T extends string>({
     grabCenterOffset: 0,
     targetIndex: -1,
     abortedByScroll: false,
-    captured: false,
     holdTimer: null,
   });
 
@@ -183,6 +184,7 @@ export function SegmentedTabs<T extends string>({
   const onDragProgressRef = useRef(onDragProgress);
   const commitModeRef = useRef(commitMode);
   const reducedMotionRef = useRef(prefersReducedMotion);
+  const maxOvershootRef = useRef(maxOvershoot);
 
   useLayoutEffect(() => {
     itemsRef.current = items;
@@ -193,6 +195,7 @@ export function SegmentedTabs<T extends string>({
     onDragProgressRef.current = onDragProgress;
     commitModeRef.current = commitMode;
     reducedMotionRef.current = prefersReducedMotion;
+    maxOvershootRef.current = maxOvershoot;
   });
 
   const stopGeometryAnims = useCallback(() => {
@@ -234,16 +237,44 @@ export function SegmentedTabs<T extends string>({
     }
   }, []);
 
+  const clearSuppressTimer = useCallback(() => {
+    if (clickResetTimerRef.current !== null) {
+      clearTimeout(clickResetTimerRef.current);
+      clickResetTimerRef.current = null;
+    }
+  }, []);
+
+  const detachWindowListeners = useCallback(() => {
+    if (windowCleanupRef.current) {
+      windowCleanupRef.current();
+      windowCleanupRef.current = null;
+    }
+  }, []);
+
+  // Measure sub-pixel rects relative to the track's padding box so fractional CSS grids align crisply.
   const measureRects = useCallback((): MeasuredSegment[] => {
+    const track = trackRef.current;
+    if (!track) return [];
+
+    const trackRect = track.getBoundingClientRect();
+    const scaleX = track.offsetWidth > 0 ? trackRect.width / track.offsetWidth : 1;
+    const scaleY = track.offsetHeight > 0 ? trackRect.height / track.offsetHeight : 1;
+    const safeScaleX = scaleX > 0 ? scaleX : 1;
+    const safeScaleY = scaleY > 0 ? scaleY : 1;
+
+    const originLeft = trackRect.left + track.clientLeft * safeScaleX;
+    const originTop = trackRect.top + track.clientTop * safeScaleY;
+
     const measured: MeasuredSegment[] = [];
     for (let i = 0; i < itemsRef.current.length; i++) {
       const btn = buttonRefs.current[i];
       if (!btn) continue;
+      const btnRect = btn.getBoundingClientRect();
       measured.push({
-        left: btn.offsetLeft,
-        top: btn.offsetTop,
-        width: btn.offsetWidth,
-        height: btn.offsetHeight,
+        left: (btnRect.left - originLeft) / safeScaleX + track.scrollLeft,
+        top: (btnRect.top - originTop) / safeScaleY + track.scrollTop,
+        width: btnRect.width / safeScaleX,
+        height: btnRect.height / safeScaleY,
       });
     }
     rectsRef.current = measured;
@@ -282,7 +313,7 @@ export function SegmentedTabs<T extends string>({
     animateThumbScale(1);
   }, [animateThumbScale]);
 
-  // Measure on mount, resize, and font readiness; snap instantly on layout changes.
+  // Measure on mount, resize, orientation change, and font readiness.
   useLayoutEffect(() => {
     const syncLayout = () => {
       const rects = measureRects();
@@ -293,15 +324,26 @@ export function SegmentedTabs<T extends string>({
       const prev = lastTargetRectRef.current;
       const rectChanged =
         !prev ||
-        prev.left !== target.left ||
-        prev.top !== target.top ||
-        prev.width !== target.width ||
-        prev.height !== target.height;
+        Math.abs(prev.left - target.left) > 0.25 ||
+        Math.abs(prev.top - target.top) > 0.25 ||
+        Math.abs(prev.width - target.width) > 0.25 ||
+        Math.abs(prev.height - target.height) > 0.25;
 
       if (!initializedRef.current || rectChanged) {
         positionThumbAt(activeIndexRef.current, true);
         initializedRef.current = true;
       }
+    };
+
+    const handleOrientationChange = () => {
+      syncLayout();
+      if (orientationRafRef.current !== null) {
+        cancelAnimationFrame(orientationRafRef.current);
+      }
+      orientationRafRef.current = requestAnimationFrame(() => {
+        orientationRafRef.current = null;
+        syncLayout();
+      });
     };
 
     syncLayout();
@@ -320,6 +362,9 @@ export function SegmentedTabs<T extends string>({
       }
     }
 
+    window.addEventListener("resize", syncLayout);
+    window.addEventListener("orientationchange", handleOrientationChange);
+
     let cancelled = false;
     if (typeof document !== "undefined" && document.fonts?.ready) {
       void document.fonts.ready.then(() => {
@@ -330,6 +375,12 @@ export function SegmentedTabs<T extends string>({
     return () => {
       cancelled = true;
       observer?.disconnect();
+      window.removeEventListener("resize", syncLayout);
+      window.removeEventListener("orientationchange", handleOrientationChange);
+      if (orientationRafRef.current !== null) {
+        cancelAnimationFrame(orientationRafRef.current);
+        orientationRafRef.current = null;
+      }
     };
   }, [items.length, measureRects, positionThumbAt]);
 
@@ -355,37 +406,54 @@ export function SegmentedTabs<T extends string>({
     }
   }, [value, activeIndex, measureRects, positionThumbAt]);
 
+  // Block iOS/Android page scroll and edge back-swipe while scrubbing the pill.
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+
+    const handleTouchMove = (event: TouchEvent) => {
+      const drag = dragRef.current;
+      if (!drag.active) return;
+      if (drag.dragging || drag.startedOnActive) {
+        if (event.cancelable) {
+          event.preventDefault();
+        }
+      }
+    };
+
+    track.addEventListener("touchmove", handleTouchMove, { passive: false });
+    return () => {
+      track.removeEventListener("touchmove", handleTouchMove);
+    };
+  }, []);
+
   useEffect(() => {
     return () => {
       clearHoldTimer();
+      clearSuppressTimer();
+      detachWindowListeners();
       stopGeometryAnims();
       stopScaleAnims();
-      if (clickResetTimerRef.current !== null) {
-        clearTimeout(clickResetTimerRef.current);
-      }
     };
-  }, [clearHoldTimer, stopGeometryAnims, stopScaleAnims]);
+  }, [
+    clearHoldTimer,
+    clearSuppressTimer,
+    detachWindowListeners,
+    stopGeometryAnims,
+    stopScaleAnims,
+  ]);
 
   const engageDragMode = useCallback(
-    (pointerId: number, moveThumbToPressed: boolean) => {
-      const track = trackRef.current;
+    (moveThumbToPressed: boolean) => {
       const drag = dragRef.current;
-      if (!track || !drag.active || drag.dragging || drag.abortedByScroll) return;
+      if (!drag.active || drag.dragging || drag.abortedByScroll) return;
 
       clearHoldTimer();
       drag.dragging = true;
       setIsGrabbing(true);
       onItemHoverRef.current?.(null);
 
-      try {
-        track.setPointerCapture(pointerId);
-        drag.captured = true;
-      } catch {
-        drag.captured = false;
-      }
-
       animateThumbScale(DRAG_SCALE);
-
       tryVibrate(6);
 
       if (moveThumbToPressed && drag.pressedIndex >= 0) {
@@ -413,40 +481,171 @@ export function SegmentedTabs<T extends string>({
     [animateThumbScale, clearHoldTimer, positionThumbAt],
   );
 
-  const releaseDragCapture = useCallback((pointerId: number) => {
-    const track = trackRef.current;
+  const cancelActiveGesture = useCallback(() => {
     const drag = dragRef.current;
-    if (!track || !drag.captured) return;
-    drag.captured = false;
-    try {
-      if (track.hasPointerCapture?.(pointerId)) {
-        track.releasePointerCapture(pointerId);
-      }
-    } catch {
-      // Ignore if pointer capture already ended.
+    clearHoldTimer();
+    detachWindowListeners();
+    const wasDragging = drag.dragging;
+    drag.active = false;
+    drag.dragging = false;
+    drag.abortedByScroll = false;
+    setIsGrabbing(false);
+    setDragPreviewIndex(null);
+    resetThumbScale();
+    if (wasDragging) {
+      onDragProgressRef.current?.(null, activeIndexRef.current);
+      positionThumbAt(activeIndexRef.current, false);
     }
-  }, []);
+  }, [clearHoldTimer, detachWindowListeners, positionThumbAt, resetThumbScale]);
 
-  const cancelGesture = useCallback(
-    (pointerId: number) => {
+  const handleGlobalPointerMove = useCallback(
+    (event: PointerEvent) => {
       const drag = dragRef.current;
-      clearHoldTimer();
-      if (drag.captured) {
-        releaseDragCapture(pointerId);
+      if (!drag.active || event.pointerId !== drag.pointerId) return;
+
+      drag.lastClientX = event.clientX;
+      const dx = event.clientX - drag.startClientX;
+      const dy = event.clientY - drag.startClientY;
+
+      if (!drag.dragging) {
+        if (drag.abortedByScroll) return;
+
+        if (
+          !drag.startedOnActive &&
+          Math.abs(dy) >= SCROLL_ABORT_PX &&
+          Math.abs(dy) > Math.abs(dx)
+        ) {
+          clearHoldTimer();
+          drag.abortedByScroll = true;
+          resetThumbScale();
+          return;
+        }
+
+        if (
+          Math.abs(dx) >= DRAG_THRESHOLD_PX &&
+          (drag.startedOnActive || Math.abs(dx) >= Math.abs(dy) * 1.1)
+        ) {
+          engageDragMode(false);
+        } else {
+          return;
+        }
       }
+
+      const track = trackRef.current;
+      const rects = rectsRef.current;
+      if (!track || rects.length === 0) return;
+
+      const trackRect = track.getBoundingClientRect();
+      const scaleX = track.offsetWidth > 0 ? trackRect.width / track.offsetWidth : 1;
+      const safeScaleX = scaleX > 0 ? scaleX : 1;
+      const originLeft = trackRect.left + track.clientLeft * safeScaleX;
+      const localX = (event.clientX - originLeft) / safeScaleX + track.scrollLeft;
+      const desiredCenterX = localX - drag.grabCenterOffset;
+      const metrics = computeDragThumb(rects, desiredCenterX, maxOvershootRef.current);
+
+      if (metrics.targetIndex < 0) return;
+
+      stopGeometryAnims();
+      thumbX.set(metrics.left);
+      thumbW.set(metrics.width);
+      const targetRect = rects[metrics.targetIndex];
+      if (targetRect) {
+        thumbY.set(targetRect.top);
+        thumbH.set(targetRect.height);
+      }
+      if (reducedMotionRef.current) {
+        thumbScaleX.set(1);
+        thumbScaleY.set(1);
+      } else {
+        thumbScaleX.set(DRAG_SCALE * (1 - Math.abs(metrics.overshootRatio) * 0.035));
+        thumbScaleY.set(DRAG_SCALE);
+      }
+
+      const progress = computeNormalizedProgress(
+        rects,
+        metrics.left + metrics.width / 2,
+      );
+      onDragProgressRef.current?.(progress, metrics.targetIndex);
+
+      if (metrics.targetIndex !== drag.targetIndex) {
+        drag.targetIndex = metrics.targetIndex;
+        setDragPreviewIndex(metrics.targetIndex);
+        tryVibrate(4);
+
+        if (commitModeRef.current === "live") {
+          const nextItem = itemsRef.current[metrics.targetIndex];
+          if (nextItem && nextItem.value !== valueRef.current) {
+            onChangeRef.current(nextItem.value);
+          }
+        }
+      }
+    },
+    [
+      clearHoldTimer,
+      engageDragMode,
+      resetThumbScale,
+      stopGeometryAnims,
+      thumbH,
+      thumbScaleX,
+      thumbScaleY,
+      thumbW,
+      thumbX,
+      thumbY,
+    ],
+  );
+
+  const handleGlobalPointerUp = useCallback(
+    (event: PointerEvent) => {
+      const drag = dragRef.current;
+      if (!drag.active || event.pointerId !== drag.pointerId) return;
+
+      clearHoldTimer();
+      detachWindowListeners();
+
       const wasDragging = drag.dragging;
+      const finalIndex = drag.targetIndex;
       drag.active = false;
       drag.dragging = false;
       drag.abortedByScroll = false;
-      setIsGrabbing(false);
-      setDragPreviewIndex(null);
-      resetThumbScale();
+
       if (wasDragging) {
-        onDragProgressRef.current?.(null, activeIndexRef.current);
-        positionThumbAt(activeIndexRef.current, false);
+        suppressClickRef.current = true;
+        clearSuppressTimer();
+        clickResetTimerRef.current = setTimeout(() => {
+          suppressClickRef.current = false;
+          clickResetTimerRef.current = null;
+        }, CLICK_SUPPRESS_MS);
+
+        setIsGrabbing(false);
+        setDragPreviewIndex(null);
+        resetThumbScale();
+
+        const resolvedIndex = finalIndex >= 0 ? finalIndex : activeIndexRef.current;
+        const finalItem = itemsRef.current[resolvedIndex];
+        if (finalItem && finalItem.value !== valueRef.current) {
+          onChangeRef.current(finalItem.value);
+        }
+        onDragProgressRef.current?.(null, resolvedIndex);
+        positionThumbAt(resolvedIndex, false);
+      } else {
+        resetThumbScale();
       }
     },
-    [clearHoldTimer, positionThumbAt, releaseDragCapture, resetThumbScale],
+    [
+      clearHoldTimer,
+      clearSuppressTimer,
+      detachWindowListeners,
+      positionThumbAt,
+      resetThumbScale,
+    ],
+  );
+
+  const handleGlobalPointerCancel = useCallback(
+    (event: PointerEvent) => {
+      if (event.pointerId !== dragRef.current.pointerId) return;
+      cancelActiveGesture();
+    },
+    [cancelActiveGesture],
   );
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -459,7 +658,10 @@ export function SegmentedTabs<T extends string>({
     if (rects.length === 0) return;
 
     const trackRect = track.getBoundingClientRect();
-    const localX = event.clientX - trackRect.left + track.scrollLeft;
+    const scaleX = track.offsetWidth > 0 ? trackRect.width / track.offsetWidth : 1;
+    const safeScaleX = scaleX > 0 ? scaleX : 1;
+    const originLeft = trackRect.left + track.clientLeft * safeScaleX;
+    const localX = (event.clientX - originLeft) / safeScaleX + track.scrollLeft;
 
     const targetEl = event.target as HTMLElement | null;
     const buttonEl = targetEl?.closest<HTMLButtonElement>("[data-segment-index]");
@@ -471,6 +673,7 @@ export function SegmentedTabs<T extends string>({
     const activeCenter = activeRect ? activeRect.left + activeRect.width / 2 : localX;
 
     clearHoldTimer();
+    detachWindowListeners();
 
     const drag = dragRef.current;
     drag.active = true;
@@ -484,7 +687,15 @@ export function SegmentedTabs<T extends string>({
     drag.grabCenterOffset = startedOnActive ? localX - activeCenter : 0;
     drag.targetIndex = activeIndex;
     drag.abortedByScroll = false;
-    drag.captured = false;
+
+    window.addEventListener("pointermove", handleGlobalPointerMove, { passive: true });
+    window.addEventListener("pointerup", handleGlobalPointerUp);
+    window.addEventListener("pointercancel", handleGlobalPointerCancel);
+    windowCleanupRef.current = () => {
+      window.removeEventListener("pointermove", handleGlobalPointerMove);
+      window.removeEventListener("pointerup", handleGlobalPointerUp);
+      window.removeEventListener("pointercancel", handleGlobalPointerCancel);
+    };
 
     if (startedOnActive) {
       animateThumbScale(PRESS_SCALE);
@@ -495,7 +706,7 @@ export function SegmentedTabs<T extends string>({
           !drag.abortedByScroll &&
           Math.abs(drag.lastClientX - drag.startClientX) <= HOLD_MOVE_TOLERANCE_PX
         ) {
-          engageDragMode(drag.pointerId, false);
+          engageDragMode(false);
         }
       }, ACTIVE_HOLD_MS);
     } else {
@@ -506,131 +717,10 @@ export function SegmentedTabs<T extends string>({
           !drag.abortedByScroll &&
           Math.abs(drag.lastClientX - drag.startClientX) <= HOLD_MOVE_TOLERANCE_PX
         ) {
-          engageDragMode(drag.pointerId, true);
+          engageDragMode(true);
         }
       }, INACTIVE_HOLD_MS);
     }
-  };
-
-  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current;
-    if (!drag.active || event.pointerId !== drag.pointerId) return;
-
-    drag.lastClientX = event.clientX;
-    const dx = event.clientX - drag.startClientX;
-    const dy = event.clientY - drag.startClientY;
-
-    if (!drag.dragging) {
-      if (drag.abortedByScroll) return;
-
-      if (Math.abs(dy) >= SCROLL_ABORT_PX && Math.abs(dy) > Math.abs(dx)) {
-        clearHoldTimer();
-        drag.abortedByScroll = true;
-        resetThumbScale();
-        return;
-      }
-
-      if (Math.abs(dx) >= DRAG_THRESHOLD_PX && Math.abs(dx) >= Math.abs(dy) * 1.15) {
-        engageDragMode(event.pointerId, false);
-      } else {
-        return;
-      }
-    }
-
-    const track = trackRef.current;
-    const rects = rectsRef.current;
-    if (!track || rects.length === 0) return;
-
-    const trackRect = track.getBoundingClientRect();
-    const localX = event.clientX - trackRect.left + track.scrollLeft;
-    const desiredCenterX = localX - drag.grabCenterOffset;
-    const metrics = computeDragThumb(rects, desiredCenterX, maxOvershoot);
-
-    if (metrics.targetIndex < 0) return;
-
-    stopGeometryAnims();
-    thumbX.set(metrics.left);
-    thumbW.set(metrics.width);
-    const targetRect = rects[metrics.targetIndex];
-    if (targetRect) {
-      thumbY.set(targetRect.top);
-      thumbH.set(targetRect.height);
-    }
-    if (reducedMotionRef.current) {
-      thumbScaleX.set(1);
-      thumbScaleY.set(1);
-    } else {
-      thumbScaleX.set(DRAG_SCALE * (1 - Math.abs(metrics.overshootRatio) * 0.035));
-      thumbScaleY.set(DRAG_SCALE);
-    }
-
-    const progress = computeNormalizedProgress(
-      rects,
-      metrics.left + metrics.width / 2,
-    );
-    onDragProgressRef.current?.(progress, metrics.targetIndex);
-
-    if (metrics.targetIndex !== drag.targetIndex) {
-      drag.targetIndex = metrics.targetIndex;
-      setDragPreviewIndex(metrics.targetIndex);
-      tryVibrate(4);
-
-      if (commitModeRef.current === "live") {
-        const nextItem = itemsRef.current[metrics.targetIndex];
-        if (nextItem && nextItem.value !== valueRef.current) {
-          onChangeRef.current(nextItem.value);
-        }
-      }
-    }
-  };
-
-  const handlePointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current;
-    clearHoldTimer();
-    if (!drag.active || event.pointerId !== drag.pointerId) return;
-
-    const wasDragging = drag.dragging;
-    const finalIndex = drag.targetIndex;
-    releaseDragCapture(event.pointerId);
-
-    drag.active = false;
-    drag.dragging = false;
-    drag.abortedByScroll = false;
-
-    if (wasDragging) {
-      suppressClickRef.current = true;
-      if (clickResetTimerRef.current !== null) {
-        clearTimeout(clickResetTimerRef.current);
-      }
-      clickResetTimerRef.current = setTimeout(() => {
-        suppressClickRef.current = false;
-        clickResetTimerRef.current = null;
-      }, 0);
-
-      setIsGrabbing(false);
-      setDragPreviewIndex(null);
-      resetThumbScale();
-
-      const resolvedIndex = finalIndex >= 0 ? finalIndex : activeIndexRef.current;
-      const finalItem = itemsRef.current[resolvedIndex];
-      if (finalItem && finalItem.value !== valueRef.current) {
-        onChangeRef.current(finalItem.value);
-      }
-      onDragProgressRef.current?.(null, resolvedIndex);
-      positionThumbAt(resolvedIndex, false);
-    } else {
-      resetThumbScale();
-    }
-  };
-
-  const handlePointerCancel = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.pointerId !== dragRef.current.pointerId) return;
-    cancelGesture(event.pointerId);
-  };
-
-  const handleLostPointerCapture = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!dragRef.current.active || event.pointerId !== dragRef.current.pointerId) return;
-    cancelGesture(event.pointerId);
   };
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -664,10 +754,8 @@ export function SegmentedTabs<T extends string>({
       aria-label={ariaLabel}
       onKeyDown={handleKeyDown}
       onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={handlePointerCancel}
-      onLostPointerCapture={handleLostPointerCapture}
+      onContextMenu={(event) => event.preventDefault()}
+      onDragStart={(event) => event.preventDefault()}
       onPointerLeave={() => {
         if (!dragRef.current.dragging) {
           onItemHover?.(null);
@@ -692,8 +780,8 @@ export function SegmentedTabs<T extends string>({
           opacity: thumbOpacity,
         }}
         className={cn(
-          "pointer-events-none absolute top-0 left-0 z-0 will-change-transform shadow-[0_1px_3px_rgba(0,0,0,0.28)]",
-          isGrabbing && "shadow-[0_8px_18px_-6px_rgba(0,0,0,0.5)]",
+          "pointer-events-none absolute top-0 left-0 z-0 shadow-[0_1px_3px_rgba(0,0,0,0.28)]",
+          isGrabbing && "will-change-transform shadow-[0_8px_18px_-6px_rgba(0,0,0,0.5)]",
           thumbClassName,
         )}
       />
@@ -722,6 +810,8 @@ export function SegmentedTabs<T extends string>({
             onClick={(event) => {
               if (suppressClickRef.current) {
                 event.preventDefault();
+                suppressClickRef.current = false;
+                clearSuppressTimer();
                 return;
               }
               onChange(item.value);
@@ -733,6 +823,7 @@ export function SegmentedTabs<T extends string>({
             }}
             className={cn(
               "relative z-10 inline-flex items-center justify-center transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2",
+              isSelected ? "touch-none" : "touch-pan-y",
               isGrabbing
                 ? "cursor-grabbing"
                 : isSelected

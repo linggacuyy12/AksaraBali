@@ -428,7 +428,7 @@ export function FloatingWianjana() {
             ease: PANEL_EASE,
           }}
           className={cn(
-            "fixed z-50 inset-x-0 bottom-0 md:inset-x-auto md:bottom-5 w-full md:w-[720px] max-h-[85dvh] origin-bottom flex flex-col bg-obsidian-surface border border-line text-chalk shadow-2xl rounded-t-[14px] md:rounded-[12px] overflow-hidden pb-[env(safe-area-inset-bottom)] md:pb-0 will-change-transform",
+            "fixed z-50 inset-x-0 bottom-0 md:inset-x-auto md:bottom-5 w-full md:w-[720px] max-h-[85dvh] origin-bottom flex flex-col bg-obsidian-surface border border-line text-chalk shadow-2xl rounded-t-[14px] md:rounded-[12px] overflow-hidden pb-[env(safe-area-inset-bottom)] md:pb-0",
             dialogAlignClass,
           )}
         >
@@ -510,8 +510,8 @@ export function FloatingWianjana() {
             background: "linear-gradient(180deg, #DEC08A 0%, #C79E5E 100%)",
           }}
           className={cn(
-            "fixed top-0 left-0 z-40 h-11 w-11 lg:w-auto px-0 lg:px-3.5 rounded-[12px] border border-[#8A6338] overflow-hidden flex items-center justify-center gap-0 lg:gap-2.5 shadow-[0_12px_28px_rgba(0,0,0,0.6)] select-none touch-none focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne will-change-transform",
-            isDragging ? "cursor-grabbing" : "cursor-grab",
+            "fixed top-0 left-0 z-40 h-11 w-11 lg:w-auto px-0 lg:px-3.5 rounded-[12px] border border-[#8A6338] overflow-hidden flex items-center justify-center gap-0 lg:gap-2.5 shadow-[0_12px_28px_rgba(0,0,0,0.6)] select-none touch-none focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne",
+            isDragging ? "cursor-grabbing will-change-transform" : "cursor-grab",
           )}
         >
           {/* Subtle inner golden rim frame on compact mobile/tablet emblem */}

@@ -6,6 +6,7 @@ interface LontarSunbeamProps {
   finePointer: boolean;
   lit: boolean;
   theme: ThemeMode;
+  lowPower: boolean;
 }
 
 const SHADER_THEME_CONFIG: Record<
@@ -172,7 +173,13 @@ function compileShader(gl: WebGL2RenderingContext, type: number, source: string)
   return shader;
 }
 
-export function LontarSunbeam({ reduceMotion, finePointer, lit, theme }: LontarSunbeamProps) {
+export function LontarSunbeam({
+  reduceMotion,
+  finePointer,
+  lit,
+  theme,
+  lowPower,
+}: LontarSunbeamProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const flagsRef = useRef({ reduceMotion, finePointer, lit, theme });
   const syncRef = useRef<() => void>(() => {});
@@ -184,7 +191,12 @@ export function LontarSunbeam({ reduceMotion, finePointer, lit, theme }: LontarS
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || lowPower) {
+      if (canvas) {
+        delete canvas.dataset.ready;
+      }
+      return;
+    }
 
     let teardown = () => {};
 
@@ -250,8 +262,8 @@ export function LontarSunbeam({ reduceMotion, finePointer, lit, theme }: LontarS
 
       const resize = () => {
         const isTouch = !flagsRef.current.finePointer;
-        const maxDpr = isTouch ? 1.25 : 1.5;
-        const resScale = isTouch ? 0.52 : SHADER_MOTION.resolution;
+        const maxDpr = isTouch ? 1 : 1.5;
+        const resScale = isTouch ? 0.45 : SHADER_MOTION.resolution;
         const scale = Math.min(window.devicePixelRatio || 1, maxDpr) * resScale;
         const width = Math.max(1, Math.round(canvas.clientWidth * scale));
         const height = Math.max(1, Math.round(canvas.clientHeight * scale));
@@ -303,7 +315,7 @@ export function LontarSunbeam({ reduceMotion, finePointer, lit, theme }: LontarS
       };
 
       const loop = (now: number) => {
-        if (!flagsRef.current.finePointer && now - lastDraw < 32) {
+        if (!flagsRef.current.finePointer && now - lastDraw < 48) {
           frame = requestAnimationFrame(loop);
           return;
         }
@@ -400,7 +412,7 @@ export function LontarSunbeam({ reduceMotion, finePointer, lit, theme }: LontarS
       canvas.removeEventListener("webglcontextlost", handleLost);
       canvas.removeEventListener("webglcontextrestored", handleRestored);
     };
-  }, []);
+  }, [lowPower]);
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">

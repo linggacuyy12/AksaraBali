@@ -16,6 +16,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { useLearning } from "@/context/LearningContext";
 import { useTheme } from "@/context/ThemeContext";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { readDeviceCapability } from "@/lib/devicePerformance";
 import { cn } from "@/lib/utils";
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
@@ -36,7 +37,32 @@ function fadeUp(delay: number, go: boolean) {
   };
 }
 
-function RollingLine({ text, delay }: { text: string; delay: number }) {
+function RollingLine({
+  text,
+  delay,
+  simple = false,
+}: {
+  text: string;
+  delay: number;
+  simple?: boolean;
+}) {
+  if (simple) {
+    return (
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span
+          key={text}
+          initial={{ opacity: 0, y: "40%" }}
+          animate={{ opacity: 1, y: "0%" }}
+          exit={{ opacity: 0, y: "-40%" }}
+          transition={{ duration: 0.24, delay: delay * 0.4, ease: EASE_OUT }}
+          className="inline-block"
+        >
+          {text}
+        </motion.span>
+      </AnimatePresence>
+    );
+  }
+
   const words = text.split(" ");
 
   return (
@@ -118,6 +144,7 @@ export function HeroSection({ onExplore, onReadHistory, opened }: HeroSectionPro
   const { theme } = useTheme();
   const reduceMotion = Boolean(useReducedMotion());
   const finePointer = useMediaQuery("(hover: hover) and (pointer: fine)");
+  const lowPower = useMemo(() => readDeviceCapability(reduceMotion), [reduceMotion]);
 
   const defaultPreset =
     WORKBENCH_PRESETS.find((item) => item.id === DEFAULT_PRESET_ID) ?? WORKBENCH_PRESETS[0];
@@ -178,6 +205,7 @@ export function HeroSection({ onExplore, onReadHistory, opened }: HeroSectionPro
         finePointer={finePointer}
         lit={opened}
         theme={theme}
+        lowPower={lowPower}
       />
 
       {/* Quiet architectural guide hairlines */}
@@ -214,7 +242,11 @@ export function HeroSection({ onExplore, onReadHistory, opened }: HeroSectionPro
                   {...lineReveal(index, opened)}
                   className={cn("block", index === lastLineIndex && "text-champagne")}
                 >
-                  <RollingLine text={line} delay={index * 0.08} />
+                  <RollingLine
+                    text={line}
+                    delay={index * 0.08}
+                    simple={lowPower || reduceMotion}
+                  />
                 </motion.span>
               </span>
             ))}

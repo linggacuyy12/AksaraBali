@@ -30,6 +30,7 @@ interface PisBolongPendulumProps {
   anchorOffsetX: MotionValue<number>;
   anchorOffsetY: MotionValue<number>;
   restY?: number;
+  lowPower?: boolean;
   onActiveChange: (active: boolean) => void;
 }
 
@@ -62,6 +63,7 @@ export function PisBolongPendulum({
   anchorOffsetX,
   anchorOffsetY,
   restY = DEFAULT_REST_Y,
+  lowPower = false,
   onActiveChange,
 }: PisBolongPendulumProps) {
   const { language } = useLanguage();
@@ -81,7 +83,7 @@ export function PisBolongPendulum({
   const ambientTilt = useMotionValue(0);
 
   useAnimationFrame((time) => {
-    if (shouldReduceMotion || !isInView) return;
+    if (shouldReduceMotion || !isInView || lowPower) return;
     const t = time / 1000;
     const damp = isActive ? 0.15 : 1;
     const sway = Math.sin(t * 1.15) * 0.72 + Math.sin(t * 0.68 + 0.9) * 0.28;
@@ -352,7 +354,7 @@ export function PisBolongPendulum({
             viewBox="0 0 54 54"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
-            className="drop-shadow-[0_6px_10px_rgba(22,20,18,0.25)] transition-filter duration-200 group-hover:drop-shadow-[0_8px_14px_rgba(22,20,18,0.32)]"
+            className="md:drop-shadow-[0_6px_10px_rgba(22,20,18,0.25)] transition-filter duration-200 md:group-hover:drop-shadow-[0_8px_14px_rgba(22,20,18,0.32)]"
           >
             <defs>
               <radialGradient id={gradientId} cx="38%" cy="32%" r="68%">

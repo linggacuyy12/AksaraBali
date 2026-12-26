@@ -7,16 +7,16 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { enContent } from "@/data/en";
 import { idContent } from "@/data/id";
 import type { CurriculumContent, Language } from "@/types/curriculum";
 
 const LANGUAGE_STORAGE_KEY = "navaksara_lang";
 
+let cachedEnContent: CurriculumContent | null = null;
+
 interface LanguageContextValue {
   language: Language;
   setLanguage: (lang: Language) => void;
-  toggleLanguage: () => void;
   content: CurriculumContent;
 }
 
@@ -36,6 +36,7 @@ function readStoredLanguage(): Language {
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>(() => readStoredLanguage());
+  const [enLoaded, setEnLoaded] = useState<CurriculumContent | null>(() => cachedEnContent);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -46,27 +47,38 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     }
   }, [language]);
 
+  useEffect(() => {
+    if (language !== "en" || cachedEnContent) return;
+
+    let cancelled = false;
+    void import("@/data/en").then((mod) => {
+      cachedEnContent = mod.enContent;
+      if (!cancelled) {
+        setEnLoaded(mod.enContent);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [language]);
+
   const setLanguage = useCallback((lang: Language) => {
     setLanguageState(lang);
   }, []);
 
-  const toggleLanguage = useCallback(() => {
-    setLanguageState((prev) => (prev === "id" ? "en" : "id"));
-  }, []);
-
   const content = useMemo<CurriculumContent>(
-    () => (language === "en" ? enContent : idContent),
-    [language],
+    () => (language === "en" ? (enLoaded ?? cachedEnContent ?? idContent) : idContent),
+    [language, enLoaded],
   );
 
   const value = useMemo<LanguageContextValue>(
     () => ({
       language,
       setLanguage,
-      toggleLanguage,
       content,
     }),
-    [language, setLanguage, toggleLanguage, content],
+    [language, setLanguage, content],
   );
 
   return (

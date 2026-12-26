@@ -5,7 +5,7 @@ import {
   type TengenanId,
 } from "@/lib/balineseEngine";
 
-export type WorkbenchCategory = "wianjana" | "suara" | "tengenan";
+type WorkbenchCategory = "wianjana" | "suara" | "tengenan";
 
 export interface WorkbenchTile {
   id: string;

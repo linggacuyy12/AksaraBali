@@ -87,26 +87,20 @@ export function PresetPicker({
   });
 
   return (
-    <div className="flex flex-col gap-2 2xl:flex-row 2xl:items-center 2xl:justify-between">
-      <p className="font-mono text-[10.5px] tracking-[0.18em] uppercase text-graphite shrink-0">
-        {language === "en" ? "Pick a word example" : "Pilih contoh kata"}
-      </p>
-
-      <SegmentedTabs
-        items={items}
-        value={active}
-        onChange={onPick}
-        onItemHover={(id) => onPeek(id === null || id === active ? null : id)}
-        role="radiogroup"
-        commitMode="live"
-        ariaLabel={language === "en" ? "Pick a word example" : "Pilih contoh kata"}
-        className="nv-picker flex gap-1 overflow-hidden rounded-[12px] p-1"
-        thumbClassName="rounded-[9px] bg-chalk"
-        itemClassName="h-11 flex-1 shrink-0 gap-1.5 rounded-[9px] px-2.5 sm:px-3.5 text-[12.5px] sm:text-[13px] font-medium whitespace-nowrap"
-        activeItemClassName="text-obsidian"
-        inactiveItemClassName="text-chalk/75 hover:text-chalk"
-      />
-    </div>
+    <SegmentedTabs
+      items={items}
+      value={active}
+      onChange={onPick}
+      onItemHover={(id) => onPeek(id === null || id === active ? null : id)}
+      role="radiogroup"
+      commitMode="live"
+      ariaLabel={language === "en" ? "Pick a word example" : "Pilih contoh kata"}
+      className="nv-picker grid w-full grid-cols-4 gap-1 rounded-[12px] p-1"
+      thumbClassName="rounded-[9px] bg-chalk"
+      itemClassName="h-11 min-w-0 gap-1.5 rounded-[9px] px-1.5 sm:px-3.5 text-[12px] sm:text-[13px] font-medium whitespace-nowrap"
+      activeItemClassName="text-obsidian"
+      inactiveItemClassName="text-chalk/75 hover:text-chalk"
+    />
   );
 }
 
@@ -183,10 +177,10 @@ const BoardGlyphTile = memo(function BoardGlyphTile({
           default: { ...LIFT_SPRING, delay },
         }}
         className={cn(
-          "size-full rounded-[10px] border flex flex-col items-center justify-center gap-0.5 px-1 py-0.5 sm:px-1.5 sm:py-1 transition-colors duration-250 backdrop-blur-[6px]",
+          "size-full rounded-[10px] border flex flex-col items-center justify-center gap-0.5 px-1 py-0.5 sm:px-1.5 sm:py-1 transition-colors duration-250 sm:backdrop-blur-[6px]",
           selected
-            ? "nv-lifted bg-[#141419]/95 border-[#F0CE86]/90 text-white"
-            : "nv-preview bg-[#0B0B0E]/78 border-white/[0.2] text-white/95 hover:border-[#F0CE86]/70 hover:bg-[#141419]/90",
+            ? "nv-lifted bg-[#141419]/96 sm:bg-[#141419]/95 border-[#F0CE86]/90 text-white"
+            : "nv-preview bg-[#0B0B0E]/88 sm:bg-[#0B0B0E]/78 border-white/[0.2] text-white/95 hover:border-[#F0CE86]/70 hover:bg-[#141419]/90",
         )}
       >
         {tile.glyph ? (
@@ -377,9 +371,11 @@ export function LontarBoard({
           className="absolute inset-0 bg-[#070709]"
         />
 
-        <div aria-hidden="true" className="nv-lamp pointer-events-none absolute inset-0" />
+        {finePointer && !reduceMotion && (
+          <div aria-hidden="true" className="nv-lamp pointer-events-none absolute inset-0" />
+        )}
 
-        {!reduceMotion && (
+        {finePointer && !reduceMotion && (
           <AnimatePresence initial={false}>
             <motion.div
               key={presetId}
