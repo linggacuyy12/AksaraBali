@@ -162,7 +162,7 @@ export const WORKBENCH_PRESETS: WorkbenchPreset[] = [
   },
 ];
 
-export const DEFAULT_PRESET_ID = "bali";
+export const DEFAULT_PRESET_ID = "all";
 
 export const SPLASH_STORAGE_KEY = "navaksara_intro_v3";
 
