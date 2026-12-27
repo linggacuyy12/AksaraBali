@@ -7,7 +7,9 @@ import {
   isReadingCorrect,
   isValidQuizDraft,
   normalizeAnswer,
+  orderQuestionsByIds,
   sanitizeQuizRecords,
+  shuffleQuestions,
 } from "@/lib/quiz";
 import type {
   MultipleChoiceQuestion,
@@ -422,4 +424,194 @@ describe("isValidQuizDraft", () => {
       ),
     ).toBe(false);
   });
+
+  it("accepts shuffled valid permutations of questionIds and rejects duplicates or unknowns", () => {
+    const reversedIds = sampleQuestions.map((q) => q.id).reverse();
+    expect(
+      isValidQuizDraft({ ...validDraft, questionIds: reversedIds }, sampleQuestions),
+    ).toBe(true);
+
+    const duplicatedIds = sampleQuestions.map(() => sampleQuestions[0].id);
+    expect(
+      isValidQuizDraft({ ...validDraft, questionIds: duplicatedIds }, sampleQuestions),
+    ).toBe(false);
+
+    const unknownIds = [
+      ...sampleQuestions.slice(0, -1).map((q) => q.id),
+      "unknown-id",
+    ];
+    expect(
+      isValidQuizDraft({ ...validDraft, questionIds: unknownIds }, sampleQuestions),
+    ).toBe(false);
+  });
+});
+
+describe("shuffleQuestions and orderQuestionsByIds", () => {
+  it("preserves all IDs without mutating input and yields distinct permutations", () => {
+    const items = idContent.finalQuiz.questions;
+    const originalIds = items.map((q) => q.id);
+
+    const ascending = shuffleQuestions(items, () => 0.99);
+    const rotating = shuffleQuestions(items, () => 0.0);
+
+    expect(items.map((q) => q.id)).toEqual(originalIds);
+    expect([...ascending.map((q) => q.id)].sort()).toEqual([...originalIds].sort());
+    expect([...rotating.map((q) => q.id)].sort()).toEqual([...originalIds].sort());
+    expect(rotating.map((q) => q.id)).not.toEqual(ascending.map((q) => q.id));
+  });
+
+  it("reorders questions by ID list and falls back cleanly on mismatch", () => {
+    const items = idContent.finalQuiz.questions;
+    const customIds = items.map((q) => q.id).reverse();
+    const reordered = orderQuestionsByIds(items, customIds);
+    expect(reordered.map((q) => q.id)).toEqual(customIds);
+
+    expect(orderQuestionsByIds(items, ["fq-1"]).map((q) => q.id)).toEqual(
+      items.map((q) => q.id),
+    );
+    expect(
+      orderQuestionsByIds(
+        items,
+        items.map((q, idx) => (idx === 0 ? "missing" : q.id)),
+      ).map((q) => q.id),
+    ).toEqual(items.map((q) => q.id));
+  });
+});
+
+describe("evaluateAttempt in exam mode", () => {
+  const mcQuestion = idContent.finalQuiz.questions[0] as MultipleChoiceQuestion;
+  const readingQuestion = idContent.finalQuiz.questions[7] as ReadingQuestion;
+
+  it("rejects empty MC and blank reading submissions without burning the attempt", () => {
+    const emptyMc = evaluateAttempt(
+      mcQuestion,
+      createInitialAttemptState(),
+      { selectedOption: null, readingInput: "" },
+      "exam",
+    );
+    expect(emptyMc.outcome).toBe("empty");
+    expect(emptyMc.nextState.attempts).toBe(0);
+    expect(emptyMc.nextState.isSolved).toBe(false);
+    expect(emptyMc.record).toBeUndefined();
+
+    const emptyReading = evaluateAttempt(
+      readingQuestion,
+      createInitialAttemptState(),
+      { selectedOption: null, readingInput: "   " },
+      "exam",
+    );
+    expect(emptyReading.outcome).toBe("empty");
+    expect(emptyReading.nextState.attempts).toBe(0);
+    expect(emptyReading.nextState.isSolved).toBe(false);
+    expect(emptyReading.record).toBeUndefined();
+  });
+
+  it("locks immediately on wrong MC submission with isCorrect false", () => {
+    const wrongIndex = mcQuestion.correctIndex === 0 ? 1 : 0;
+    const res = evaluateAttempt(
+      mcQuestion,
+      createInitialAttemptState(),
+      { selectedOption: wrongIndex, readingInput: "" },
+      "exam",
+    );
+    expect(res.outcome).toBe("solved");
+    expect(res.nextState.isSolved).toBe(true);
+    expect(res.nextState.attempts).toBe(1);
+    expect(res.record).toEqual({
+      questionId: mcQuestion.id,
+      diagnosticCategory: mcQuestion.diagnosticCategory,
+      isCorrect: false,
+      attempts: 1,
+      userAnswer: mcQuestion.options[wrongIndex],
+      selectedOptionIndex: wrongIndex,
+    });
+  });
+
+  it("locks immediately on wrong reading submission with isCorrect false", () => {
+    const res = evaluateAttempt(
+      readingQuestion,
+      createInitialAttemptState(),
+      { selectedOption: null, readingInput: "ibu meli biu" },
+      "exam",
+    );
+    expect(res.outcome).toBe("solved");
+    expect(res.nextState.isSolved).toBe(true);
+    expect(res.nextState.attempts).toBe(1);
+    expect(res.record).toEqual({
+      questionId: readingQuestion.id,
+      diagnosticCategory: readingQuestion.diagnosticCategory,
+      isCorrect: false,
+      attempts: 1,
+      userAnswer: "ibu meli biu",
+    });
+  });
+
+  it("locks with isCorrect true on right MC and reading submissions", () => {
+    const mcRes = evaluateAttempt(
+      mcQuestion,
+      createInitialAttemptState(),
+      { selectedOption: mcQuestion.correctIndex, readingInput: "" },
+      "exam",
+    );
+    expect(mcRes.outcome).toBe("solved");
+    expect(mcRes.record?.isCorrect).toBe(true);
+    expect(mcRes.record?.attempts).toBe(1);
+
+    const readingRes = evaluateAttempt(
+      readingQuestion,
+      createInitialAttemptState(),
+      { selectedOption: null, readingInput: "ibu meli biyu." },
+      "exam",
+    );
+    expect(readingRes.outcome).toBe("solved");
+    expect(readingRes.record?.isCorrect).toBe(true);
+    expect(readingRes.record?.attempts).toBe(1);
+  });
+});
+
+describe("finalQuiz answer keys (ID and EN)", () => {
+  const datasets = [
+    { name: "id", content: idContent },
+    { name: "en", content: enContent },
+  ];
+
+  for (const { name, content } of datasets) {
+    it(`matches all 10 exact answer keys in ${name}Content`, () => {
+      const questions = content.finalQuiz.questions;
+      expect(questions).toHaveLength(10);
+
+      const q1 = questions[0] as MultipleChoiceQuestion;
+      const q2 = questions[1] as MultipleChoiceQuestion;
+      const q3 = questions[2] as MultipleChoiceQuestion;
+      const q4 = questions[3] as MultipleChoiceQuestion;
+      const q5 = questions[4] as MultipleChoiceQuestion;
+      const q6 = questions[5] as ReadingQuestion;
+      const q7 = questions[6] as ReadingQuestion;
+      const q8 = questions[7] as ReadingQuestion;
+      const q9 = questions[8] as ReadingQuestion;
+      const q10 = questions[9] as ReadingQuestion;
+
+      expect(q1.correctIndex).toBe(1);
+      expect(q2.correctIndex).toBe(2);
+      expect(q3.correctIndex).toBe(2);
+      expect(q4.correctIndex).toBe(0);
+      expect(q5.correctIndex).toBe(2);
+
+      expect(isReadingCorrect(q6, "buku dan sate")).toBe(true);
+      expect(isReadingCorrect(q6, "buku dan sate.")).toBe(false);
+
+      expect(isReadingCorrect(q7, "kursi dan yeh")).toBe(true);
+      expect(isReadingCorrect(q7, "kursi dan yeh.")).toBe(false);
+
+      expect(isReadingCorrect(q8, "ibu meli biu.")).toBe(true);
+      expect(isReadingCorrect(q8, "ibu meli biyu.")).toBe(true);
+      expect(isReadingCorrect(q8, "ibu meli biu")).toBe(false);
+
+      expect(isReadingCorrect(q9, "di bale gede.")).toBe(true);
+      expect(isReadingCorrect(q9, "di bale gede")).toBe(false);
+
+      expect(isReadingCorrect(q10, "bapa ngaba kopi di gelas.")).toBe(true);
+      expect(isReadingCorrect(q10, "bapa ngaba kopi di gelas")).toBe(false);
+    });
+  }
 });

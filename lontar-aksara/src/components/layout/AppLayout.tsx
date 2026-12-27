@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
@@ -13,6 +13,7 @@ interface LocationState {
 
 export function AppLayout() {
   const location = useLocation();
+  const prevPathnameRef = useRef(location.pathname);
   const { content } = useLanguage();
   const { isExamActive, setExamActive } = useLearning();
 
@@ -37,6 +38,10 @@ export function AppLayout() {
   }, [location.pathname, content]);
 
   useEffect(() => {
+    const pathnameChanged = prevPathnameRef.current !== location.pathname;
+    prevPathnameRef.current = location.pathname;
+    if (!pathnameChanged) return;
+
     const state = location.state as LocationState | null;
     if (!state?.scrollTo && !location.hash) {
       scrollWindowInstant(0);

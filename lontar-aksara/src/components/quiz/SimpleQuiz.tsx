@@ -34,6 +34,7 @@ interface SimpleQuizProps {
 }
 
 const OPTION_LETTERS = ["A", "B", "C", "D"];
+const BALINESE_SCRIPT_RE = /[\u1B00-\u1B7F]/;
 
 type WarningKind = "none" | "empty" | "duplicate-wrong";
 
@@ -47,7 +48,7 @@ export function SimpleQuiz({
 }: SimpleQuizProps) {
   const { content } = useLanguage();
   const { quizScores, saveQuizScore, markChapterCompleted } = useLearning();
-  const { quizUi, chapterUi } = content.ui;
+  const { quizUi, examUi, chapterUi } = content.ui;
 
   const draftKey =
     mode === "exam" ? "exam" : chapterId ? `chapter-${chapterId}` : null;
@@ -205,10 +206,15 @@ export function SimpleQuiz({
   const handleCheck = () => {
     if (!currentQuestion || attemptState.isSolved) return;
 
-    const result = evaluateAttempt(currentQuestion, attemptState, {
-      selectedOption,
-      readingInput,
-    });
+    const result = evaluateAttempt(
+      currentQuestion,
+      attemptState,
+      {
+        selectedOption,
+        readingInput,
+      },
+      mode,
+    );
 
     if (result.outcome === "empty") {
       setWarningKind("empty");
@@ -522,6 +528,14 @@ export function SimpleQuiz({
     );
   }
 
+  const currentRecord = attemptState.isSolved
+    ? records.find((r) => r.questionId === currentQuestion.id)
+    : undefined;
+  const isExamLockedWrong =
+    mode === "exam" &&
+    attemptState.isSolved &&
+    currentRecord?.isCorrect === false;
+
   const isReadingMatchingLastWrong =
     !attemptState.isSolved &&
     attemptState.lastWrongNormalized !== null &&
@@ -558,7 +572,7 @@ export function SimpleQuiz({
               {quizUi.cancelRetake}
             </button>
           )}
-          {currentQuestion.hint && (
+          {mode !== "exam" && currentQuestion.hint && (
             <button
               type="button"
               onClick={() => setShowHint((prev) => !prev)}
@@ -569,10 +583,21 @@ export function SimpleQuiz({
             </button>
           )}
           <span className="font-mono text-xs text-graphite">
-            {quizUi.scoreLabel}:{" "}
-            <strong className="text-chalk">
-              {records.filter((r) => r.isCorrect).length}
-            </strong>
+            {mode === "exam" ? (
+              <>
+                {examUi.answeredLabel}:{" "}
+                <strong className="text-chalk tabular-nums">
+                  {records.length}/{questions.length}
+                </strong>
+              </>
+            ) : (
+              <>
+                {quizUi.scoreLabel}:{" "}
+                <strong className="text-chalk tabular-nums">
+                  {records.filter((r) => r.isCorrect).length}
+                </strong>
+              </>
+            )}
           </span>
         </div>
       </div>
@@ -587,7 +612,14 @@ export function SimpleQuiz({
       </div>
 
       <div className="p-4 sm:p-8">
-        <p className="font-display font-semibold text-lg sm:text-2xl md:text-3xl leading-snug text-chalk">
+        <p
+          className={cn(
+            "font-display font-semibold text-lg sm:text-2xl md:text-3xl text-chalk",
+            BALINESE_SCRIPT_RE.test(currentQuestion.prompt)
+              ? "leading-[1.45]"
+              : "leading-snug",
+          )}
+        >
           {currentQuestion.prompt}
         </p>
 
@@ -612,7 +644,7 @@ export function SimpleQuiz({
           </div>
         )}
 
-        {showHint && currentQuestion.hint && (
+        {mode !== "exam" && showHint && currentQuestion.hint && (
           <div className="mt-4 border-l-2 border-champagne bg-obsidian-well px-4 py-2.5 text-xs text-chalk/88 rounded-r-[6px]">
             <span className="font-mono uppercase tracking-wider text-champagne mr-2 font-semibold">
               {quizUi.hintLabel}:
@@ -635,17 +667,31 @@ export function SimpleQuiz({
               let showWrongIcon = false;
 
               if (attemptState.isSolved) {
-                const isCorrectChoice = idx === currentQuestion.correctIndex;
-                if (isCorrectChoice) {
-                  stateClasses = "border-sage-light bg-sage-light/12 text-chalk";
-                  badgeClasses = "border-sage-light bg-sage-light text-obsidian";
-                  showCorrectIcon = true;
-                } else if (isTriedWrong) {
-                  stateClasses = "border-rust-light/50 bg-rust-light/10 text-graphite";
-                  badgeClasses = "border-rust-light/70 bg-rust-light/20 text-rust-light";
-                  showWrongIcon = true;
+                if (isExamLockedWrong) {
+                  const isUserWrongChoice =
+                    idx === currentRecord?.selectedOptionIndex || isTriedWrong;
+                  if (isUserWrongChoice) {
+                    stateClasses = "border-rust-light bg-rust-light/12 text-chalk";
+                    badgeClasses = "border-rust-light bg-rust-light text-obsidian";
+                    showWrongIcon = true;
+                  } else {
+                    stateClasses =
+                      "border-line bg-obsidian-well text-graphite opacity-65";
+                  }
                 } else {
-                  stateClasses = "border-line bg-obsidian-well text-graphite opacity-65";
+                  const isCorrectChoice = idx === currentQuestion.correctIndex;
+                  if (isCorrectChoice) {
+                    stateClasses = "border-sage-light bg-sage-light/12 text-chalk";
+                    badgeClasses = "border-sage-light bg-sage-light text-obsidian";
+                    showCorrectIcon = true;
+                  } else if (isTriedWrong) {
+                    stateClasses = "border-rust-light/50 bg-rust-light/10 text-graphite";
+                    badgeClasses = "border-rust-light/70 bg-rust-light/20 text-rust-light";
+                    showWrongIcon = true;
+                  } else {
+                    stateClasses =
+                      "border-line bg-obsidian-well text-graphite opacity-65";
+                  }
                 }
               } else if (isTriedWrong) {
                 stateClasses =
@@ -697,7 +743,15 @@ export function SimpleQuiz({
                     >
                       {OPTION_LETTERS[idx] ?? idx + 1}
                     </span>
-                    <span className="text-sm sm:text-base leading-snug">{option}</span>
+                    <span
+                      className={cn(
+                        BALINESE_SCRIPT_RE.test(option)
+                          ? "text-base sm:text-lg leading-[1.8]"
+                          : "text-sm sm:text-base leading-snug",
+                      )}
+                    >
+                      {option}
+                    </span>
                   </div>
 
                   {showCorrectIcon && (
@@ -738,7 +792,9 @@ export function SimpleQuiz({
               className={cn(
                 "w-full border bg-obsidian px-4 py-3.5 text-base text-chalk placeholder:text-graphite/65 focus:outline-none disabled:opacity-80 rounded-[6px] transition-colors",
                 attemptState.isSolved
-                  ? "border-sage-light"
+                  ? isExamLockedWrong
+                    ? "border-rust-light"
+                    : "border-sage-light"
                   : isReadingMatchingLastWrong
                     ? "border-rust-light"
                     : "border-line focus:border-champagne",
@@ -781,7 +837,23 @@ export function SimpleQuiz({
           </div>
         )}
 
-        {attemptState.isSolved && (
+        {attemptState.isSolved && isExamLockedWrong && (
+          <div
+            aria-live="polite"
+            className="mt-6 border border-rust-light/70 bg-rust-light/10 p-4 sm:p-5 rounded-[8px]"
+          >
+            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] font-semibold">
+              <X className="w-4 h-4 text-rust-light" aria-hidden="true" />
+              <span className="text-rust-light">{examUi.wrongLockedTitle}</span>
+            </div>
+
+            <p className="mt-2 text-sm leading-relaxed text-chalk">
+              {examUi.wrongLockedNote}
+            </p>
+          </div>
+        )}
+
+        {attemptState.isSolved && !isExamLockedWrong && (
           <div
             aria-live="polite"
             className="mt-6 border border-sage-light bg-sage-light/12 p-4 sm:p-5 rounded-[8px]"
@@ -817,9 +889,11 @@ export function SimpleQuiz({
               className="inline-flex w-full sm:w-auto min-h-11 justify-center items-center gap-2 bg-chalk px-5 py-2.5 text-sm font-semibold text-obsidian hover:bg-champagne transition-colors cursor-pointer rounded-[6px] focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
             >
               <span>
-                {attemptState.attempts > 0
-                  ? quizUi.checkAgain
-                  : quizUi.checkAnswer}
+                {mode === "exam"
+                  ? examUi.lockAnswer
+                  : attemptState.attempts > 0
+                    ? quizUi.checkAgain
+                    : quizUi.checkAnswer}
               </span>
             </button>
           ) : (

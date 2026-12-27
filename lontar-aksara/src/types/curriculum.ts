@@ -395,6 +395,15 @@ export interface CurriculumUiLabels {
     retakeExam: string;
     backToLontar: string;
     exitExam: string;
+    lockAnswer: string;
+    answeredLabel: string;
+    wrongLockedTitle: string;
+    wrongLockedNote: string;
+    examScoreLabel: string;
+    examCompletedNote: string;
+    wrongReviewHeading: string;
+    yourAnswerLabel: string;
+    allCorrectNote: string;
   };
   floatingWianjana: {
     buttonLabel: string;

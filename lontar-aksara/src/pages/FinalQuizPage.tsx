@@ -7,7 +7,12 @@ import { useLearning } from "@/context/LearningContext";
 import { PatraDivider } from "@/components/ui/PatraDivider";
 import { SimpleQuiz } from "@/components/quiz/SimpleQuiz";
 import { QuizSummary } from "@/components/quiz/QuizSummary";
-import { clearQuizDraft, loadQuizDraft } from "@/lib/quiz";
+import {
+  clearQuizDraft,
+  loadQuizDraft,
+  orderQuestionsByIds,
+  shuffleQuestions,
+} from "@/lib/quiz";
 import type { DiagnosticCategoryId, QuizAnswerRecord } from "@/types/curriculum";
 
 type ExamPhase = "intro" | "running" | "summary";
@@ -24,24 +29,48 @@ export function FinalQuizPage() {
     useLearning();
 
   const { finalQuiz, ui } = content;
-  const { examUi, quizUi } = ui;
+  const { examUi } = ui;
   const savedExam = quizScores[4];
 
   const [initialSnapshot] = useState<{
     phase: ExamPhase;
     records: QuizAnswerRecord[];
+    questionIds: string[];
   }>(() => {
     const initialDraft = loadQuizDraft("exam", finalQuiz.questions);
-    if (!initialDraft && savedExam?.records && savedExam.records.length > 0) {
-      return { phase: "summary", records: savedExam.records };
+    if (initialDraft) {
+      return {
+        phase: "intro",
+        records: savedExam?.records ?? [],
+        questionIds: initialDraft.questionIds,
+      };
     }
-    return { phase: "intro", records: savedExam?.records ?? [] };
+    if (savedExam?.records && savedExam.records.length > 0) {
+      return {
+        phase: "summary",
+        records: savedExam.records,
+        questionIds: finalQuiz.questions.map((q) => q.id),
+      };
+    }
+    return {
+      phase: "intro",
+      records: savedExam?.records ?? [],
+      questionIds: finalQuiz.questions.map((q) => q.id),
+    };
   });
 
   const [phase, setPhase] = useState<ExamPhase>(initialSnapshot.phase);
   const [attemptKey, setAttemptKey] = useState(0);
+  const [examQuestionIds, setExamQuestionIds] = useState<string[]>(
+    initialSnapshot.questionIds,
+  );
   const [examRecords, setExamRecords] = useState<QuizAnswerRecord[]>(
     initialSnapshot.records,
+  );
+
+  const orderedExamQuestions = orderQuestionsByIds(
+    finalQuiz.questions,
+    examQuestionIds,
   );
 
   const activeDraft =
@@ -56,6 +85,7 @@ export function FinalQuizPage() {
 
   const handleStartFreshExam = () => {
     clearQuizDraft("exam");
+    setExamQuestionIds(shuffleQuestions(finalQuiz.questions).map((q) => q.id));
     setExamRecords([]);
     setAttemptKey((prev) => prev + 1);
     setPhase("running");
@@ -63,6 +93,12 @@ export function FinalQuizPage() {
   };
 
   const handleResumeExam = () => {
+    const draft = loadQuizDraft("exam", finalQuiz.questions);
+    if (draft) {
+      setExamQuestionIds(draft.questionIds);
+    } else {
+      setExamQuestionIds(shuffleQuestions(finalQuiz.questions).map((q) => q.id));
+    }
     setAttemptKey((prev) => prev + 1);
     setPhase("running");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -161,7 +197,7 @@ export function FinalQuizPage() {
                 {savedExam && !savedExam.records?.length && (
                   <div className="border border-line bg-obsidian px-4 py-2.5 rounded-[8px] shrink-0">
                     <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-graphite">
-                      {quizUi.totalScoreLabel}
+                      {examUi.examScoreLabel}
                     </span>
                     <span className="font-mono text-lg font-semibold text-chalk">
                       {savedExam.score}/{savedExam.total}
@@ -258,7 +294,7 @@ export function FinalQuizPage() {
               <SimpleQuiz
                 key={`exam-${attemptKey}`}
                 mode="exam"
-                questions={finalQuiz.questions}
+                questions={orderedExamQuestions}
                 onCompleteExam={handleCompleteExam}
               />
 

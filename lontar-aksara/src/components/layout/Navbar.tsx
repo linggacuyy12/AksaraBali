@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { Menu, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
@@ -8,7 +8,7 @@ import { useLearning } from "@/context/LearningContext";
 import { useTheme } from "@/context/ThemeContext";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { assetUrl } from "@/lib/assets";
-import { cn } from "@/lib/utils";
+import { cn, scrollToSectionById } from "@/lib/utils";
 
 export function Navbar() {
   const { language, content } = useLanguage();
@@ -88,6 +88,23 @@ export function Navbar() {
 
   const isTransparent = !isScrolled && !mobileMenuOpen;
 
+  const handleHomeClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    setMobileMenuOpen(false);
+    if (location.pathname === "/") {
+      event.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  const handleSectionClick =
+    (sectionId: string) => (event: MouseEvent<HTMLAnchorElement>) => {
+      setMobileMenuOpen(false);
+      if (location.pathname === "/") {
+        event.preventDefault();
+        scrollToSectionById(sectionId);
+      }
+    };
+
   return (
     <header
       className={cn(
@@ -107,12 +124,7 @@ export function Navbar() {
       <div className="max-w-7xl mx-auto nv-safe-x h-[var(--nv-nav-h)] flex items-center justify-between gap-2 sm:gap-4">
         <Link
           to="/"
-          onClick={() => {
-            setMobileMenuOpen(false);
-            if (location.pathname === "/") {
-              window.scrollTo({ top: 0, behavior: "smooth" });
-            }
-          }}
+          onClick={handleHomeClick}
           className="flex items-center gap-2 sm:gap-2.5 text-chalk hover:text-champagne transition-colors shrink-0"
         >
           <img
@@ -149,11 +161,7 @@ export function Navbar() {
           <div className="hidden lg:flex items-center gap-5 xl:gap-7 text-[13.5px] xl:text-[14px] font-medium tracking-[-0.005em] whitespace-nowrap">
             <Link
               to="/"
-              onClick={() => {
-                if (location.pathname === "/") {
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }
-              }}
+              onClick={handleHomeClick}
               className={cn(
                 "relative py-1 transition-colors duration-200",
                 location.pathname === "/" && activeSection === null
@@ -167,6 +175,7 @@ export function Navbar() {
               to="/"
               replace={location.pathname === "/"}
               state={{ scrollTo: "sejarah" }}
+              onClick={handleSectionClick("sejarah")}
               className={cn(
                 "relative py-1 transition-colors duration-200",
                 location.pathname === "/" && activeSection === "sejarah"
@@ -180,6 +189,7 @@ export function Navbar() {
               to="/"
               replace={location.pathname === "/"}
               state={{ scrollTo: "kartu-aksara" }}
+              onClick={handleSectionClick("kartu-aksara")}
               className={cn(
                 "relative py-1 transition-colors duration-200",
                 location.pathname === "/" && activeSection === "kartu-aksara"
@@ -193,6 +203,7 @@ export function Navbar() {
               to="/"
               replace={location.pathname === "/"}
               state={{ scrollTo: "peta-lontar" }}
+              onClick={handleSectionClick("peta-lontar")}
               className={cn(
                 "relative py-1 transition-colors duration-200",
                 location.pathname === "/" && activeSection === "peta-lontar"
@@ -274,12 +285,7 @@ export function Navbar() {
           </div>
           <Link
             to="/"
-            onClick={() => {
-              setMobileMenuOpen(false);
-              if (location.pathname === "/") {
-                window.scrollTo({ top: 0, behavior: "smooth" });
-              }
-            }}
+            onClick={handleHomeClick}
             className={cn(
               "min-h-11 flex items-center py-3 border-b border-line transition-colors",
               location.pathname === "/" && activeSection === null
@@ -293,7 +299,7 @@ export function Navbar() {
             to="/"
             replace={location.pathname === "/"}
             state={{ scrollTo: "sejarah" }}
-            onClick={() => setMobileMenuOpen(false)}
+            onClick={handleSectionClick("sejarah")}
             className={cn(
               "min-h-11 flex items-center py-3 border-b border-line transition-colors",
               location.pathname === "/" && activeSection === "sejarah"
@@ -307,7 +313,7 @@ export function Navbar() {
             to="/"
             replace={location.pathname === "/"}
             state={{ scrollTo: "kartu-aksara" }}
-            onClick={() => setMobileMenuOpen(false)}
+            onClick={handleSectionClick("kartu-aksara")}
             className={cn(
               "min-h-11 flex items-center py-3 border-b border-line transition-colors",
               location.pathname === "/" && activeSection === "kartu-aksara"
@@ -321,7 +327,7 @@ export function Navbar() {
             to="/"
             replace={location.pathname === "/"}
             state={{ scrollTo: "peta-lontar" }}
-            onClick={() => setMobileMenuOpen(false)}
+            onClick={handleSectionClick("peta-lontar")}
             className={cn(
               "min-h-11 flex items-center py-3 transition-colors",
               location.pathname === "/" && activeSection === "peta-lontar"

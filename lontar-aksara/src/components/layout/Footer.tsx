@@ -1,9 +1,11 @@
+import type { MouseEvent } from "react";
 import { ArrowUp, Lock } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useLanguage } from "@/context/LanguageContext";
 import { useLearning } from "@/context/LearningContext";
 import { useTheme } from "@/context/ThemeContext";
 import { assetUrl } from "@/lib/assets";
+import { scrollToSectionById } from "@/lib/utils";
 
 export function Footer() {
   const { language, content } = useLanguage();
@@ -14,6 +16,14 @@ export function Footer() {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+  const handleSectionClick =
+    (sectionId: string) => (event: MouseEvent<HTMLAnchorElement>) => {
+      if (location.pathname === "/") {
+        event.preventDefault();
+        scrollToSectionById(sectionId);
+      }
+    };
 
   return (
     <footer className="nv-flow-footer border-t border-line text-chalk">
@@ -51,6 +61,7 @@ export function Footer() {
               to="/"
               replace={location.pathname === "/"}
               state={{ scrollTo: "sejarah" }}
+              onClick={handleSectionClick("sejarah")}
               className="py-1 hover:text-chalk transition-colors"
             >
               {content.ui.nav.history}
@@ -59,6 +70,7 @@ export function Footer() {
               to="/"
               replace={location.pathname === "/"}
               state={{ scrollTo: "kartu-aksara" }}
+              onClick={handleSectionClick("kartu-aksara")}
               className="py-1 hover:text-chalk transition-colors"
             >
               {language === "en" ? "Name Card" : "Kartu Aksara Bali"}
@@ -67,6 +79,7 @@ export function Footer() {
               to="/"
               replace={location.pathname === "/"}
               state={{ scrollTo: "peta-lontar" }}
+              onClick={handleSectionClick("peta-lontar")}
               className="py-1 hover:text-chalk transition-colors"
             >
               {content.ui.nav.lontarMap}

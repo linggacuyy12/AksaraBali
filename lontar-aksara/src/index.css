@@ -32,11 +32,11 @@
   --color-rust-light: #F2573C;
 
   /* Typography */
-  --font-display: "Bricolage Grotesque", "Onest", system-ui, -apple-system, sans-serif;
-  --font-hero: "Bricolage Grotesque", "Onest", system-ui, -apple-system, sans-serif;
-  --font-sans: "Onest", system-ui, -apple-system, sans-serif;
+  --font-display: "Bricolage Grotesque", "Onest", "Noto Sans Balinese Local", system-ui, -apple-system, sans-serif;
+  --font-hero: "Bricolage Grotesque", "Onest", "Noto Sans Balinese Local", system-ui, -apple-system, sans-serif;
+  --font-sans: "Onest", "Noto Sans Balinese Local", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
-  --font-balinese: "Noto Sans Balinese Local", "Noto Sans Balinese", sans-serif;
+  --font-balinese: "Noto Sans Balinese Local", "Noto Sans Balinese", "Onest", sans-serif;
 }
 
 :root {

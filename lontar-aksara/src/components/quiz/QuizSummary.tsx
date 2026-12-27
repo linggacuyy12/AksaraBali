@@ -19,6 +19,7 @@ const DIAGNOSTIC_CATEGORIES: DiagnosticCategoryId[] = [
   "suara",
   "tengenan",
 ];
+const BALINESE_SCRIPT_RE = /[\u1B00-\u1B7F]/;
 
 export function QuizSummary({ questions, records, onRetake }: QuizSummaryProps) {
   const { language, content } = useLanguage();
@@ -52,13 +53,13 @@ export function QuizSummary({ questions, records, onRetake }: QuizSummaryProps) 
               {examUi.diagnosticSubheading}
             </p>
             <p className="mt-2 font-mono text-xs text-sage-light">
-              {quizUi.allSolvedNote.replace("{total}", String(totalQuestions))}
+              {examUi.examCompletedNote.replace("{total}", String(totalQuestions))}
             </p>
           </div>
 
           <div className="border border-line bg-obsidian text-chalk px-6 py-4 shrink-0 rounded-[10px]">
             <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-graphite">
-              {quizUi.totalScoreLabel}
+              {examUi.examScoreLabel}
             </span>
             <div className="mt-1 flex items-baseline gap-2.5">
               <span className="font-mono text-3xl sm:text-4xl font-semibold text-chalk">
@@ -161,12 +162,12 @@ export function QuizSummary({ questions, records, onRetake }: QuizSummaryProps) 
           id="wrong-answers-heading"
           className="font-mono text-xs uppercase tracking-[0.16em] text-graphite mb-4"
         >
-          {quizUi.wrongReviewHeading}
+          {examUi.wrongReviewHeading}
         </h3>
 
         {wrongItems.length === 0 ? (
           <div className="border border-sage-light/35 bg-sage-light/10 p-6 text-sm text-sage-light rounded-[10px]">
-            {quizUi.noMistakes}
+            {examUi.allCorrectNote}
           </div>
         ) : (
           <div className="space-y-3">
@@ -193,14 +194,22 @@ export function QuizSummary({ questions, records, onRetake }: QuizSummaryProps) 
                         <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-graphite">
                           {categoryLabels[question.diagnosticCategory].title}
                         </span>
-                        <span className="inline-flex font-mono text-[10px] uppercase tracking-[0.12em] text-champagne border border-champagne/40 bg-champagne/10 px-2 py-0.5 rounded-[4px]">
-                          {quizUi.attemptsSummary.replace(
-                            "{count}",
-                            String(record.attempts),
-                          )}
-                        </span>
+                        {record.attempts > 1 && (
+                          <span className="inline-flex font-mono text-[10px] uppercase tracking-[0.12em] text-champagne border border-champagne/40 bg-champagne/10 px-2 py-0.5 rounded-[4px]">
+                            {quizUi.attemptsSummary.replace(
+                              "{count}",
+                              String(record.attempts),
+                            )}
+                          </span>
+                        )}
                       </div>
-                      <p className="mt-1 text-base font-medium text-chalk">
+                      <p
+                        className={cn(
+                          "mt-1 text-base font-medium text-chalk",
+                          BALINESE_SCRIPT_RE.test(question.prompt) &&
+                            "leading-[1.5]",
+                        )}
+                      >
                         {question.prompt}
                       </p>
                     </div>
@@ -215,14 +224,26 @@ export function QuizSummary({ questions, records, onRetake }: QuizSummaryProps) 
                   </div>
 
                   <div className="grid sm:grid-cols-2 gap-2 text-xs pt-1">
-                    <p className="text-rust-light">
-                      <span className="font-mono uppercase tracking-wider mr-1.5">
-                        {quizUi.yourAnswerLabel}:
+                    <p
+                      className={cn(
+                        "text-rust-light",
+                        BALINESE_SCRIPT_RE.test(userAnswerLabel) &&
+                          "text-sm leading-[1.7]",
+                      )}
+                    >
+                      <span className="font-mono uppercase tracking-wider mr-1.5 text-xs">
+                        {examUi.yourAnswerLabel}:
                       </span>
                       {userAnswerLabel}
                     </p>
-                    <p className="text-sage-light font-medium">
-                      <span className="font-mono uppercase tracking-wider mr-1.5">
+                    <p
+                      className={cn(
+                        "text-sage-light font-medium",
+                        BALINESE_SCRIPT_RE.test(correctLabel) &&
+                          "text-sm leading-[1.7]",
+                      )}
+                    >
+                      <span className="font-mono uppercase tracking-wider mr-1.5 text-xs">
                         {quizUi.correctAnswerLabel}:
                       </span>
                       {correctLabel}

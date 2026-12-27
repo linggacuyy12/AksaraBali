@@ -64,6 +64,52 @@ export interface QuestionAttemptState {
 }
 
 export type AttemptOutcome = "empty" | "duplicate-wrong" | "wrong" | "solved";
+export type QuizMode = "chapter" | "exam";
+
+function getRandomUnit(): number {
+  if (
+    typeof globalThis !== "undefined" &&
+    globalThis.crypto &&
+    typeof globalThis.crypto.getRandomValues === "function"
+  ) {
+    const buffer = new Uint32Array(1);
+    globalThis.crypto.getRandomValues(buffer);
+    return buffer[0] / 0x100000000;
+  }
+  return Math.random();
+}
+
+export function shuffleQuestions<T extends { id: string }>(
+  items: readonly T[],
+  rng: () => number = getRandomUnit,
+): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    const tmp = copy[i];
+    copy[i] = copy[j];
+    copy[j] = tmp;
+  }
+  return copy;
+}
+
+export function orderQuestionsByIds<T extends { id: string }>(
+  questions: readonly T[],
+  ids: readonly string[],
+): T[] {
+  if (ids.length !== questions.length) return [...questions];
+  const byId = new Map<string, T>();
+  for (const question of questions) {
+    byId.set(question.id, question);
+  }
+  const ordered: T[] = [];
+  for (const id of ids) {
+    const found = byId.get(id);
+    if (!found) return [...questions];
+    ordered.push(found);
+  }
+  return ordered;
+}
 
 export function createInitialAttemptState(): QuestionAttemptState {
   return {
@@ -76,14 +122,15 @@ export function createInitialAttemptState(): QuestionAttemptState {
 }
 
 /**
- * Evaluate a single submission for retry-until-correct quiz flow.
- * Never produces a record until the learner answers correctly; tracks
- * whether it was solved on the first attempt and preserves the first mistake.
+ * Evaluate a single submission.
+ * - In "chapter" mode: retry-until-correct (no record until solved).
+ * - In "exam" mode: single attempt (locks immediately on any non-empty answer).
  */
 export function evaluateAttempt(
   question: QuizQuestion,
   state: QuestionAttemptState,
   submission: { selectedOption: number | null; readingInput: string },
+  mode: QuizMode = "chapter",
 ): {
   outcome: AttemptOutcome;
   nextState: QuestionAttemptState;
@@ -97,9 +144,34 @@ export function evaluateAttempt(
     const { selectedOption } = submission;
     if (
       selectedOption === null ||
-      state.wrongOptionIndices.includes(selectedOption)
+      (mode !== "exam" && state.wrongOptionIndices.includes(selectedOption))
     ) {
       return { outcome: "empty", nextState: state };
+    }
+
+    if (mode === "exam") {
+      const isCorrect = selectedOption === question.correctIndex;
+      const chosenText = question.options[selectedOption] ?? "";
+      const record: QuizAnswerRecord = {
+        questionId: question.id,
+        diagnosticCategory: question.diagnosticCategory,
+        isCorrect,
+        attempts: 1,
+        userAnswer: chosenText,
+        selectedOptionIndex: selectedOption,
+      };
+      return {
+        outcome: "solved",
+        nextState: {
+          ...state,
+          attempts: 1,
+          isSolved: true,
+          wrongOptionIndices: isCorrect ? [] : [selectedOption],
+          firstWrongAnswer: isCorrect ? null : chosenText,
+          firstWrongOptionIndex: isCorrect ? undefined : selectedOption,
+        },
+        record,
+      };
     }
 
     const nextAttempts = state.attempts + 1;
@@ -143,6 +215,28 @@ export function evaluateAttempt(
   const normalized = normalizeAnswer(trimmed);
   if (!trimmed || !normalized) {
     return { outcome: "empty", nextState: state };
+  }
+
+  if (mode === "exam") {
+    const isCorrect = isReadingCorrect(question, trimmed);
+    const record: QuizAnswerRecord = {
+      questionId: question.id,
+      diagnosticCategory: question.diagnosticCategory,
+      isCorrect,
+      attempts: 1,
+      userAnswer: trimmed,
+    };
+    return {
+      outcome: "solved",
+      nextState: {
+        ...state,
+        attempts: 1,
+        isSolved: true,
+        lastWrongNormalized: isCorrect ? null : normalized,
+        firstWrongAnswer: isCorrect ? null : trimmed,
+      },
+      record,
+    };
   }
 
   if (isReadingCorrect(question, trimmed)) {
@@ -309,9 +403,15 @@ export function isValidQuizDraft(
   const draft = raw as Record<string, unknown>;
   if (!Array.isArray(draft.questionIds)) return false;
   if (draft.questionIds.length !== questions.length) return false;
-  for (let i = 0; i < questions.length; i++) {
-    if (draft.questionIds[i] !== questions[i].id) return false;
+  const expectedIds = new Set(questions.map((q) => q.id));
+  const seenIds = new Set<string>();
+  for (const id of draft.questionIds) {
+    if (typeof id !== "string" || !expectedIds.has(id) || seenIds.has(id)) {
+      return false;
+    }
+    seenIds.add(id);
   }
+  if (seenIds.size !== questions.length) return false;
   if (
     typeof draft.currentIndex !== "number" ||
     !Number.isInteger(draft.currentIndex) ||
