@@ -117,23 +117,3 @@ export function computeDragThumb(
 
   return { left, width, targetIndex, overshootRatio };
 }
-
-/**
- * Maps a pill center coordinate inside the segmented track into a clamped [0, 1]
- * progress value between the first and last segment centers.
- */
-export function computeNormalizedProgress(
-  segments: readonly SegmentRect[],
-  centerX: number,
-): number {
-  if (segments.length <= 1) return 0;
-
-  const first = segments[0];
-  const last = segments[segments.length - 1];
-  const firstCenter = first.left + first.width / 2;
-  const lastCenter = last.left + last.width / 2;
-  const span = lastCenter - firstCenter;
-  if (span <= 0) return 0;
-
-  return Math.max(0, Math.min(1, (centerX - firstCenter) / span));
-}

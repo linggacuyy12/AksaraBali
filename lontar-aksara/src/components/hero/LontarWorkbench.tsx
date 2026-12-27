@@ -93,7 +93,6 @@ export function PresetPicker({
       onChange={onPick}
       onItemHover={(id) => onPeek(id === null || id === active ? null : id)}
       role="radiogroup"
-      commitMode="live"
       ariaLabel={language === "en" ? "Pick a word example" : "Pilih contoh kata"}
       className="nv-picker grid w-full grid-cols-4 gap-1 rounded-[12px] p-1"
       thumbClassName="rounded-[9px] bg-chalk"

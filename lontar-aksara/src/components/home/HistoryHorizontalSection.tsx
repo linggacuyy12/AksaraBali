@@ -138,7 +138,6 @@ interface ControlsBarProps {
   activeIndex: number;
   totalEras: number;
   onSelectEra: (idx: number) => void;
-  onDragProgress: (progress: number | null, targetIndex: number) => void;
 }
 
 function EraControlsBar({
@@ -146,7 +145,6 @@ function EraControlsBar({
   activeIndex,
   totalEras,
   onSelectEra,
-  onDragProgress,
 }: ControlsBarProps) {
   const activeEra = history.eras[activeIndex] ?? history.eras[0];
 
@@ -172,9 +170,7 @@ function EraControlsBar({
           const nextIdx = history.eras.findIndex((era) => era.id === eraId);
           if (nextIdx >= 0) onSelectEra(nextIdx);
         }}
-        onDragProgress={onDragProgress}
         role="tablist"
-        commitMode="live"
         ariaLabel={history.heading}
         className="grid grid-cols-5 lg:inline-flex lg:items-stretch w-full lg:w-auto rounded-[12px] border border-line bg-obsidian-surface p-1 gap-1"
         thumbClassName="rounded-[8px] bg-chalk"
@@ -224,7 +220,6 @@ function DesktopHorizontalRunway({ history, language }: RunwayProps) {
   const trackRef = useRef<HTMLDivElement | null>(null);
 
   const maxTranslateRef = useRef(0);
-  const isScrubbingRef = useRef(false);
   const scrollLockRef = useRef(false);
   const lockTargetRef = useRef<number | null>(null);
   const lockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -312,7 +307,7 @@ function DesktopHorizontalRunway({ history, language }: RunwayProps) {
   // Feed vertical page scroll inside the sticky runway into the damped spring.
   useEffect(() => {
     return scrollYProgress.on("change", (v) => {
-      if (isScrubbingRef.current || scrollLockRef.current) return;
+      if (scrollLockRef.current) return;
       const clamped = Math.max(0, Math.min(1, v));
       rawProgress.set(clamped);
       const next = Math.min(
@@ -326,7 +321,7 @@ function DesktopHorizontalRunway({ history, language }: RunwayProps) {
   // Blend immediately back to live scroll on user wheel input.
   useEffect(() => {
     const handleWheel = () => {
-      if (isScrubbingRef.current || !scrollLockRef.current) return;
+      if (!scrollLockRef.current) return;
       clearLock();
       rawProgress.set(Math.max(0, Math.min(1, scrollYProgress.get())));
     };
@@ -379,37 +374,10 @@ function DesktopHorizontalRunway({ history, language }: RunwayProps) {
     (idx: number) => {
       const bounded = Math.max(0, Math.min(totalEras - 1, idx));
       setActiveIndex(bounded);
-      if (isScrubbingRef.current) return;
       const ratio = totalEras > 1 ? bounded / (totalEras - 1) : 0;
       glideToRatio(ratio);
     },
     [glideToRatio, totalEras],
-  );
-
-  const handleSliderDragProgress = useCallback(
-    (progress: number | null, targetIndex: number) => {
-      if (progress !== null) {
-        isScrubbingRef.current = true;
-        scrollLockRef.current = true;
-        lockTargetRef.current = null;
-        if (lockTimerRef.current !== null) {
-          clearTimeout(lockTimerRef.current);
-          lockTimerRef.current = null;
-        }
-        const clamped = Math.max(0, Math.min(1, progress));
-        rawProgress.set(clamped);
-        smoothProgress.jump(clamped);
-        syncFromProgress(clamped);
-        return;
-      }
-
-      isScrubbingRef.current = false;
-      const safeTarget = Math.max(0, Math.min(totalEras - 1, targetIndex));
-      setActiveIndex(safeTarget);
-      const ratio = totalEras > 1 ? safeTarget / (totalEras - 1) : 0;
-      glideToRatio(ratio);
-    },
-    [glideToRatio, rawProgress, smoothProgress, syncFromProgress, totalEras],
   );
 
   return (
@@ -421,7 +389,6 @@ function DesktopHorizontalRunway({ history, language }: RunwayProps) {
             activeIndex={activeIndex}
             totalEras={totalEras}
             onSelectEra={handleSelectEra}
-            onDragProgress={handleSliderDragProgress}
           />
 
           <div ref={viewportRef} className="w-full">
@@ -475,7 +442,6 @@ function MobileHorizontalTrack({
     startScrollLeft: 0,
   });
 
-  const isScrubbingRef = useRef(false);
   const isProgrammaticScrollRef = useRef(false);
   const scrollAnimRef = useRef<AnimationPlaybackControls | null>(null);
   const unlockRafRef = useRef<number | null>(null);
@@ -526,7 +492,7 @@ function MobileHorizontalTrack({
   }, [stopScrollAnim]);
 
   const updateScrollState = () => {
-    if (isScrubbingRef.current || isProgrammaticScrollRef.current) return;
+    if (isProgrammaticScrollRef.current) return;
     const track = trackRef.current;
     if (!track) return;
 
@@ -612,34 +578,9 @@ function MobileHorizontalTrack({
     (idx: number) => {
       const bounded = Math.max(0, Math.min(totalEras - 1, idx));
       setActiveIndex(bounded);
-      if (isScrubbingRef.current) return;
       scrollTrackToIndex(bounded);
     },
     [scrollTrackToIndex, totalEras],
-  );
-
-  const handleSliderDragProgress = useCallback(
-    (progress: number | null, targetIndex: number) => {
-      const track = trackRef.current;
-      if (!track) return;
-
-      if (progress !== null) {
-        isScrubbingRef.current = true;
-        stopScrollAnim();
-        track.style.scrollSnapType = "none";
-        track.style.scrollBehavior = "auto";
-        const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
-        track.scrollLeft = Math.max(0, Math.min(1, progress)) * maxScroll;
-        syncProgressFromScroll();
-        return;
-      }
-
-      isScrubbingRef.current = false;
-      const safeTarget = Math.max(0, Math.min(totalEras - 1, targetIndex));
-      setActiveIndex(safeTarget);
-      scrollTrackToIndex(safeTarget);
-    },
-    [scrollTrackToIndex, stopScrollAnim, syncProgressFromScroll, totalEras],
   );
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -678,7 +619,6 @@ function MobileHorizontalTrack({
         activeIndex={activeIndex}
         totalEras={totalEras}
         onSelectEra={handleSelectEra}
-        onDragProgress={handleSliderDragProgress}
       />
 
       <div className="space-y-4">
@@ -867,7 +807,6 @@ function InherentVowelDemo({
         value={active.id}
         onChange={setSelectedId}
         role="radiogroup"
-        commitMode="live"
         ariaLabel={
           language === "en" ? "Switch vowel sound on ka" : "Pilih bunyi pada huruf ka"
         }

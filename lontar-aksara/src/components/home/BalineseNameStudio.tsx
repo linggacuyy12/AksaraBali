@@ -860,7 +860,6 @@ export function BalineseNameStudio() {
                   warmCardAssets(nextThemeId);
                 }}
                 role="radiogroup"
-                commitMode="live"
                 ariaLabel={language === "en" ? "Card style" : "Gaya kartu"}
                 className="grid w-full grid-cols-3 xl:inline-flex xl:w-auto rounded-[10px] border border-line bg-obsidian-surface p-1 gap-1"
                 thumbClassName="rounded-[7px] bg-chalk"

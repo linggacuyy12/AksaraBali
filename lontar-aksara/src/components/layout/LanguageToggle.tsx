@@ -21,7 +21,6 @@ export function LanguageToggle({ className }: LanguageToggleProps) {
       value={language}
       onChange={setLanguage}
       role="radiogroup"
-      commitMode="release"
       maxOvershoot={2}
       ariaLabel={content.ui.nav.languageLabel}
       className={cn(

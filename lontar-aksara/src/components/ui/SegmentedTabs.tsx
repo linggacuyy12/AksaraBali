@@ -15,11 +15,7 @@ import {
   useReducedMotion,
   type AnimationPlaybackControls,
 } from "framer-motion";
-import {
-  computeDragThumb,
-  computeNormalizedProgress,
-  type SegmentRect,
-} from "@/lib/segmentedSlider";
+import { computeDragThumb, type SegmentRect } from "@/lib/segmentedSlider";
 import { cn } from "@/lib/utils";
 
 export interface SegmentedTabItem<T extends string> {
@@ -35,10 +31,8 @@ export interface SegmentedTabsProps<T extends string> {
   value: T;
   onChange: (value: T) => void;
   onItemHover?: (value: T | null) => void;
-  onDragProgress?: (progress: number | null, targetIndex: number) => void;
   ariaLabel: string;
   role?: "radiogroup" | "tablist";
-  commitMode?: "live" | "release";
   className?: string;
   thumbClassName?: string;
   itemClassName?: string;
@@ -106,10 +100,8 @@ export function SegmentedTabs<T extends string>({
   value,
   onChange,
   onItemHover,
-  onDragProgress,
   ariaLabel,
   role = "radiogroup",
-  commitMode = "live",
   className,
   thumbClassName,
   itemClassName,
@@ -181,8 +173,6 @@ export function SegmentedTabs<T extends string>({
   const valueRef = useRef(value);
   const onChangeRef = useRef(onChange);
   const onItemHoverRef = useRef(onItemHover);
-  const onDragProgressRef = useRef(onDragProgress);
-  const commitModeRef = useRef(commitMode);
   const reducedMotionRef = useRef(prefersReducedMotion);
   const maxOvershootRef = useRef(maxOvershoot);
 
@@ -192,8 +182,6 @@ export function SegmentedTabs<T extends string>({
     valueRef.current = value;
     onChangeRef.current = onChange;
     onItemHoverRef.current = onItemHover;
-    onDragProgressRef.current = onDragProgress;
-    commitModeRef.current = commitMode;
     reducedMotionRef.current = prefersReducedMotion;
     maxOvershootRef.current = maxOvershoot;
   });
@@ -460,20 +448,6 @@ export function SegmentedTabs<T extends string>({
         drag.targetIndex = drag.pressedIndex;
         setDragPreviewIndex(drag.pressedIndex);
         positionThumbAt(drag.pressedIndex, false);
-        const pressedRect = rectsRef.current[drag.pressedIndex];
-        if (pressedRect) {
-          const progress = computeNormalizedProgress(
-            rectsRef.current,
-            pressedRect.left + pressedRect.width / 2,
-          );
-          onDragProgressRef.current?.(progress, drag.pressedIndex);
-        }
-        if (commitModeRef.current === "live") {
-          const item = itemsRef.current[drag.pressedIndex];
-          if (item && item.value !== valueRef.current) {
-            onChangeRef.current(item.value);
-          }
-        }
       } else {
         setDragPreviewIndex(activeIndexRef.current);
       }
@@ -493,7 +467,6 @@ export function SegmentedTabs<T extends string>({
     setDragPreviewIndex(null);
     resetThumbScale();
     if (wasDragging) {
-      onDragProgressRef.current?.(null, activeIndexRef.current);
       positionThumbAt(activeIndexRef.current, false);
     }
   }, [clearHoldTimer, detachWindowListeners, positionThumbAt, resetThumbScale]);
@@ -561,23 +534,10 @@ export function SegmentedTabs<T extends string>({
         thumbScaleY.set(DRAG_SCALE);
       }
 
-      const progress = computeNormalizedProgress(
-        rects,
-        metrics.left + metrics.width / 2,
-      );
-      onDragProgressRef.current?.(progress, metrics.targetIndex);
-
       if (metrics.targetIndex !== drag.targetIndex) {
         drag.targetIndex = metrics.targetIndex;
         setDragPreviewIndex(metrics.targetIndex);
         tryVibrate(4);
-
-        if (commitModeRef.current === "live") {
-          const nextItem = itemsRef.current[metrics.targetIndex];
-          if (nextItem && nextItem.value !== valueRef.current) {
-            onChangeRef.current(nextItem.value);
-          }
-        }
       }
     },
     [
@@ -625,7 +585,6 @@ export function SegmentedTabs<T extends string>({
         if (finalItem && finalItem.value !== valueRef.current) {
           onChangeRef.current(finalItem.value);
         }
-        onDragProgressRef.current?.(null, resolvedIndex);
         positionThumbAt(resolvedIndex, false);
       } else {
         resetThumbScale();

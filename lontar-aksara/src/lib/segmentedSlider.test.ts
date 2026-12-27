@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   applyRubberBand,
   computeDragThumb,
-  computeNormalizedProgress,
   findSegmentIndexAtX,
   interpolateSegmentWidth,
   type SegmentRect,
@@ -122,24 +121,5 @@ describe("computeDragThumb", () => {
     expect(rightEdge.left + rightEdge.width).toBeLessThan(283);
     expect(rightEdge.targetIndex).toBe(3);
     expect(rightEdge.overshootRatio).toBe(1);
-  });
-});
-
-describe("computeNormalizedProgress", () => {
-  it("returns 0 for empty or single-segment arrays", () => {
-    expect(computeNormalizedProgress([], 50)).toBe(0);
-    expect(computeNormalizedProgress([{ left: 4, width: 80 }], 120)).toBe(0);
-  });
-
-  it("maps first and last centers to 0 and 1 and interpolates linearly", () => {
-    // firstCenter = 44, lastCenter = 244, span = 200
-    expect(computeNormalizedProgress(VARIABLE_SEGMENTS, 44)).toBeCloseTo(0);
-    expect(computeNormalizedProgress(VARIABLE_SEGMENTS, 144)).toBeCloseTo(0.5);
-    expect(computeNormalizedProgress(VARIABLE_SEGMENTS, 244)).toBeCloseTo(1);
-  });
-
-  it("clamps positions outside outer centers", () => {
-    expect(computeNormalizedProgress(VARIABLE_SEGMENTS, -40)).toBe(0);
-    expect(computeNormalizedProgress(VARIABLE_SEGMENTS, 500)).toBe(1);
   });
 });
