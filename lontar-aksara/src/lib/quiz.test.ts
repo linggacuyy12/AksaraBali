@@ -91,6 +91,14 @@ describe("isReadingCorrect", () => {
   it("rejects unexpected punctuation when prompt has no carik siki or carik kalih", () => {
     expect(isReadingCorrect(noPunctuationQuestion, "Pasar Badung")).toBe(true);
     expect(isReadingCorrect(noPunctuationQuestion, "Pasar Badung.")).toBe(false);
+    expect(isReadingCorrect(noPunctuationQuestion, "Pasar, Badung")).toBe(false);
+
+    const looseNoPunctQuestion: ReadingQuestion = {
+      ...noPunctuationQuestion,
+      acceptedAnswers: ["pasar badung.", "pasar, badung"],
+    };
+    expect(isReadingCorrect(looseNoPunctQuestion, "Pasar Badung.")).toBe(false);
+    expect(isReadingCorrect(looseNoPunctQuestion, "Pasar, Badung")).toBe(false);
   });
 
   it("enforces carik kalih period defensively even if acceptedAnswers omits it", () => {

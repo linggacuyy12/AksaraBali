@@ -227,12 +227,14 @@ export function PisBolongPendulum({
     });
     window.addEventListener("pointerup", handlePointerUp);
     window.addEventListener("pointercancel", handlePointerUp);
+    window.addEventListener("blur", releaseToRest);
     document.addEventListener("mouseleave", handleWindowLeave);
 
     return () => {
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerup", handlePointerUp);
       window.removeEventListener("pointercancel", handlePointerUp);
+      window.removeEventListener("blur", releaseToRest);
       document.removeEventListener("mouseleave", handleWindowLeave);
     };
   }, [isActive, isDragging, restY, shouldReduceMotion, targetX, targetY]);

@@ -721,10 +721,10 @@ function getConjunctLabel(wianjanaId: string): string {
 
 type ConsonantUnit = { id: string; latin: string };
 
-const NYEJEH_NOTE_ID =
-  "Ditulis dengan pakem nyejeh (tanpa spasi): huruf mati di akhir kata menyambung ke kata berikutnya memakai gantungan atau gempelan, bukan adeg-adeg di tengah.";
-const NYEJEH_NOTE_EN =
-  "Written in traditional nyejeh style (no spaces): a closing consonant before the next word connects using gantungan or gempelan instead of a mid-phrase adeg-adeg.";
+const JAJAR_SAMBUNG_NOTE_ID =
+  "Ditulis dengan pakem Pasang Jajar Sambung (tanpa spasi): huruf mati di akhir kata menyambung ke kata berikutnya memakai gantungan atau gempelan, bukan adeg-adeg di tengah.";
+const JAJAR_SAMBUNG_NOTE_EN =
+  "Written in Pasang Jajar Sambung style (connected script, no spaces): a closing consonant connects to the next word using gantungan or gempelan instead of a mid-phrase adeg-adeg.";
 
 function transliterateWord(
   word: string,
@@ -761,10 +761,10 @@ function transliterateWord(
           .map((c) => WIANJANA_GLYPH_BY_ID[c.id])
           .join(UNICODE_TENGENAN.adegAdeg);
         glyphBase = `${carryPrefixGlyph}${UNICODE_TENGENAN.adegAdeg}${WIANJANA_GLYPH_BY_ID.ha}`;
-        carrierId = "nyejeh · gantungan ha";
-        carrierEn = "nyejeh · gantungan ha";
-        notesId.add(NYEJEH_NOTE_ID);
-        notesEn.add(NYEJEH_NOTE_EN);
+        carrierId = "jajar sambung · gantungan ha";
+        carrierEn = "jajar sambung · gantungan ha";
+        notesId.add(JAJAR_SAMBUNG_NOTE_ID);
+        notesEn.add(JAJAR_SAMBUNG_NOTE_EN);
       } else if (prevChar === "i") {
         glyphBase = WIANJANA_GLYPH_BY_ID.ya;
         carrierId = "sisipan ya";
@@ -781,7 +781,7 @@ function transliterateWord(
 
       const carrierPrefix =
         carry.length > 0
-          ? "nyejeh · gantungan ha"
+          ? "jajar sambung · gantungan ha"
           : prevChar === "i"
             ? "ya"
             : prevChar === "u"
@@ -870,8 +870,8 @@ function transliterateWord(
     let specificClusterNoteAdded = false;
     if (carryCount > 0) {
       specificClusterNoteAdded = true;
-      notesId.add(NYEJEH_NOTE_ID);
-      notesEn.add(NYEJEH_NOTE_EN);
+      notesId.add(JAJAR_SAMBUNG_NOTE_ID);
+      notesEn.add(JAJAR_SAMBUNG_NOTE_EN);
     }
 
     if (cluster.length >= 2) {
@@ -978,7 +978,7 @@ function transliterateWord(
 
         if (lastItem.id === "ra" && isPepetE) {
           syllableGlyph = `${prefixGlyph}${UNICODE_SPECIAL.guwungMacelek}`;
-          ruleId = carryCount > 0 ? "nyejeh · guwung macelek" : "guwung macelek";
+          ruleId = carryCount > 0 ? "jajar sambung · guwung macelek" : "guwung macelek";
           ruleEn = ruleId;
           notesId.add(
             "Dua huruf mati sebelum 're' lemah memakai tanda Guwung Macelek (ᬓᬺ).",
@@ -990,7 +990,7 @@ function transliterateWord(
           syllableGlyph = `${prefixGlyph}${UNICODE_SPECIAL.gantunganLaLenga}`;
           ruleId =
             carryCount > 0
-              ? "nyejeh · gantungan la lenga"
+              ? "jajar sambung · gantungan la lenga"
               : "gantungan la lenga";
           ruleEn = ruleId;
           notesId.add(
@@ -1031,7 +1031,7 @@ function transliterateWord(
           const baseLabel = vowelLabel
             ? `${conjunctParts} + ${vowelLabel}`
             : conjunctParts;
-          ruleId = carryCount > 0 ? `nyejeh · ${baseLabel}` : baseLabel;
+          ruleId = carryCount > 0 ? `jajar sambung · ${baseLabel}` : baseLabel;
           ruleEn = ruleId;
 
           if (!specificClusterNoteAdded) {
@@ -1462,8 +1462,8 @@ export function transliterateLatinToBalinese(rawInput: string): TransliterationR
   });
 
   if (wordCount > 1) {
-    allNotesId.add(NYEJEH_NOTE_ID);
-    allNotesEn.add(NYEJEH_NOTE_EN);
+    allNotesId.add(JAJAR_SAMBUNG_NOTE_ID);
+    allNotesEn.add(JAJAR_SAMBUNG_NOTE_EN);
   }
 
   if (hasAdaptedLetter) {

@@ -1,5 +1,5 @@
 import { ArrowUp, Lock } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useLanguage } from "@/context/LanguageContext";
 import { useLearning } from "@/context/LearningContext";
 import { useTheme } from "@/context/ThemeContext";
@@ -9,6 +9,7 @@ export function Footer() {
   const { language, content } = useLanguage();
   const { isExamActive } = useLearning();
   const { theme } = useTheme();
+  const location = useLocation();
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -48,6 +49,7 @@ export function Footer() {
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13.5px] font-medium tracking-[-0.005em] text-graphite">
             <Link
               to="/"
+              replace={location.pathname === "/"}
               state={{ scrollTo: "sejarah" }}
               className="py-1 hover:text-chalk transition-colors"
             >
@@ -55,6 +57,7 @@ export function Footer() {
             </Link>
             <Link
               to="/"
+              replace={location.pathname === "/"}
               state={{ scrollTo: "kartu-aksara" }}
               className="py-1 hover:text-chalk transition-colors"
             >
@@ -62,6 +65,7 @@ export function Footer() {
             </Link>
             <Link
               to="/"
+              replace={location.pathname === "/"}
               state={{ scrollTo: "peta-lontar" }}
               className="py-1 hover:text-chalk transition-colors"
             >

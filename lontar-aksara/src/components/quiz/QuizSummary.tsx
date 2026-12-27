@@ -21,7 +21,7 @@ const DIAGNOSTIC_CATEGORIES: DiagnosticCategoryId[] = [
 ];
 
 export function QuizSummary({ questions, records, onRetake }: QuizSummaryProps) {
-  const { content } = useLanguage();
+  const { language, content } = useLanguage();
   const { quizUi, examUi } = content.ui;
   const { categoryLabels } = content.finalQuiz;
 
@@ -45,9 +45,9 @@ export function QuizSummary({ questions, records, onRetake }: QuizSummaryProps) 
             <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-champagne">
               04 · {content.finalQuiz.title}
             </span>
-            <h2 className="mt-2 font-display font-semibold text-2xl sm:text-4xl text-chalk leading-[1.12]">
+            <h1 className="mt-2 font-display font-semibold text-2xl sm:text-4xl text-chalk leading-[1.12]">
               {examUi.diagnosticHeading}
-            </h2>
+            </h1>
             <p className="mt-2 text-sm sm:text-base text-graphite max-w-2xl leading-relaxed">
               {examUi.diagnosticSubheading}
             </p>
@@ -83,7 +83,7 @@ export function QuizSummary({ questions, records, onRetake }: QuizSummaryProps) 
           id="diagnostic-breakdown-heading"
           className="font-mono text-xs uppercase tracking-[0.16em] text-graphite mb-4"
         >
-          {examUi.diagnosticHeading} (01–03)
+          {language === "en" ? "Breakdown by Topic (01-03)" : "Rincian per Topik (01-03)"}
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {DIAGNOSTIC_CATEGORIES.map((cat, idx) => {

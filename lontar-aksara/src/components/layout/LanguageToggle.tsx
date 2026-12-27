@@ -1,5 +1,5 @@
 import { SegmentedTabs, type SegmentedTabItem } from "@/components/ui/SegmentedTabs";
-import { useLanguage } from "@/context/LanguageContext";
+import { prefetchEnglishContent, useLanguage } from "@/context/LanguageContext";
 import { cn } from "@/lib/utils";
 import type { Language } from "@/types/curriculum";
 
@@ -20,6 +20,9 @@ export function LanguageToggle({ className }: LanguageToggleProps) {
       items={LANGUAGE_ITEMS}
       value={language}
       onChange={setLanguage}
+      onItemHover={(val) => {
+        if (val === "en") prefetchEnglishContent();
+      }}
       role="radiogroup"
       maxOvershoot={2}
       ariaLabel={content.ui.nav.languageLabel}

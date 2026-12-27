@@ -367,7 +367,7 @@ export const idContent: CurriculumContent = {
           id: "rule-2",
           title: "Ditulis bersambung tanpa spasi",
           description:
-            "Di lontar asli, kata-kata ditulis rapat mengalir (disebut nyejeh). Di pelajaran pemula ini kita tetap pakai spasi bantu supaya matamu gampang membedakan tiap kata.",
+            "Di lontar asli, kata-kata ditulis rapat mengalir (disebut Pasang Jajar Sambung). Di pelajaran pemula ini kita tetap pakai spasi bantu supaya matamu gampang membedakan tiap kata.",
           highlightGlyph: "ᬳᬦ",
           example: { glyph: "ᬓᬘᬫᬢ", latin: "kacamata", explanation: "Empat suku kata dirangkai langsung tanpa spasi." },
         },

@@ -41,10 +41,10 @@ export function isReadingCorrect(
   const requiredPeriods = countChar(question.balinesePrompt, "᭟");
   const requiredCommas = countChar(question.balinesePrompt, "᭞");
 
-  if (requiredPeriods > 0 && countChar(normalizedInput, ".") !== requiredPeriods) {
+  if (countChar(normalizedInput, ".") !== requiredPeriods) {
     return false;
   }
-  if (requiredCommas > 0 && countChar(normalizedInput, ",") !== requiredCommas) {
+  if (countChar(normalizedInput, ",") !== requiredCommas) {
     return false;
   }
 

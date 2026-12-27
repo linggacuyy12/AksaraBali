@@ -176,6 +176,30 @@ export function shouldShowSplash(): boolean {
   }
 }
 
+export function toggleWorkbenchTile(current: string[], tileId: string): string[] {
+  if (current.includes(tileId)) {
+    return current.filter((item) => item !== tileId);
+  }
+  const tile = WORKBENCH_TILE_MAP[tileId];
+  if (!tile) return current;
+
+  if (tile.category === "suara" || tile.category === "tengenan") {
+    const filtered = current.filter(
+      (item) => WORKBENCH_TILE_MAP[item]?.category !== tile.category,
+    );
+    return [...filtered, tileId];
+  }
+
+  const wianjanaCount = current.filter(
+    (item) => WORKBENCH_TILE_MAP[item]?.category === "wianjana",
+  ).length;
+  if (wianjanaCount >= MAX_SYLLABLES) {
+    return current;
+  }
+
+  return [...current, tileId];
+}
+
 /**
  * Converts either the active preset or a customized tile selection into valid
  * SyllableInput[] consumed by composeWord() and LabAksaraPage.

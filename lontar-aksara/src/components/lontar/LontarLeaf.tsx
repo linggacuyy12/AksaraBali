@@ -350,7 +350,7 @@ export function LontarLeaf({
       {/* Left binding hole */}
       <span
         aria-hidden="true"
-        className="absolute top-1/2 -translate-y-1/2 left-[4%] md:left-[5%] w-2.5 h-2.5 rounded-full bg-ink-deep/85 ring-1 ring-[#6E4E2B] pointer-events-none"
+        className="absolute top-1/2 -translate-y-1/2 left-3 sm:left-[4.5%] md:left-[5%] w-2.5 h-2.5 rounded-full bg-ink-deep/85 ring-1 ring-[#6E4E2B] pointer-events-none"
       />
 
       {/* Center binding hole with braided cord (desktop split layout) */}
@@ -372,11 +372,11 @@ export function LontarLeaf({
       {/* Right binding hole */}
       <span
         aria-hidden="true"
-        className="absolute top-1/2 -translate-y-1/2 right-[4%] md:right-[5%] w-2.5 h-2.5 rounded-full bg-ink-deep/85 ring-1 ring-[#6E4E2B] pointer-events-none"
+        className="absolute top-1/2 -translate-y-1/2 right-3 sm:right-[4.5%] md:right-[5%] w-2.5 h-2.5 rounded-full bg-ink-deep/85 ring-1 ring-[#6E4E2B] pointer-events-none"
       />
 
       {/* Content split left/right around center cord hole */}
-      <div className="relative z-10 h-full grid grid-cols-1 md:grid-cols-12 items-center px-7 sm:px-[8%] py-3.5 md:py-3 gap-2.5 md:gap-4">
+      <div className="relative z-10 h-full grid grid-cols-1 md:grid-cols-12 items-center px-9 sm:px-[8.5%] py-3.5 md:py-3 gap-2.5 md:gap-4">
         <div className="md:col-span-5 flex flex-col justify-center pr-0 md:pr-6 space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="font-mono text-xs font-semibold tracking-[0.16em] text-ink-deep">

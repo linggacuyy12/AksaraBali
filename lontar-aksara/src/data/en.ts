@@ -367,7 +367,7 @@ export const enContent: CurriculumContent = {
           id: "rule-2",
           title: "Traditionally written without spaces",
           description:
-            "Old palm-leaf texts run words right into each other (called nyejeh). Here, beginner examples add spaces so your eyes can spot each word easily.",
+            "Old palm-leaf texts run words right into each other (called Pasang Jajar Sambung). Here, beginner examples add spaces so your eyes can spot each word easily.",
           highlightGlyph: "ᬳᬦ",
           example: { glyph: "ᬓᬘᬫᬢ", latin: "kacamata", explanation: "Four syllables joined straight together." },
         },

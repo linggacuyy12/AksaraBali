@@ -399,7 +399,9 @@ export function BalineseNameStudio() {
   const copyTimerRef = useRef<number | null>(null);
   const previewUrlRef = useRef<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const scriptBoxRef = useRef<HTMLDivElement | null>(null);
+  const cardPreviewRef = useRef<HTMLDivElement | null>(null);
+  const balineseBoxRef = useRef<HTMLDivElement | null>(null);
+  const latinBoxRef = useRef<HTMLDivElement | null>(null);
   const balineseTextRef = useRef<HTMLParagraphElement | null>(null);
   const latinTextRef = useRef<HTMLParagraphElement | null>(null);
 
@@ -479,29 +481,30 @@ export function BalineseNameStudio() {
     [hasText, language, result, themeId],
   );
 
+  // Mirror drawCardCanvas's Math.min(1, maxWidth / w, boxH / h) clamp so a
+  // line that runs slightly wide shrinks instead of wrapping or overflowing.
   useLayoutEffect(() => {
-    const container = scriptBoxRef.current;
-    if (!container) return;
+    const card = cardPreviewRef.current;
+    if (!card) return;
 
-    const applyFitScale = (el: HTMLElement | null) => {
-      if (!el) return;
-      const available = container.clientWidth;
-      if (available <= 0) return;
-      const lines = Array.from(el.children) as HTMLElement[];
-      const widest = lines.reduce(
-        (max, node) => Math.max(max, node.offsetWidth),
-        0,
+    const applyFitScale = (el: HTMLElement | null, box: HTMLElement | null) => {
+      if (!el || !box) return;
+      const availableW = box.clientWidth;
+      const availableH = box.clientHeight;
+      const contentW = el.offsetWidth;
+      const contentH = el.offsetHeight;
+      if (availableW <= 0 || contentW <= 0 || contentH <= 0) return;
+      const scale = Math.min(
+        1,
+        availableW / contentW,
+        availableH > 0 ? availableH / contentH : 1,
       );
-      if (widest > available && widest > 0) {
-        el.style.transform = `scale(${(available / widest).toFixed(4)})`;
-      } else {
-        el.style.transform = "";
-      }
+      el.style.transform = scale < 1 ? `scale(${scale.toFixed(4)})` : "";
     };
 
     const syncAll = () => {
-      applyFitScale(balineseTextRef.current);
-      applyFitScale(latinTextRef.current);
+      applyFitScale(balineseTextRef.current, balineseBoxRef.current);
+      applyFitScale(latinTextRef.current, latinBoxRef.current);
     };
 
     syncAll();
@@ -520,7 +523,7 @@ export function BalineseNameStudio() {
     }
 
     const observer = new ResizeObserver(syncAll);
-    observer.observe(container);
+    observer.observe(card);
     return () => {
       cancelled = true;
       observer.disconnect();
@@ -862,194 +865,190 @@ export function BalineseNameStudio() {
               />
             </div>
 
-            {/* Live Shareable Card Preview */}
+            {/* Live card preview: every element sits at the same coordinates as drawCardCanvas (1200x630), scaled with cqw */}
             <div className="w-full [container-type:inline-size]">
               <div
+                ref={cardPreviewRef}
                 className={cn(
-                  "relative aspect-[1200/630] w-full rounded-[14px] border overflow-hidden shadow-[0_32px_68px_-32px_rgba(0,0,0,0.9)] flex flex-col justify-between transition-colors duration-300",
-                  themeId === "ornamen"
-                    ? "py-2.5 sm:py-6 px-[22%]"
-                    : "py-3.5 sm:py-7 px-[8%]",
+                  "relative aspect-[1200/630] w-full rounded-[14px] border overflow-hidden shadow-[0_32px_68px_-32px_rgba(0,0,0,0.9)] transition-colors duration-300",
                   activeTheme.previewClass,
                 )}
               >
-              {/* Carved Balinese ornament plaque artwork (Ornamen Bali) */}
-              {themeId === "ornamen" && (
-                <img
-                  src={assetUrl("/images/kartu-ornamen-bali.webp")}
-                  alt=""
-                  aria-hidden="true"
-                  width={1200}
-                  height={630}
-                  loading="lazy"
-                  decoding="async"
-                  className="pointer-events-none absolute inset-0 size-full object-cover"
-                />
-              )}
-
-              {/* Subtle palm-leaf lines & binding holes for Lontar */}
-              {themeId === "lontar" && (
-                <>
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 opacity-30 bg-[repeating-linear-gradient(180deg,transparent_0_26px,#6E4E2B_26px_27px)]"
-                  />
-                  <span
-                    aria-hidden="true"
-                    className="absolute left-2 sm:left-5 top-1/2 -translate-y-1/2 size-2 sm:size-3 rounded-full bg-[#161412]"
-                  />
-                  <span
-                    aria-hidden="true"
-                    className="absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 size-2 sm:size-3 rounded-full bg-[#161412]"
-                  />
-                </>
-              )}
-
-              {/* Subtle inner frame for Lontar & Papan Putih */}
-              {themeId !== "ornamen" && (
-                <div
-                  aria-hidden="true"
-                  className={cn(
-                    "pointer-events-none absolute inset-2 sm:inset-4 border rounded-[8px]",
-                    activeTheme.ruleClass,
-                  )}
-                />
-              )}
-
-              {/* Top Card Row */}
-              <div
-                className={cn(
-                  "relative flex items-center justify-between gap-2 font-mono uppercase tracking-[0.14em]",
-                  themeId === "ornamen"
-                    ? "text-[7.5px] sm:text-[9.5px]"
-                    : "text-[8.5px] sm:text-[10.5px]",
-                )}
-              >
-                <span className={cn(activeTheme.metaClass, "whitespace-nowrap")}>
-                  Kartu Aksara
-                </span>
-                <span
-                  className={cn(
-                    activeTheme.metaClass,
-                    "whitespace-nowrap",
-                    themeId === "ornamen" && "hidden sm:inline",
-                  )}
-                >
-                  Warisan Bali
-                </span>
-              </div>
-
-              {/* Center Script Display */}
-              <div
-                ref={scriptBoxRef}
-                className={cn(
-                  "relative flex flex-col items-center justify-center text-center my-auto py-0.5 sm:py-2 transition-opacity duration-200",
-                  !hasText && "opacity-35",
-                )}
-              >
-                <p
-                  ref={balineseTextRef}
-                  lang="ban"
-                  style={{
-                    fontSize: `${(cardLayout.balineseFontPx / 12).toFixed(3)}cqw`,
-                    transformOrigin: "center",
-                  }}
-                  className={cn(
-                    "font-balinese inline-flex flex-col items-center pb-1 sm:pb-2.5 leading-[1.45]",
-                    activeTheme.scriptClass,
-                  )}
-                >
-                  {cardLayout.balineseLines.map((line, idx) => (
-                    <span
-                      key={idx}
-                      className="block whitespace-nowrap px-[0.08em]"
-                    >
-                      {line}
-                    </span>
-                  ))}
-                </p>
-                <p
-                  ref={latinTextRef}
-                  style={{
-                    fontSize: `clamp(7px, ${(cardLayout.latinFontPx / 12).toFixed(3)}cqw, 15px)`,
-                    transformOrigin: "center",
-                  }}
-                  className={cn(
-                    "font-mono font-semibold uppercase tracking-[0.16em] inline-flex flex-col items-center leading-snug",
-                    cardLayout.balineseLines.length > 1 ||
-                      cardLayout.latinLines.length > 1
-                      ? "mt-1 sm:mt-3"
-                      : "mt-2 sm:mt-5",
-                    activeTheme.latinClass,
-                  )}
-                >
-                  {cardLayout.latinLines.map((line, idx) => (
-                    <span key={idx} className="block whitespace-nowrap">
-                      {line}
-                    </span>
-                  ))}
-                </p>
-              </div>
-
-              {/* Bottom Card Row */}
-              <div
-                className={cn(
-                  "relative flex items-center justify-between gap-2 pt-1.5 sm:pt-3 border-t",
-                  activeTheme.ruleClass,
-                )}
-              >
-                <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                {themeId === "ornamen" && (
                   <img
-                    src={assetUrl(
-                      themeId === "ornamen"
-                        ? "/images/logo-mark.webp"
-                        : "/images/logo-mark-light.webp",
-                    )}
+                    src={assetUrl("/images/kartu-ornamen-bali.webp")}
                     alt=""
-                    width={20}
-                    height={20}
+                    aria-hidden="true"
+                    width={1200}
+                    height={630}
                     loading="lazy"
                     decoding="async"
+                    className="pointer-events-none absolute inset-0 size-full object-cover"
+                  />
+                )}
+
+                {themeId === "lontar" && (
+                  <>
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-[3.33%] top-[11.11%] bottom-[6.35%]"
+                      style={{
+                        backgroundImage:
+                          "repeating-linear-gradient(180deg, rgba(110,78,43,0.22) 0 0.125cqw, transparent 0.125cqw 4.333cqw)",
+                      }}
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-[6.83%] top-1/2 size-[2.667cqw] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#161412]"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="absolute right-[6.83%] top-1/2 size-[2.667cqw] translate-x-1/2 -translate-y-1/2 rounded-full bg-[#161412]"
+                    />
+                  </>
+                )}
+
+                {themeId !== "ornamen" && (
+                  <div
+                    aria-hidden="true"
                     className={cn(
-                      "object-contain shrink-0",
-                      themeId === "ornamen" ? "size-3.5 sm:size-[18px]" : "size-4 sm:size-5",
+                      "pointer-events-none absolute border-[length:max(1px,0.167cqw)]",
+                      themeId === "lontar"
+                        ? "inset-x-[3.5%] inset-y-[6.67%] border-[#6E4E2B]/45"
+                        : "inset-x-[4%] inset-y-[7.62%] border-[#E4E4E7]",
                     )}
                   />
-                  <span
-                    className={cn(
-                      "font-display font-bold tracking-tight truncate",
-                      themeId === "ornamen"
-                        ? "text-[10.5px] sm:text-[13px]"
-                        : "text-[12px] sm:text-[15px]",
-                    )}
-                  >
-                    Navaksara
-                  </span>
-                  <span
-                    className={cn(
-                      "font-balinese leading-none shrink-0",
-                      themeId === "ornamen"
-                        ? "hidden sm:inline text-xs"
-                        : "hidden min-[420px]:inline text-xs sm:text-sm",
-                      activeTheme.latinClass,
-                    )}
-                    lang="ban"
-                  >
-                    ᬦᬯᬓ᭄ᬱᬭ
-                  </span>
-                </div>
-                <span
+                )}
+
+                <div
                   className={cn(
-                    "font-mono uppercase tracking-[0.12em] whitespace-nowrap",
-                    themeId === "ornamen"
-                      ? "hidden sm:inline text-[8.5px]"
-                      : "hidden min-[380px]:inline text-[8.5px] sm:text-[10px]",
-                    activeTheme.metaClass,
+                    "absolute inset-y-0",
+                    themeId === "ornamen" ? "left-[22%] right-[22%]" : "left-[8%] right-[8%]",
                   )}
                 >
-                  {language === "en" ? "Learn Balinese Script" : "Pelajari Aksara Bali"}
-                </span>
-              </div>
+                  <div
+                    className={cn(
+                      "absolute inset-x-0 top-[15.24%] -translate-y-1/2 flex items-center justify-between gap-2 font-mono font-medium uppercase leading-none whitespace-nowrap",
+                      activeTheme.metaClass,
+                    )}
+                    style={{
+                      fontSize:
+                        themeId === "ornamen" ? "1.167cqw" : "1.5cqw",
+                    }}
+                  >
+                    <span>Kartu Aksara</span>
+                    <span>Warisan Bali</span>
+                  </div>
+
+                  <div
+                    ref={balineseBoxRef}
+                    className={cn(
+                      "absolute inset-x-0 top-[22.54%] h-[38.73%] flex items-center justify-center transition-opacity duration-200",
+                      !hasText && "opacity-35",
+                    )}
+                  >
+                    <p
+                      ref={balineseTextRef}
+                      lang="ban"
+                      style={{
+                        fontSize: `${(cardLayout.balineseFontPx / 12).toFixed(3)}cqw`,
+                      }}
+                      className={cn(
+                        "font-balinese font-semibold flex flex-col items-center leading-[1.48] origin-center",
+                        activeTheme.scriptClass,
+                      )}
+                    >
+                      {cardLayout.balineseLines.map((line, idx) => (
+                        <span key={idx} className="block whitespace-nowrap">
+                          {line}
+                        </span>
+                      ))}
+                    </p>
+                  </div>
+
+                  <div
+                    ref={latinBoxRef}
+                    className={cn(
+                      "absolute inset-x-0 top-[69.5%] -translate-y-1/2 flex justify-center transition-opacity duration-200",
+                      !hasText && "opacity-35",
+                    )}
+                  >
+                    <p
+                      ref={latinTextRef}
+                      style={{
+                        fontSize: `${(cardLayout.latinFontPx / 12).toFixed(3)}cqw`,
+                      }}
+                      className={cn(
+                        "font-mono font-semibold uppercase tracking-[0.16em] flex flex-col items-center leading-[1.38] origin-center",
+                        activeTheme.latinClass,
+                      )}
+                    >
+                      {cardLayout.latinLines.map((line, idx) => (
+                        <span key={idx} className="block whitespace-nowrap">
+                          {line}
+                        </span>
+                      ))}
+                    </p>
+                  </div>
+
+                  <div
+                    aria-hidden="true"
+                    className={cn("absolute inset-x-0 top-[78.73%] border-t", activeTheme.ruleClass)}
+                  />
+
+                  <div className="absolute inset-x-0 top-[86.03%] -translate-y-1/2 flex items-center justify-between gap-2 leading-none whitespace-nowrap">
+                    <div
+                      className="flex min-w-0 items-center"
+                      style={{ gap: "1cqw" }}
+                    >
+                      <img
+                        src={assetUrl(
+                          themeId === "ornamen"
+                            ? "/images/logo-mark.webp"
+                            : "/images/logo-mark-light.webp",
+                        )}
+                        alt=""
+                        width={36}
+                        height={36}
+                        loading="lazy"
+                        decoding="async"
+                        className="shrink-0 object-contain"
+                        style={{
+                          width: themeId === "ornamen" ? "2.333cqw" : "3cqw",
+                          height: themeId === "ornamen" ? "2.333cqw" : "3cqw",
+                        }}
+                      />
+                      <span
+                        className={cn("font-display font-bold", activeTheme.scriptClass)}
+                        style={{
+                          fontSize:
+                            themeId === "ornamen" ? "1.667cqw" : "2cqw",
+                        }}
+                      >
+                        Navaksara
+                      </span>
+                      <span
+                        lang="ban"
+                        className={cn("font-balinese shrink-0", activeTheme.latinClass)}
+                        style={{
+                          fontSize:
+                            themeId === "ornamen" ? "1.667cqw" : "2.167cqw",
+                        }}
+                      >
+                        ᬦᬯᬓ᭄ᬱᬭ
+                      </span>
+                    </div>
+                    <span
+                      className={cn("font-mono font-medium uppercase", activeTheme.metaClass)}
+                      style={{
+                        fontSize:
+                          themeId === "ornamen" ? "1.083cqw" : "1.417cqw",
+                      }}
+                    >
+                      {language === "en" ? "Learn Balinese Script" : "Pelajari Aksara Bali"}
+                    </span>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -1061,7 +1060,7 @@ export function BalineseNameStudio() {
                 onPointerEnter={() => warmCardAssets(themeId)}
                 onFocus={() => warmCardAssets(themeId)}
                 disabled={!hasText || isExporting}
-                className="nv-sheen relative inline-flex h-12 flex-1 items-center justify-center gap-2 overflow-hidden rounded-[6px] bg-chalk px-5 font-mono text-[11.5px] font-semibold uppercase tracking-[0.12em] text-obsidian hover:bg-champagne transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
+                className="nv-sheen relative inline-flex min-h-12 sm:flex-1 items-center justify-center gap-2 overflow-hidden rounded-[6px] bg-chalk px-5 font-mono text-[11.5px] font-semibold uppercase tracking-[0.12em] text-obsidian hover:bg-champagne transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
               >
                 <Download className="size-4" aria-hidden="true" />
                 <span>

@@ -275,6 +275,10 @@ html[data-theme="light"] .nv-arch-grid-dark {
   contain-intrinsic-size: auto 680px;
 }
 
+html[data-cv-unlock="1"] .nv-cv-auto {
+  content-visibility: visible;
+}
+
 /* Safe-area horizontal padding for inner containers so backgrounds bleed edge-to-edge */
 .nv-safe-x {
   padding-left: max(1rem, env(safe-area-inset-left));

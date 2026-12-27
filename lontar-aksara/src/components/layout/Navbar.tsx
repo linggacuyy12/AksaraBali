@@ -165,6 +165,7 @@ export function Navbar() {
             </Link>
             <Link
               to="/"
+              replace={location.pathname === "/"}
               state={{ scrollTo: "sejarah" }}
               className={cn(
                 "relative py-1 transition-colors duration-200",
@@ -177,6 +178,7 @@ export function Navbar() {
             </Link>
             <Link
               to="/"
+              replace={location.pathname === "/"}
               state={{ scrollTo: "kartu-aksara" }}
               className={cn(
                 "relative py-1 transition-colors duration-200",
@@ -189,6 +191,7 @@ export function Navbar() {
             </Link>
             <Link
               to="/"
+              replace={location.pathname === "/"}
               state={{ scrollTo: "peta-lontar" }}
               className={cn(
                 "relative py-1 transition-colors duration-200",
@@ -288,6 +291,7 @@ export function Navbar() {
           </Link>
           <Link
             to="/"
+            replace={location.pathname === "/"}
             state={{ scrollTo: "sejarah" }}
             onClick={() => setMobileMenuOpen(false)}
             className={cn(
@@ -301,6 +305,7 @@ export function Navbar() {
           </Link>
           <Link
             to="/"
+            replace={location.pathname === "/"}
             state={{ scrollTo: "kartu-aksara" }}
             onClick={() => setMobileMenuOpen(false)}
             className={cn(
@@ -314,6 +319,7 @@ export function Navbar() {
           </Link>
           <Link
             to="/"
+            replace={location.pathname === "/"}
             state={{ scrollTo: "peta-lontar" }}
             onClick={() => setMobileMenuOpen(false)}
             className={cn(

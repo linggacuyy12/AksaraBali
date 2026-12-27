@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { HeroSection } from "@/components/hero/HeroSection";
 import { NavaksaraSplash } from "@/components/hero/NavaksaraSplash";
 import { shouldShowSplash } from "@/components/hero/workbenchData";
@@ -7,6 +7,7 @@ import { BalineseNameStudio } from "@/components/home/BalineseNameStudio";
 import { HistoryHorizontalSection } from "@/components/home/HistoryHorizontalSection";
 import { LevelSelector } from "@/components/lontar/LevelSelector";
 import { LontarMap } from "@/components/lontar/LontarMap";
+import { scrollToSectionById } from "@/lib/utils";
 
 interface HomeLocationState {
   scrollTo?: string;
@@ -14,6 +15,7 @@ interface HomeLocationState {
 
 export function HomePage() {
   const location = useLocation();
+  const navigate = useNavigate();
   const [heroOpened, setHeroOpened] = useState<boolean>(() => !shouldShowSplash());
 
   const handleOpenHero = useCallback(() => {
@@ -25,17 +27,23 @@ export function HomePage() {
     const targetId = state?.scrollTo ?? (location.hash ? location.hash.slice(1) : null);
     if (targetId) {
       requestAnimationFrame(() => {
-        document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth" });
+        scrollToSectionById(targetId);
       });
+      if (state?.scrollTo) {
+        navigate(`${location.pathname}${location.hash}`, {
+          replace: true,
+          state: null,
+        });
+      }
     }
-  }, [location.key, location.state, location.hash]);
+  }, [location.key, location.state, location.hash, location.pathname, navigate]);
 
   const scrollToLontar = () => {
-    document.getElementById("peta-lontar")?.scrollIntoView({ behavior: "smooth" });
+    scrollToSectionById("peta-lontar");
   };
 
   const scrollToHistory = () => {
-    document.getElementById("sejarah")?.scrollIntoView({ behavior: "smooth" });
+    scrollToSectionById("sejarah");
   };
 
   return (

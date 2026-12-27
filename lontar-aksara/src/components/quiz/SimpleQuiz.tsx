@@ -187,6 +187,10 @@ export function SimpleQuiz({
       if (wrongIndices.includes(targetIndex)) continue;
       const btn = optionButtonRefs.current[targetIndex];
       if (btn && !btn.disabled) {
+        if (!attemptState.isSolved) {
+          setSelectedOption(targetIndex);
+          setWarningKind("none");
+        }
         btn.focus();
         return;
       }
@@ -523,6 +527,15 @@ export function SimpleQuiz({
     attemptState.lastWrongNormalized !== null &&
     normalizeAnswer(readingInput) === attemptState.lastWrongNormalized;
 
+  const firstAvailableOptionIndex =
+    currentQuestion.type === "multiple-choice"
+      ? currentQuestion.options.findIndex(
+          (_, i) =>
+            !attemptState.isSolved &&
+            !attemptState.wrongOptionIndices.includes(i),
+        )
+      : -1;
+
   return (
     <div
       ref={quizCardRef}
@@ -654,6 +667,14 @@ export function SimpleQuiz({
                   type="button"
                   role="radio"
                   aria-checked={isSelected}
+                  tabIndex={
+                    !isDisabled &&
+                    (selectedOption === idx ||
+                      (selectedOption === null &&
+                        idx === firstAvailableOptionIndex))
+                      ? 0
+                      : -1
+                  }
                   disabled={isDisabled}
                   onClick={() => {
                     setSelectedOption(idx);

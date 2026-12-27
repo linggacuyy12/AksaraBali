@@ -104,6 +104,7 @@ export function FinalQuizPage() {
       <PageBladeTransition routeKey="ujian">
         <div className="relative max-w-6xl mx-auto nv-safe-x space-y-8">
           {/* Seamless Header */}
+          {phase !== "summary" && (
           <header className="pb-8 border-b border-line">
             {phase === "intro" && (
               <>
@@ -142,21 +143,8 @@ export function FinalQuizPage() {
                 </button>
               </div>
             )}
-
-            {phase === "summary" && (
-              <>
-                <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-champagne">
-                  04 · {finalQuiz.title}
-                </span>
-                <h1 className="mt-2 font-display font-semibold text-[1.75rem] sm:text-4xl md:text-5xl text-chalk tracking-[-0.018em] leading-[1.08]">
-                  {examUi.diagnosticHeading}
-                </h1>
-                <p className="mt-2 text-sm sm:text-base text-graphite max-w-2xl leading-relaxed">
-                  {examUi.diagnosticSubheading}
-                </p>
-              </>
-            )}
           </header>
+          )}
 
           {phase === "intro" && (
             <div className="border border-line bg-obsidian-surface p-5 sm:p-8 space-y-6 rounded-[12px]">

@@ -56,7 +56,6 @@ export function PresetPicker({
   onPeek,
 }: PresetPickerProps) {
   const items: SegmentedTabItem<string>[] = WORKBENCH_PRESETS.map((preset) => {
-    const isActive = preset.id === active;
     const usesTile =
       Boolean(hoveredTile) &&
       preset.id !== "all" &&
@@ -75,10 +74,7 @@ export function PresetPicker({
               animate={{ scale: 1 }}
               exit={{ scale: 0 }}
               transition={{ type: "spring", stiffness: 500, damping: 28 }}
-              className={cn(
-                "absolute top-1.5 right-1.5 size-1.5 rounded-full",
-                isActive ? "bg-obsidian" : "bg-champagne",
-              )}
+              className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-champagne group-data-[highlighted=true]:bg-obsidian transition-colors"
             />
           )}
         </AnimatePresence>
@@ -96,7 +92,7 @@ export function PresetPicker({
       ariaLabel={language === "en" ? "Pick a word example" : "Pilih contoh kata"}
       className="nv-picker grid w-full grid-cols-4 gap-1 rounded-[12px] p-1"
       thumbClassName="rounded-[9px] bg-chalk"
-      itemClassName="h-11 min-w-0 gap-1.5 rounded-[9px] px-1.5 sm:px-3.5 text-[12px] sm:text-[13px] font-medium whitespace-nowrap"
+      itemClassName="group h-11 min-w-0 gap-1.5 rounded-[9px] px-1.5 sm:px-3.5 text-[12px] sm:text-[13px] font-medium whitespace-nowrap"
       activeItemClassName="text-obsidian"
       inactiveItemClassName="text-chalk/75 hover:text-chalk"
     />

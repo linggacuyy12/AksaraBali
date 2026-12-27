@@ -13,6 +13,23 @@ import type { CurriculumContent, Language } from "@/types/curriculum";
 const LANGUAGE_STORAGE_KEY = "navaksara_lang";
 
 let cachedEnContent: CurriculumContent | null = null;
+let enLoadPromise: Promise<CurriculumContent> | null = null;
+
+function loadEnglishModule(): Promise<CurriculumContent> {
+  if (cachedEnContent) return Promise.resolve(cachedEnContent);
+  if (!enLoadPromise) {
+    enLoadPromise = import("@/data/en").then((mod) => {
+      cachedEnContent = mod.enContent;
+      return mod.enContent;
+    });
+  }
+  return enLoadPromise;
+}
+
+// oxlint-disable-next-line react/only-export-components
+export function prefetchEnglishContent(): void {
+  void loadEnglishModule();
+}
 
 interface LanguageContextValue {
   language: Language;
@@ -38,8 +55,14 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>(() => readStoredLanguage());
   const [enLoaded, setEnLoaded] = useState<CurriculumContent | null>(() => cachedEnContent);
 
+  const activeEn = enLoaded ?? cachedEnContent;
+  const activeLang: Language = language === "en" && activeEn ? "en" : "id";
+
   useEffect(() => {
-    document.documentElement.lang = language;
+    document.documentElement.lang = activeLang;
+  }, [activeLang]);
+
+  useEffect(() => {
     try {
       window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
     } catch {
@@ -51,10 +74,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     if (language !== "en" || cachedEnContent) return;
 
     let cancelled = false;
-    void import("@/data/en").then((mod) => {
-      cachedEnContent = mod.enContent;
+    void loadEnglishModule().then((loaded) => {
       if (!cancelled) {
-        setEnLoaded(mod.enContent);
+        setEnLoaded(loaded);
       }
     });
 
@@ -68,8 +90,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const content = useMemo<CurriculumContent>(
-    () => (language === "en" ? (enLoaded ?? cachedEnContent ?? idContent) : idContent),
-    [language, enLoaded],
+    () => (language === "en" ? (activeEn ?? idContent) : idContent),
+    [language, activeEn],
   );
 
   const value = useMemo<LanguageContextValue>(

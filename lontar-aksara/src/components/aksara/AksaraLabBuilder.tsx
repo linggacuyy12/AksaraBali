@@ -39,7 +39,10 @@ export function AksaraLabBuilder({
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [transientNotice, setTransientNotice] = useState<RuleNotice | null>(null);
-  const [addBlockedMsg, setAddBlockedMsg] = useState<string | null>(null);
+  const [addBlockedNotice, setAddBlockedNotice] = useState<{
+    id: string;
+    en: string;
+  } | null>(null);
 
   const safeIndex = Math.min(activeIndex, Math.max(0, syllables.length - 1));
   const activeSyllable = syllables[safeIndex] ?? DEFAULT_SYLLABLE;
@@ -49,21 +52,21 @@ export function AksaraLabBuilder({
   const showTengenan = mode === "chapter3" || mode === "full";
 
   const handleSelectWianjana = (wianjanaId: string) => {
-    setAddBlockedMsg(null);
+    setAddBlockedNotice(null);
     const { next, notice } = updateSyllable(syllables, safeIndex, { wianjanaId });
     setTransientNotice(notice);
     onChange(next);
   };
 
   const handleSelectSuara = (suaraId: SyllableInput["suaraId"]) => {
-    setAddBlockedMsg(null);
+    setAddBlockedNotice(null);
     const { next, notice } = updateSyllable(syllables, safeIndex, { suaraId });
     setTransientNotice(notice);
     onChange(next);
   };
 
   const handleSelectTengenan = (tengenanId: SyllableInput["tengenanId"]) => {
-    setAddBlockedMsg(null);
+    setAddBlockedNotice(null);
     const { next, notice } = updateSyllable(syllables, safeIndex, { tengenanId });
     setTransientNotice(notice);
     onChange(next);
@@ -72,10 +75,13 @@ export function AksaraLabBuilder({
   const handleAddSyllable = () => {
     const check = canAddSyllable(syllables);
     if (!check.allowed) {
-      setAddBlockedMsg(language === "en" ? (check.reasonEn ?? "") : (check.reasonId ?? ""));
+      setAddBlockedNotice({
+        id: check.reasonId ?? "",
+        en: check.reasonEn ?? "",
+      });
       return;
     }
-    setAddBlockedMsg(null);
+    setAddBlockedNotice(null);
     setTransientNotice(null);
     const next = [...syllables, { ...DEFAULT_SYLLABLE, wianjanaId: "pa" }];
     onChange(next);
@@ -84,15 +90,17 @@ export function AksaraLabBuilder({
 
   const handleRemoveSyllable = (idx: number) => {
     if (syllables.length <= 1) return;
-    setAddBlockedMsg(null);
+    setAddBlockedNotice(null);
     setTransientNotice(null);
     const next = syllables.filter((_, i) => i !== idx);
     onChange(next);
-    setActiveIndex(Math.min(safeIndex, next.length - 1));
+    const nextActive =
+      idx < safeIndex ? safeIndex - 1 : Math.min(safeIndex, next.length - 1);
+    setActiveIndex(nextActive);
   };
 
   const handleReset = () => {
-    setAddBlockedMsg(null);
+    setAddBlockedNotice(null);
     setTransientNotice(null);
     setActiveIndex(0);
     onChange([{ ...DEFAULT_SYLLABLE }]);
@@ -169,7 +177,7 @@ export function AksaraLabBuilder({
                       type="button"
                       onClick={() => {
                         setActiveIndex(idx);
-                        setAddBlockedMsg(null);
+                        setAddBlockedNotice(null);
                         setTransientNotice(null);
                       }}
                       className="min-h-11 px-3 py-2 flex items-center gap-2.5 cursor-pointer"
@@ -211,14 +219,14 @@ export function AksaraLabBuilder({
               </button>
             </div>
 
-            {addBlockedMsg && (
+            {addBlockedNotice && (
               <div
                 role="status"
                 aria-live="polite"
                 className="border-l-2 border-champagne bg-tint p-3 flex items-start gap-2.5 text-xs text-chalk leading-relaxed"
               >
                 <AlertTriangle className="w-4 h-4 text-champagne shrink-0 mt-0.5" aria-hidden="true" />
-                <p>{addBlockedMsg}</p>
+                <p>{language === "en" ? addBlockedNotice.en : addBlockedNotice.id}</p>
               </div>
             )}
           </div>

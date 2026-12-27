@@ -11,6 +11,7 @@ import {
   DEFAULT_PRESET_ID,
   WORKBENCH_PRESETS,
   resolveWorkbenchSyllables,
+  toggleWorkbenchTile,
 } from "@/components/hero/workbenchData";
 import { useLanguage } from "@/context/LanguageContext";
 import { useLearning } from "@/context/LearningContext";
@@ -21,7 +22,14 @@ import { cn } from "@/lib/utils";
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
-function lineReveal(index: number, go: boolean) {
+function lineReveal(index: number, go: boolean, instant = false) {
+  if (instant) {
+    return {
+      initial: false as const,
+      animate: go ? { y: "0%" } : { y: "108%" },
+      transition: { duration: 0 },
+    };
+  }
   return {
     initial: { y: "108%" },
     animate: { y: go ? "0%" : "108%" },
@@ -29,7 +37,14 @@ function lineReveal(index: number, go: boolean) {
   };
 }
 
-function fadeUp(delay: number, go: boolean) {
+function fadeUp(delay: number, go: boolean, instant = false) {
+  if (instant) {
+    return {
+      initial: false as const,
+      animate: go ? { opacity: 1, y: 0 } : { opacity: 0, y: 0 },
+      transition: { duration: 0 },
+    };
+  }
   return {
     initial: { opacity: 0, y: 14 },
     animate: go ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 },
@@ -178,9 +193,7 @@ export function HeroSection({ onExplore, onReadHistory, opened }: HeroSectionPro
   }, []);
 
   const handleToggleTile = useCallback((id: string) => {
-    setSelectedTiles((current) =>
-      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
-    );
+    setSelectedTiles((current) => toggleWorkbenchTile(current, id));
   }, []);
 
   const handleRemoveTile = useCallback((id: string) => {
@@ -227,7 +240,7 @@ export function HeroSection({ onExplore, onReadHistory, opened }: HeroSectionPro
         {/* Left Column: Rolling Editorial Headline & Actions */}
         <div className="flex min-w-0 flex-col">
           <motion.p
-            {...fadeUp(0.08, opened)}
+            {...fadeUp(0.08, opened, reduceMotion)}
             className="font-mono text-[10px] sm:text-[11px] font-medium tracking-[0.12em] sm:tracking-[0.18em] uppercase text-graphite flex items-center gap-3 leading-relaxed"
           >
             <span aria-hidden="true" className="nv-tridatu-bar block h-[2px] w-8 shrink-0" />
@@ -239,7 +252,7 @@ export function HeroSection({ onExplore, onReadHistory, opened }: HeroSectionPro
             {titleLines.map((line, index) => (
               <span key={index} aria-hidden="true" className="nv-mask block">
                 <motion.span
-                  {...lineReveal(index, opened)}
+                  {...lineReveal(index, opened, reduceMotion)}
                   className={cn("block", index === lastLineIndex && "text-champagne")}
                 >
                   <RollingLine
@@ -253,14 +266,14 @@ export function HeroSection({ onExplore, onReadHistory, opened }: HeroSectionPro
           </h1>
 
           <motion.p
-            {...fadeUp(0.45, opened)}
+            {...fadeUp(0.45, opened, reduceMotion)}
             className="mt-4 sm:mt-6 [@media(orientation:landscape)_and_(max-height:520px)]:mt-3 max-w-[30rem] text-[14.5px] sm:text-[16.5px] leading-[1.65] sm:leading-[1.68] text-graphite"
           >
             {heroCopy.description}
           </motion.p>
 
           <motion.div
-            {...fadeUp(0.56, opened)}
+            {...fadeUp(0.56, opened, reduceMotion)}
             className="mt-6 sm:mt-8 [@media(orientation:landscape)_and_(max-height:520px)]:mt-4 flex flex-col min-[420px]:flex-row min-[420px]:flex-wrap min-[420px]:items-center gap-3 min-[420px]:gap-4"
           >
             <button
@@ -278,20 +291,20 @@ export function HeroSection({ onExplore, onReadHistory, opened }: HeroSectionPro
             <button
               type="button"
               onClick={onReadHistory}
-              className="nv-bracket-btn h-12 justify-center font-mono text-[11.5px] font-medium uppercase tracking-[0.14em] text-chalk/85 hover:text-chalk cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
+              className="nv-bracket-btn h-12 self-center min-[420px]:self-auto justify-center font-mono text-[11.5px] font-medium uppercase tracking-[0.14em] text-chalk/85 hover:text-chalk cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
             >
               {heroCopy.ctaHistory}
             </button>
           </motion.div>
 
-          <motion.div {...fadeUp(0.68, opened)} className="mt-8 lg:mt-10 hidden [@media(min-width:640px)_and_(orientation:landscape)]:block md:block">
+          <motion.div {...fadeUp(0.68, opened, reduceMotion)} className="mt-8 lg:mt-10 hidden [@media(min-width:640px)_and_(orientation:landscape)]:block md:block">
             <VerifiedFactRow language={language} />
           </motion.div>
         </div>
 
         {/* Right Column: Interactive Meja Nyurat Lontar Workbench */}
         <div className="flex w-full max-w-[540px] [@media(min-width:640px)_and_(orientation:landscape)]:max-w-none md:max-w-none mx-auto min-w-0 flex-col gap-3">
-          <motion.div {...fadeUp(0.24, opened)}>
+          <motion.div {...fadeUp(0.24, opened, reduceMotion)}>
             <PresetPicker
               language={language}
               active={presetId}
@@ -301,7 +314,7 @@ export function HeroSection({ onExplore, onReadHistory, opened }: HeroSectionPro
             />
           </motion.div>
 
-          <motion.div {...fadeUp(0.36, opened)}>
+          <motion.div {...fadeUp(0.36, opened, reduceMotion)}>
             <LontarBoard
               language={language}
               presetId={presetId}
@@ -316,7 +329,7 @@ export function HeroSection({ onExplore, onReadHistory, opened }: HeroSectionPro
             />
           </motion.div>
 
-          <motion.div {...fadeUp(0.54, opened)}>
+          <motion.div {...fadeUp(0.54, opened, reduceMotion)}>
             <LontarDock
               language={language}
               preset={preset}

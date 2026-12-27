@@ -92,7 +92,7 @@ function readBounds(el: HTMLElement | null): DockBounds {
     elementHeight: rect && rect.height > 0 ? rect.height : 44,
     edgeMargin,
     topInset: headerHeight + edgeMargin,
-    bottomInset: edgeMargin,
+    bottomInset: viewportWidth >= 640 ? edgeMargin : edgeMargin + 12,
   };
 }
 
@@ -189,6 +189,21 @@ export function FloatingWianjana() {
       observer?.disconnect();
     };
   }, [dockState, isExamActive, open, syncDockedPosition]);
+
+  useEffect(() => {
+    if (!isDragging) return;
+    const handleBlur = () => {
+      dragRef.current = null;
+      isDraggingRef.current = false;
+      setIsDragging(false);
+      setPreviewSide(null);
+      syncDockedPosition(dockState, true);
+    };
+    window.addEventListener("blur", handleBlur);
+    return () => {
+      window.removeEventListener("blur", handleBlur);
+    };
+  }, [dockState, isDragging, syncDockedPosition]);
 
   useEffect(() => {
     return () => {
@@ -304,7 +319,7 @@ export function FloatingWianjana() {
     suppressTimerRef.current = window.setTimeout(() => {
       suppressClickRef.current = false;
       suppressTimerRef.current = null;
-    }, 120);
+    }, 350);
 
     const bounds = readBounds(event.currentTarget);
     const target = resolveSnapTarget(x.get(), y.get(), session.velocityX, bounds);
@@ -500,6 +515,7 @@ export function FloatingWianjana() {
           onPointerMove={handlePointerMove}
           onPointerUp={finishDrag}
           onPointerCancel={finishDrag}
+          onLostPointerCapture={finishDrag}
           onClick={handleTriggerClick}
           onKeyDown={handleTriggerKeyDown}
           aria-label={triggerLabel}

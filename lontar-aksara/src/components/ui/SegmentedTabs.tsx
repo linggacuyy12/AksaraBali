@@ -650,10 +650,12 @@ export function SegmentedTabs<T extends string>({
     window.addEventListener("pointermove", handleGlobalPointerMove, { passive: true });
     window.addEventListener("pointerup", handleGlobalPointerUp);
     window.addEventListener("pointercancel", handleGlobalPointerCancel);
+    window.addEventListener("blur", cancelActiveGesture);
     windowCleanupRef.current = () => {
       window.removeEventListener("pointermove", handleGlobalPointerMove);
       window.removeEventListener("pointerup", handleGlobalPointerUp);
       window.removeEventListener("pointercancel", handleGlobalPointerCancel);
+      window.removeEventListener("blur", cancelActiveGesture);
     };
 
     if (startedOnActive) {
