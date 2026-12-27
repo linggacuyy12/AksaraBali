@@ -165,7 +165,7 @@ export const idContent: CurriculumContent = {
   },
   history: {
     eyebrow: "01 · SEJARAH AKSARA BALI",
-    heading: "Dari Tanah Liat ke Layar Digital",
+    heading: "Transformasi Aksara Bali dari Tanah Liat ke Era Digital",
     subheading:
       "Selama lebih dari seribu tahun, bentuk Aksara Bali terus menyesuaikan media tulisnya. Sampai hari ini, tulisan ini tetap dipakai untuk kebutuhan sehari-hari maupun urusan adat dan doa.",
     dualRoles: {
