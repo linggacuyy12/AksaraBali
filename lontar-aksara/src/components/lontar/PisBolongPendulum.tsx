@@ -11,7 +11,6 @@ import {
   useInView,
   useMotionValue,
   useReducedMotion,
-  useSpring,
   useTransform,
   type MotionValue,
 } from "framer-motion";
@@ -30,12 +29,17 @@ interface PisBolongPendulumProps {
   anchorOffsetX: MotionValue<number>;
   anchorOffsetY: MotionValue<number>;
   restY?: number;
+  isDesktop?: boolean;
   lowPower?: boolean;
   onActiveChange: (active: boolean) => void;
 }
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
+}
+
+function quantize(value: number): number {
+  return Math.round(value * 2) / 2;
 }
 
 function softBoundOffset(
@@ -46,7 +50,6 @@ function softBoundOffset(
   const dist = Math.hypot(dx, dy);
   if (dist === 0) return { x: 0, y: 0 };
 
-  // Smooth soft-elastic boundary: never hits an abrupt wall or flies too far
   const boundedDist = maxRadius * Math.tanh(dist / (maxRadius * 1.1));
   const scale = boundedDist / dist;
   return {
@@ -63,13 +66,18 @@ export function PisBolongPendulum({
   anchorOffsetX,
   anchorOffsetY,
   restY = DEFAULT_REST_Y,
+  isDesktop = false,
   lowPower = false,
   onActiveChange,
 }: PisBolongPendulumProps) {
   const { language } = useLanguage();
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = Boolean(useReducedMotion());
+  const enableRichFx = isDesktop && !lowPower && !shouldReduceMotion;
   const gradientId = useId();
   const anchorRef = useRef<HTMLDivElement | null>(null);
+  const anchorRectRef = useRef({ left: 0, top: 0, stale: true });
+  const moveRafRef = useRef<number | null>(null);
+  const latestPointerRef = useRef<{ x: number; y: number } | null>(null);
   const isInView = useInView(anchorRef, { margin: "200px 0px" });
 
   const [isFollowing, setIsFollowing] = useState(false);
@@ -77,13 +85,12 @@ export function PisBolongPendulum({
 
   const isActive = isFollowing || isDragging;
 
-  // Unified gentle ambient sway so the cord and coin breathe softly as one unit
   const ambientX = useMotionValue(0);
   const ambientY = useMotionValue(0);
   const ambientTilt = useMotionValue(0);
 
   useAnimationFrame((time) => {
-    if (shouldReduceMotion || !isInView || lowPower) return;
+    if (!enableRichFx || !isInView) return;
     const t = time / 1000;
     const damp = isActive ? 0.15 : 1;
     const sway = Math.sin(t * 1.15) * 0.72 + Math.sin(t * 0.68 + 0.9) * 0.28;
@@ -93,7 +100,6 @@ export function PisBolongPendulum({
     ambientTilt.set(Math.cos(t * 1.15 + 0.3) * 2.2 * damp);
   });
 
-  // Combined live coin position (spring interaction + subtle ambient sway)
   const coinX = useTransform([springX, ambientX], (values: number[]) =>
     shouldReduceMotion ? 0 : (values[0] ?? 0) + (values[1] ?? 0),
   );
@@ -101,50 +107,36 @@ export function PisBolongPendulum({
     shouldReduceMotion ? 0 : (values[0] ?? 0) + (values[1] ?? 0),
   );
 
-  // Secondary inertial rope springs for organic cord flex/lag during motion
-  const cordLagX = useSpring(coinX, { stiffness: 90, damping: 9.5, mass: 1.15 });
-  const cordLagY = useSpring(coinY, { stiffness: 90, damping: 9.5, mass: 1.15 });
-
-  // Natural swing angle aligned with cord tension + subtle whip inertia
+  // Derive natural swing & whip directly from (target - current) without secondary springs.
   const swingRotate = useTransform(
-    [coinX, coinY, anchorOffsetX, anchorOffsetY, cordLagX, ambientTilt],
+    [coinX, coinY, anchorOffsetX, anchorOffsetY, targetX, ambientTilt],
     (values: number[]) => {
       if (shouldReduceMotion) return 0;
       const cx = values[0] ?? 0;
       const cy = (values[1] ?? 0) + restY;
       const sx = values[2] ?? 0;
       const sy = values[3] ?? 0;
-      const lagX = values[4] ?? cx;
+      const tx = values[4] ?? cx;
       const tilt = values[5] ?? 0;
 
       const relX = cx - sx;
       const dy = Math.max(24, cy - sy);
-      const theta = Math.atan2(relX, dy);
-      const baseDeg = -(theta * 180) / Math.PI;
-      const whip = (cx - lagX) * 0.32;
+      const baseDeg = -((Math.atan2(relX, dy) * 180) / Math.PI);
+      const whip = clamp((tx - cx) * 0.18, -14, 14);
 
       return clamp(baseDeg * 0.85 + whip + tilt, -38, 38);
     },
   );
 
-  // Smooth cubic Bezier lower cord connecting Blade 04's live bottom edge to the Pis Bolong knot
   const cordPath = useTransform(
-    [
-      coinX,
-      coinY,
-      anchorOffsetX,
-      anchorOffsetY,
-      cordLagX,
-      cordLagY,
-      swingRotate,
-    ],
+    [coinX, coinY, anchorOffsetX, anchorOffsetY, targetX, targetY, swingRotate],
     (values: number[]) => {
       const cx = values[0] ?? 0;
       const cy = (values[1] ?? 0) + restY;
       const sx = values[2] ?? 0;
       const sy = (values[3] ?? 0) - 2;
-      const lagX = values[4] ?? cx;
-      const lagY = (values[5] ?? 0) + restY;
+      const tx = values[4] ?? cx;
+      const ty = (values[5] ?? 0) + restY;
       const deg = values[6] ?? 0;
 
       const rad = (deg * Math.PI) / 180;
@@ -155,21 +147,19 @@ export function PisBolongPendulum({
       const dy = knotY - sy;
       const dist = Math.hypot(dx, dy);
 
-      // Gravity slack drapes naturally when the coin is lifted upward toward Blade 04
       const sag = Math.min(26, Math.max(0, restY - dist) * 0.55);
-      const lagDx = clamp((lagX - cx) * 0.55, -18, 18);
-      const lagDy = clamp((lagY - cy) * 0.35, -12, 12);
+      const flexX = clamp((cx - tx) * 0.25, -16, 16);
+      const flexY = clamp((cy - ty) * 0.18, -10, 10);
 
-      const c1x = sx + dx * 0.22 + lagDx * 0.65;
-      const c1y = sy + Math.max(12, dy * 0.45) + sag * 0.75 + lagDy * 0.5;
-      const c2x = sx + dx * 0.78 + lagDx * 0.9;
-      const c2y = sy + dy * 0.72 + sag * 0.65 + lagDy * 0.6;
+      const c1x = sx + dx * 0.22 + flexX * 0.65;
+      const c1y = sy + Math.max(12, dy * 0.45) + sag * 0.75 + flexY * 0.5;
+      const c2x = sx + dx * 0.78 + flexX * 0.9;
+      const c2y = sy + dy * 0.72 + sag * 0.65 + flexY * 0.6;
 
-      return `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${knotX.toFixed(1)} ${knotY.toFixed(1)}`;
+      return `M ${quantize(sx)} ${quantize(sy)} C ${quantize(c1x)} ${quantize(c1y)}, ${quantize(c2x)} ${quantize(c2y)}, ${quantize(knotX)} ${quantize(knotY)}`;
     },
   );
 
-  // Subtle 3D sheen tilt
   const rotateY = useTransform(coinX, [-125, 125], [-14, 14]);
   const rotateX = useTransform(coinY, [-110, 110], [11, -11]);
 
@@ -177,23 +167,47 @@ export function PisBolongPendulum({
     onActiveChange(isActive);
   }, [isActive, onActiveChange]);
 
+  const readAnchorOrigin = () => {
+    const anchorEl = anchorRef.current;
+    if (!anchorEl) return anchorRectRef.current;
+    if (anchorRectRef.current.stale) {
+      const rect = anchorEl.getBoundingClientRect();
+      anchorRectRef.current = { left: rect.left, top: rect.top, stale: false };
+    }
+    return anchorRectRef.current;
+  };
+
   useEffect(() => {
     if (!isActive || shouldReduceMotion) return;
 
+    const cancelPendingFrame = () => {
+      if (moveRafRef.current !== null) {
+        cancelAnimationFrame(moveRafRef.current);
+        moveRafRef.current = null;
+      }
+      latestPointerRef.current = null;
+    };
+
+    const markStale = () => {
+      anchorRectRef.current.stale = true;
+    };
+
     const releaseToRest = () => {
+      cancelPendingFrame();
       setIsDragging(false);
       setIsFollowing(false);
       targetX.set(0);
       targetY.set(0);
     };
 
-    const handlePointerMove = (event: PointerEvent) => {
-      const anchorEl = anchorRef.current;
-      if (!anchorEl) return;
+    const flushPointer = () => {
+      moveRafRef.current = null;
+      const pt = latestPointerRef.current;
+      if (!pt) return;
 
-      const rect = anchorEl.getBoundingClientRect();
-      const dx = event.clientX - rect.left;
-      const dy = event.clientY - (rect.top + restY);
+      const origin = readAnchorOrigin();
+      const dx = pt.x - origin.left;
+      const dy = pt.y - (origin.top + restY);
       const dist = Math.hypot(dx, dy);
 
       if (!isDragging && dist > HOVER_RELEASE_DISTANCE) {
@@ -208,6 +222,13 @@ export function PisBolongPendulum({
       );
       targetX.set(bounded.x);
       targetY.set(bounded.y);
+    };
+
+    const handlePointerMove = (event: PointerEvent) => {
+      latestPointerRef.current = { x: event.clientX, y: event.clientY };
+      if (moveRafRef.current === null) {
+        moveRafRef.current = requestAnimationFrame(flushPointer);
+      }
     };
 
     const handlePointerUp = () => {
@@ -225,13 +246,18 @@ export function PisBolongPendulum({
     window.addEventListener("pointermove", handlePointerMove, {
       passive: true,
     });
+    window.addEventListener("scroll", markStale, { passive: true });
+    window.addEventListener("resize", markStale);
     window.addEventListener("pointerup", handlePointerUp);
     window.addEventListener("pointercancel", handlePointerUp);
     window.addEventListener("blur", releaseToRest);
     document.addEventListener("mouseleave", handleWindowLeave);
 
     return () => {
+      cancelPendingFrame();
       window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("scroll", markStale);
+      window.removeEventListener("resize", markStale);
       window.removeEventListener("pointerup", handlePointerUp);
       window.removeEventListener("pointercancel", handlePointerUp);
       window.removeEventListener("blur", releaseToRest);
@@ -239,22 +265,30 @@ export function PisBolongPendulum({
     };
   }, [isActive, isDragging, restY, shouldReduceMotion, targetX, targetY]);
 
+  const measureAndTarget = (
+    clientX: number,
+    clientY: number,
+    maxRadius: number,
+  ) => {
+    const anchorEl = anchorRef.current;
+    if (!anchorEl) return;
+    const rect = anchorEl.getBoundingClientRect();
+    anchorRectRef.current = { left: rect.left, top: rect.top, stale: false };
+    const bounded = softBoundOffset(
+      clientX - rect.left,
+      clientY - (rect.top + restY),
+      maxRadius,
+    );
+    targetX.set(bounded.x);
+    targetY.set(bounded.y);
+  };
+
   const handleCoinPointerEnter = (
     event: ReactPointerEvent<HTMLButtonElement>,
   ) => {
     if (shouldReduceMotion || event.pointerType !== "mouse") return;
     setIsFollowing(true);
-
-    const anchorEl = anchorRef.current;
-    if (!anchorEl) return;
-    const rect = anchorEl.getBoundingClientRect();
-    const bounded = softBoundOffset(
-      event.clientX - rect.left,
-      event.clientY - (rect.top + restY),
-      HOVER_MAX_RADIUS,
-    );
-    targetX.set(bounded.x);
-    targetY.set(bounded.y);
+    measureAndTarget(event.clientX, event.clientY, HOVER_MAX_RADIUS);
   };
 
   const handleCoinPointerDown = (
@@ -264,17 +298,7 @@ export function PisBolongPendulum({
     event.preventDefault();
     setIsDragging(true);
     setIsFollowing(true);
-
-    const anchorEl = anchorRef.current;
-    if (!anchorEl) return;
-    const rect = anchorEl.getBoundingClientRect();
-    const bounded = softBoundOffset(
-      event.clientX - rect.left,
-      event.clientY - (rect.top + restY),
-      DRAG_MAX_RADIUS,
-    );
-    targetX.set(bounded.x);
-    targetY.set(bounded.y);
+    measureAndTarget(event.clientX, event.clientY, DRAG_MAX_RADIUS);
   };
 
   const tooltipLabel =
@@ -294,14 +318,6 @@ export function PisBolongPendulum({
         height="1"
         className="overflow-visible pointer-events-none absolute top-0 left-0"
       >
-        <motion.path
-          d={cordPath}
-          fill="none"
-          stroke="rgba(0, 0, 0, 0.42)"
-          strokeWidth="4"
-          strokeLinecap="round"
-          transform="translate(1.2, 1.8)"
-        />
         <motion.path
           d={cordPath}
           fill="none"
@@ -325,13 +341,13 @@ export function PisBolongPendulum({
           x: coinX,
           y: coinY,
           rotate: swingRotate,
-          rotateX: shouldReduceMotion ? 0 : rotateX,
-          rotateY: shouldReduceMotion ? 0 : rotateY,
+          rotateX: enableRichFx ? rotateX : 0,
+          rotateY: enableRichFx ? rotateY : 0,
           top: restY,
           left: 0,
           marginLeft: -27,
           marginTop: -27,
-          transformPerspective: 600,
+          ...(enableRichFx ? { transformPerspective: 600 } : {}),
         }}
         className="absolute w-[54px] h-[54px]"
       >
@@ -342,11 +358,7 @@ export function PisBolongPendulum({
           onPointerEnter={handleCoinPointerEnter}
           onPointerDown={handleCoinPointerDown}
           style={{ transformOrigin: "50% 15%" }}
-          animate={
-            shouldReduceMotion
-              ? undefined
-              : { scale: isActive ? 1.04 : 1 }
-          }
+          animate={shouldReduceMotion ? undefined : { scale: isActive ? 1.04 : 1 }}
           transition={{ duration: 0.25, ease: "easeOut" }}
           className="group relative flex items-center justify-center p-2 -m-2 rounded-full touch-none cursor-grab active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
         >

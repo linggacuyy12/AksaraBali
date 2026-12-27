@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isLowPowerDevice } from "./devicePerformance";
+import { isLegacyMobileUserAgent, isLowPowerDevice } from "./devicePerformance";
 
 describe("isLowPowerDevice", () => {
   it("keeps high-spec desktop devices at full fidelity", () => {
@@ -102,6 +102,66 @@ describe("isLowPowerDevice", () => {
         hardwareConcurrency: 6,
         reducedMotion: false,
       }),
+    ).toBe(false);
+  });
+
+  it("flags 3g touch connections and legacy mobile OS versions as low-power", () => {
+    expect(
+      isLowPowerDevice({
+        coarsePointer: true,
+        saveData: false,
+        effectiveType: "3g",
+        deviceMemory: 8,
+        hardwareConcurrency: 8,
+        reducedMotion: false,
+      }),
+    ).toBe(true);
+
+    expect(
+      isLowPowerDevice({
+        coarsePointer: true,
+        saveData: false,
+        effectiveType: "4g",
+        deviceMemory: 8,
+        hardwareConcurrency: 8,
+        reducedMotion: false,
+        legacyMobileOs: true,
+      }),
+    ).toBe(true);
+  });
+});
+
+describe("isLegacyMobileUserAgent", () => {
+  it("flags Android <= 11 and iOS <= 15 while keeping modern devices full-fidelity", () => {
+    expect(
+      isLegacyMobileUserAgent(
+        "Mozilla/5.0 (Linux; Android 10; Redmi Note 8) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36",
+      ),
+    ).toBe(true);
+    expect(
+      isLegacyMobileUserAgent(
+        "Mozilla/5.0 (Linux; Android 11; SM-A505F) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36",
+      ),
+    ).toBe(true);
+    expect(
+      isLegacyMobileUserAgent(
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 14_7 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1",
+      ),
+    ).toBe(true);
+    expect(
+      isLegacyMobileUserAgent(
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 15_8 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1",
+      ),
+    ).toBe(true);
+    expect(
+      isLegacyMobileUserAgent(
+        "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36",
+      ),
+    ).toBe(false);
+    expect(
+      isLegacyMobileUserAgent(
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1",
+      ),
     ).toBe(false);
   });
 });

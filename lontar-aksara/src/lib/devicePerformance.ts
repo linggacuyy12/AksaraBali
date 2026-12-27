@@ -5,6 +5,7 @@ export interface DeviceCapabilitySnapshot {
   deviceMemory?: number;
   hardwareConcurrency?: number;
   reducedMotion: boolean;
+  legacyMobileOs?: boolean;
 }
 
 interface NetworkInformationLike {
@@ -15,6 +16,26 @@ interface NetworkInformationLike {
 interface NavigatorWithCapabilities extends Navigator {
   connection?: NetworkInformationLike;
   deviceMemory?: number;
+}
+
+/**
+ * Flags older mobile OS versions (Android <= 11 or iOS/iPadOS <= 15) where
+ * WebGL shaders and multi-layer spring animations commonly cause frame drops.
+ */
+export function isLegacyMobileUserAgent(ua: string): boolean {
+  const androidMatch = ua.match(/Android\s+(\d+)/i);
+  if (androidMatch) {
+    const major = Number(androidMatch[1]);
+    if (Number.isFinite(major) && major <= 11) return true;
+  }
+
+  const iosMatch = ua.match(/(?:iPhone|CPU(?:\s+iPhone)?)\s+OS\s+(\d+)/i);
+  if (iosMatch) {
+    const major = Number(iosMatch[1]);
+    if (Number.isFinite(major) && major <= 15) return true;
+  }
+
+  return false;
 }
 
 /**
@@ -31,6 +52,8 @@ export function isLowPowerDevice(snapshot: DeviceCapabilitySnapshot): boolean {
     return true;
   }
   if (!snapshot.coarsePointer) return false;
+  if (snapshot.legacyMobileOs) return true;
+  if (snapshot.effectiveType === "3g") return true;
 
   if (
     typeof snapshot.deviceMemory === "number" &&
@@ -69,5 +92,6 @@ export function readDeviceCapability(reducedMotion: boolean): boolean {
     deviceMemory: nav.deviceMemory,
     hardwareConcurrency: nav.hardwareConcurrency,
     reducedMotion,
+    legacyMobileOs: isLegacyMobileUserAgent(nav.userAgent ?? ""),
   });
 }

@@ -34,8 +34,20 @@ export function LontarMap() {
   const pisTargetY = useMotionValue(0);
   const assemblyHeight = useMotionValue(680);
 
-  const pisSpringX = useSpring(pisTargetX, { stiffness: 135, damping: 11.5, mass: 0.95 });
-  const pisSpringY = useSpring(pisTargetY, { stiffness: 135, damping: 11.5, mass: 0.95 });
+  const pisSpringX = useSpring(pisTargetX, {
+    stiffness: 138,
+    damping: 13,
+    mass: 0.92,
+    restDelta: 0.25,
+    restSpeed: 0.25,
+  });
+  const pisSpringY = useSpring(pisTargetY, {
+    stiffness: 138,
+    damping: 13,
+    mass: 0.92,
+    restDelta: 0.25,
+    restSpeed: 0.25,
+  });
 
   // Live center-hole positions of the 4 Lontar Blades (01..04)
   const leafX0 = useMotionValue(0);
@@ -80,13 +92,15 @@ export function LontarMap() {
       const y3 = y2 + bladeH + gap + yOffset3;
       const bottomExitY = h - bottomPadding + yOffset3;
 
+      const q = (v: number) => Math.round(v * 2) / 2;
+
       return [
         `M 0 14`,
-        `L ${x0.toFixed(1)} ${y0.toFixed(1)}`,
-        `L ${x1.toFixed(1)} ${y1.toFixed(1)}`,
-        `L ${x2.toFixed(1)} ${y2.toFixed(1)}`,
-        `L ${x3.toFixed(1)} ${y3.toFixed(1)}`,
-        `L ${x3.toFixed(1)} ${bottomExitY.toFixed(1)}`,
+        `L ${q(x0)} ${q(y0)}`,
+        `L ${q(x1)} ${q(y1)}`,
+        `L ${q(x2)} ${q(y2)}`,
+        `L ${q(x3)} ${q(y3)}`,
+        `L ${q(x3)} ${q(bottomExitY)}`,
       ].join(" ");
     },
   );
@@ -169,15 +183,6 @@ export function LontarMap() {
             <motion.path
               d={hiddenCordPath}
               fill="none"
-              stroke="rgba(0, 0, 0, 0.48)"
-              strokeWidth="4.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              transform="translate(1.2, 1.8)"
-            />
-            <motion.path
-              d={hiddenCordPath}
-              fill="none"
               stroke="#5E462C"
               strokeWidth="3.4"
               strokeLinecap="round"
@@ -233,6 +238,7 @@ export function LontarMap() {
           anchorOffsetX={leafX3}
           anchorOffsetY={leafY3}
           restY={PIS_BOLONG_REST_Y}
+          isDesktop={isDesktop}
           lowPower={lowPower}
           onActiveChange={handlePisActiveChange}
         />

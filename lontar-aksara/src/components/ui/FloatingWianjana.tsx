@@ -45,6 +45,7 @@ interface DragSession {
   lastTime: number;
   velocityX: number;
   moved: boolean;
+  bounds: DockBounds;
 }
 
 function readStoredDockState(): DockState {
@@ -259,6 +260,7 @@ export function FloatingWianjana() {
       lastTime: performance.now(),
       velocityX: 0,
       moved: false,
+      bounds: readBounds(event.currentTarget),
     };
   };
 
@@ -283,12 +285,20 @@ export function FloatingWianjana() {
     session.lastClientX = event.clientX;
     session.lastTime = now;
 
-    const bounds = readBounds(event.currentTarget);
-    const clamped = clampDragPosition(session.startX + dx, session.startY + dy, bounds);
+    const clamped = clampDragPosition(
+      session.startX + dx,
+      session.startY + dy,
+      session.bounds,
+    );
     x.set(clamped.x);
     y.set(clamped.y);
 
-    const target = resolveSnapTarget(clamped.x, clamped.y, session.velocityX, bounds);
+    const target = resolveSnapTarget(
+      clamped.x,
+      clamped.y,
+      session.velocityX,
+      session.bounds,
+    );
     setPreviewSide((prev) => (prev === target.side ? prev : target.side));
   };
 
@@ -321,8 +331,12 @@ export function FloatingWianjana() {
       suppressTimerRef.current = null;
     }, 350);
 
-    const bounds = readBounds(event.currentTarget);
-    const target = resolveSnapTarget(x.get(), y.get(), session.velocityX, bounds);
+    const target = resolveSnapTarget(
+      x.get(),
+      y.get(),
+      session.velocityX,
+      session.bounds,
+    );
     const nextState: DockState = { side: target.side, yRatio: target.yRatio };
 
     setDockState(nextState);

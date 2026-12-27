@@ -59,6 +59,8 @@ interface DragState {
   targetIndex: number;
   abortedByScroll: boolean;
   holdTimer: ReturnType<typeof setTimeout> | null;
+  trackOriginLeft: number;
+  trackScaleX: number;
 }
 
 const DRAG_THRESHOLD_PX = 5;
@@ -150,6 +152,8 @@ export function SegmentedTabs<T extends string>({
     targetIndex: -1,
     abortedByScroll: false,
     holdTimer: null,
+    trackOriginLeft: 0,
+    trackScaleX: 1,
   });
 
   const [isGrabbing, setIsGrabbing] = useState(false);
@@ -508,11 +512,8 @@ export function SegmentedTabs<T extends string>({
       const rects = rectsRef.current;
       if (!track || rects.length === 0) return;
 
-      const trackRect = track.getBoundingClientRect();
-      const scaleX = track.offsetWidth > 0 ? trackRect.width / track.offsetWidth : 1;
-      const safeScaleX = scaleX > 0 ? scaleX : 1;
-      const originLeft = trackRect.left + track.clientLeft * safeScaleX;
-      const localX = (event.clientX - originLeft) / safeScaleX + track.scrollLeft;
+      const localX =
+        (event.clientX - drag.trackOriginLeft) / drag.trackScaleX + track.scrollLeft;
       const desiredCenterX = localX - drag.grabCenterOffset;
       const metrics = computeDragThumb(rects, desiredCenterX, maxOvershootRef.current);
 
@@ -646,6 +647,8 @@ export function SegmentedTabs<T extends string>({
     drag.grabCenterOffset = startedOnActive ? localX - activeCenter : 0;
     drag.targetIndex = activeIndex;
     drag.abortedByScroll = false;
+    drag.trackOriginLeft = originLeft;
+    drag.trackScaleX = safeScaleX;
 
     window.addEventListener("pointermove", handleGlobalPointerMove, { passive: true });
     window.addEventListener("pointerup", handleGlobalPointerUp);

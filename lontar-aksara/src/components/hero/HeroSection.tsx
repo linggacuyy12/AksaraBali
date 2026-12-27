@@ -274,16 +274,16 @@ export function HeroSection({ onExplore, onReadHistory, opened }: HeroSectionPro
 
           <motion.div
             {...fadeUp(0.56, opened, reduceMotion)}
-            className="mt-6 sm:mt-8 [@media(orientation:landscape)_and_(max-height:520px)]:mt-4 flex flex-col min-[420px]:flex-row min-[420px]:flex-wrap min-[420px]:items-center gap-3 min-[420px]:gap-4"
+            className="mt-5 sm:mt-8 [@media(orientation:landscape)_and_(max-height:520px)]:mt-4 grid grid-cols-1 min-[350px]:grid-cols-[minmax(0,1.24fr)_minmax(0,0.92fr)] sm:flex sm:flex-wrap sm:items-center gap-2.5 sm:gap-4"
           >
             <button
               type="button"
               onClick={onExplore}
-              className="nv-sheen group relative inline-flex h-12 items-center justify-center gap-2.5 overflow-hidden rounded-[4px] bg-chalk px-6 font-mono text-[11.5px] font-semibold uppercase tracking-[0.14em] text-obsidian transition-colors duration-250 hover:bg-champagne cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
+              className="nv-sheen group relative inline-flex h-11 sm:h-12 items-center justify-center gap-1.5 sm:gap-2.5 overflow-hidden rounded-[6px] sm:rounded-[4px] bg-chalk px-3.5 sm:px-6 font-mono text-[10.5px] min-[390px]:text-[11px] sm:text-[11.5px] font-semibold uppercase tracking-[0.08em] min-[390px]:tracking-[0.11em] sm:tracking-[0.14em] whitespace-nowrap text-obsidian transition-colors duration-250 hover:bg-champagne cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
             >
               <span className="relative">{heroCopy.ctaPrimary}</span>
               <ArrowDown
-                className="relative size-4 transition-transform duration-250 group-hover:translate-y-0.5"
+                className="relative size-3.5 sm:size-4 shrink-0 transition-transform duration-250 group-hover:translate-y-0.5"
                 aria-hidden="true"
               />
             </button>
@@ -291,7 +291,7 @@ export function HeroSection({ onExplore, onReadHistory, opened }: HeroSectionPro
             <button
               type="button"
               onClick={onReadHistory}
-              className="nv-bracket-btn h-12 self-center min-[420px]:self-auto justify-center font-mono text-[11.5px] font-medium uppercase tracking-[0.14em] text-chalk/85 hover:text-chalk cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
+              className="nv-bracket-btn h-11 sm:h-12 w-full sm:w-auto justify-center px-3 sm:px-[1.35rem] font-mono text-[10.5px] min-[390px]:text-[11px] sm:text-[11.5px] font-medium uppercase tracking-[0.08em] min-[390px]:tracking-[0.11em] sm:tracking-[0.14em] whitespace-nowrap text-chalk/85 hover:text-chalk cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
             >
               {heroCopy.ctaHistory}
             </button>
