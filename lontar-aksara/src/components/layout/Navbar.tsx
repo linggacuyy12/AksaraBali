@@ -99,7 +99,7 @@ export function Navbar() {
     >
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-chalk focus:text-obsidian focus:px-3 focus:py-2 focus:rounded-[4px] focus:font-mono focus:text-xs focus:font-semibold"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-chalk focus:text-obsidian focus:px-3 focus:py-2 focus:rounded-[4px] focus:text-xs focus:font-semibold"
       >
         Skip to content
       </a>
@@ -129,7 +129,7 @@ export function Navbar() {
           />
           <span
             data-nav-wordmark
-            className="font-display text-[1.15rem] min-[360px]:text-[1.35rem] sm:text-[26px] tracking-tight leading-none whitespace-nowrap"
+            className="font-display font-bold text-[1.125rem] min-[360px]:text-[1.25rem] sm:text-[1.425rem] tracking-[-0.03em] leading-none whitespace-nowrap"
           >
             {content.ui.brand.name}
           </span>
@@ -146,7 +146,7 @@ export function Navbar() {
         </Link>
 
         <nav aria-label="Primary" className="flex items-center gap-1.5 min-[360px]:gap-2 sm:gap-3 lg:gap-4 xl:gap-5 shrink-0">
-          <div className="hidden lg:flex items-center gap-4 xl:gap-6 font-mono text-[11px] uppercase tracking-[0.12em] xl:tracking-[0.14em] whitespace-nowrap">
+          <div className="hidden lg:flex items-center gap-5 xl:gap-7 text-[13.5px] xl:text-[14px] font-medium tracking-[-0.005em] whitespace-nowrap">
             <Link
               to="/"
               onClick={() => {
@@ -155,9 +155,9 @@ export function Navbar() {
                 }
               }}
               className={cn(
-                "transition-colors",
+                "relative py-1 transition-colors duration-200",
                 location.pathname === "/" && activeSection === null
-                  ? "text-champagne font-semibold border-b border-champagne/70 pb-0.5"
+                  ? "text-chalk font-semibold after:content-[''] after:absolute after:inset-x-0 after:-bottom-0.5 after:h-[1.5px] after:rounded-full after:bg-champagne"
                   : "text-graphite hover:text-chalk",
               )}
             >
@@ -167,9 +167,9 @@ export function Navbar() {
               to="/"
               state={{ scrollTo: "sejarah" }}
               className={cn(
-                "transition-colors",
+                "relative py-1 transition-colors duration-200",
                 location.pathname === "/" && activeSection === "sejarah"
-                  ? "text-champagne font-semibold border-b border-champagne/70 pb-0.5"
+                  ? "text-chalk font-semibold after:content-[''] after:absolute after:inset-x-0 after:-bottom-0.5 after:h-[1.5px] after:rounded-full after:bg-champagne"
                   : "text-graphite hover:text-chalk",
               )}
             >
@@ -179,9 +179,9 @@ export function Navbar() {
               to="/"
               state={{ scrollTo: "kartu-aksara" }}
               className={cn(
-                "transition-colors",
+                "relative py-1 transition-colors duration-200",
                 location.pathname === "/" && activeSection === "kartu-aksara"
-                  ? "text-champagne font-semibold border-b border-champagne/70 pb-0.5"
+                  ? "text-chalk font-semibold after:content-[''] after:absolute after:inset-x-0 after:-bottom-0.5 after:h-[1.5px] after:rounded-full after:bg-champagne"
                   : "text-graphite hover:text-chalk",
               )}
             >
@@ -191,9 +191,9 @@ export function Navbar() {
               to="/"
               state={{ scrollTo: "peta-lontar" }}
               className={cn(
-                "transition-colors",
+                "relative py-1 transition-colors duration-200",
                 location.pathname === "/" && activeSection === "peta-lontar"
-                  ? "text-champagne font-semibold border-b border-champagne/70 pb-0.5"
+                  ? "text-chalk font-semibold after:content-[''] after:absolute after:inset-x-0 after:-bottom-0.5 after:h-[1.5px] after:rounded-full after:bg-champagne"
                   : "text-graphite hover:text-chalk",
               )}
             >
@@ -207,7 +207,7 @@ export function Navbar() {
           />
 
           <div
-            className="hidden sm:inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-chalk"
+            className="hidden sm:inline-flex items-center gap-1.5 text-[13px] font-medium tracking-[-0.005em] text-chalk"
             title={content.ui.nav.progressLabel}
           >
             <span
@@ -220,7 +220,7 @@ export function Navbar() {
             <span className="hidden xl:inline text-graphite">
               {content.ui.nav.progressLabel}
             </span>
-            <span className="font-semibold">{completedChapters.length}/4</span>
+            <span className="tabular-nums font-semibold">{completedChapters.length}/4</span>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
@@ -254,10 +254,10 @@ export function Navbar() {
           />
           <div
             id="mobile-nav-drawer"
-            className="lg:hidden relative z-10 border-t border-line bg-obsidian/98 text-chalk nv-safe-x py-2 flex flex-col font-mono text-xs uppercase tracking-[0.14em] max-h-[calc(100dvh-var(--nv-nav-h))] overflow-y-auto overscroll-contain"
+            className="lg:hidden relative z-10 border-t border-line bg-obsidian/98 text-chalk nv-safe-x py-2 flex flex-col text-[15px] font-medium tracking-[-0.01em] max-h-[calc(100dvh-var(--nv-nav-h))] overflow-y-auto overscroll-contain"
           >
-          <div className="sm:hidden flex items-center justify-between gap-3 min-h-11 py-3 border-b border-line normal-case">
-            <span className="inline-flex items-center gap-2 text-graphite uppercase">
+          <div className="sm:hidden flex items-center justify-between gap-3 min-h-11 py-3 border-b border-line text-[13.5px]">
+            <span className="inline-flex items-center gap-2 text-graphite">
               <span
                 aria-hidden="true"
                 className={cn(
@@ -267,7 +267,7 @@ export function Navbar() {
               />
               {content.ui.nav.progressLabel}
             </span>
-            <span className="font-semibold text-chalk">{completedChapters.length}/4</span>
+            <span className="tabular-nums font-semibold text-chalk">{completedChapters.length}/4</span>
           </div>
           <Link
             to="/"
@@ -277,7 +277,12 @@ export function Navbar() {
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }
             }}
-            className="min-h-11 flex items-center py-3 text-chalk hover:text-champagne border-b border-line transition-colors"
+            className={cn(
+              "min-h-11 flex items-center py-3 border-b border-line transition-colors",
+              location.pathname === "/" && activeSection === null
+                ? "text-champagne font-semibold"
+                : "text-chalk hover:text-champagne",
+            )}
           >
             Home
           </Link>
@@ -285,7 +290,12 @@ export function Navbar() {
             to="/"
             state={{ scrollTo: "sejarah" }}
             onClick={() => setMobileMenuOpen(false)}
-            className="min-h-11 flex items-center py-3 text-chalk hover:text-champagne border-b border-line transition-colors"
+            className={cn(
+              "min-h-11 flex items-center py-3 border-b border-line transition-colors",
+              location.pathname === "/" && activeSection === "sejarah"
+                ? "text-champagne font-semibold"
+                : "text-chalk hover:text-champagne",
+            )}
           >
             {language === "en" ? "Balinese History" : "Sejarah Aksara Bali"}
           </Link>
@@ -293,7 +303,12 @@ export function Navbar() {
             to="/"
             state={{ scrollTo: "kartu-aksara" }}
             onClick={() => setMobileMenuOpen(false)}
-            className="min-h-11 flex items-center py-3 text-chalk hover:text-champagne border-b border-line transition-colors"
+            className={cn(
+              "min-h-11 flex items-center py-3 border-b border-line transition-colors",
+              location.pathname === "/" && activeSection === "kartu-aksara"
+                ? "text-champagne font-semibold"
+                : "text-chalk hover:text-champagne",
+            )}
           >
             {language === "en" ? "Name Card" : "Kartu Aksara Bali"}
           </Link>
@@ -301,7 +316,12 @@ export function Navbar() {
             to="/"
             state={{ scrollTo: "peta-lontar" }}
             onClick={() => setMobileMenuOpen(false)}
-            className="min-h-11 flex items-center py-3 text-chalk hover:text-champagne transition-colors"
+            className={cn(
+              "min-h-11 flex items-center py-3 transition-colors",
+              location.pathname === "/" && activeSection === "peta-lontar"
+                ? "text-champagne font-semibold"
+                : "text-chalk hover:text-champagne",
+            )}
           >
             {language === "en" ? "Study Map" : "Peta Belajar"}
           </Link>

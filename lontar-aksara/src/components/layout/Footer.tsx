@@ -32,7 +32,7 @@ export function Footer() {
               decoding="async"
               className="w-7 h-7 object-contain shrink-0"
             />
-            <span className="font-display text-2xl text-chalk leading-none">
+            <span className="font-display font-bold text-[1.35rem] tracking-[-0.03em] text-chalk leading-none">
               {content.ui.brand.name}
             </span>
             <span className="font-balinese text-base text-champagne" lang="ban">
@@ -45,25 +45,25 @@ export function Footer() {
         </div>
 
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[11px] uppercase tracking-[0.14em] text-chalk/90">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13.5px] font-medium tracking-[-0.005em] text-graphite">
             <Link
               to="/"
               state={{ scrollTo: "sejarah" }}
-              className="py-1 hover:text-champagne transition-colors"
+              className="py-1 hover:text-chalk transition-colors"
             >
               {content.ui.nav.history}
             </Link>
             <Link
               to="/"
               state={{ scrollTo: "kartu-aksara" }}
-              className="py-1 hover:text-champagne transition-colors"
+              className="py-1 hover:text-chalk transition-colors"
             >
               {language === "en" ? "Name Card" : "Kartu Aksara Bali"}
             </Link>
             <Link
               to="/"
               state={{ scrollTo: "peta-lontar" }}
-              className="py-1 hover:text-champagne transition-colors"
+              className="py-1 hover:text-chalk transition-colors"
             >
               {content.ui.nav.lontarMap}
             </Link>
@@ -79,14 +79,14 @@ export function Footer() {
             ) : (
               <Link
                 to="/lab"
-                className="py-1 hover:text-champagne transition-colors"
+                className="py-1 hover:text-chalk transition-colors"
               >
                 {content.ui.nav.lab}
               </Link>
             )}
             <Link
               to="/ujian"
-              className="py-1 hover:text-champagne transition-colors"
+              className="py-1 hover:text-chalk transition-colors"
             >
               {content.ui.nav.finalExam}
             </Link>

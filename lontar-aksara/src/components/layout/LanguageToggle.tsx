@@ -28,7 +28,7 @@ export function LanguageToggle({ className }: LanguageToggleProps) {
         className,
       )}
       thumbClassName="rounded-[6px] bg-chalk"
-      itemClassName="h-8 min-[360px]:h-9 sm:h-8 min-w-8 min-[360px]:min-w-9 sm:min-w-0 rounded-[6px] px-2 min-[360px]:px-2.5 font-mono text-[11px] font-medium tracking-[0.1em] sm:tracking-[0.12em]"
+      itemClassName="h-8 min-[360px]:h-9 sm:h-8 min-w-8 min-[360px]:min-w-9 sm:min-w-0 rounded-[6px] px-2.5 text-[12px] font-medium tracking-[0.01em]"
       activeItemClassName="text-obsidian font-semibold"
       inactiveItemClassName="text-graphite hover:text-chalk"
     />

@@ -420,15 +420,16 @@ function drawCardCanvas(
   ctx.textAlign = "left";
   ctx.fillStyle = primaryColor;
   ctx.font = isOrnamen
-    ? '700 20px "Plus Jakarta Sans", sans-serif'
-    : '700 24px "Plus Jakarta Sans", sans-serif';
+    ? '700 20px "Bricolage Grotesque", sans-serif'
+    : '700 24px "Bricolage Grotesque", sans-serif';
   ctx.fillText("Navaksara", textX, h - 88);
+  const brandWidth = ctx.measureText("Navaksara").width;
 
   ctx.fillStyle = accentColor;
   ctx.font = isOrnamen
     ? '500 20px "Noto Sans Balinese Local", "Noto Sans Balinese", sans-serif'
     : '500 26px "Noto Sans Balinese Local", "Noto Sans Balinese", sans-serif';
-  ctx.fillText("ᬦᬯᬓ᭄ᬱᬭ", textX + (isOrnamen ? 114 : 140), h - 88);
+  ctx.fillText("ᬦᬯᬓ᭄ᬱᬭ", textX + brandWidth + (isOrnamen ? 10 : 14), h - 88);
 
   ctx.textAlign = "right";
   ctx.fillStyle = metaColor;
