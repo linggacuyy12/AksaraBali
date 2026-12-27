@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, Copy, Download, RotateCcw, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
@@ -6,11 +6,10 @@ import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
 import { assetUrl } from "@/lib/assets";
 import {
   canvasToPngBlob,
-  countBalineseVisualUnits,
+  computeCardLayout,
   exportPngCard,
   findInkBounds,
-  wrapBalancedLines,
-  wrapBalancedTokens,
+  type CardTextLayout,
   type InkBounds,
 } from "@/lib/cardExport";
 import {
@@ -146,9 +145,7 @@ function renderBalineseLineToScratch(
 function drawCardCanvas(
   canvas: HTMLCanvasElement,
   themeId: CardThemeId,
-  balineseText: string,
-  balineseTokens: string[],
-  latinDisplay: string,
+  layout: CardTextLayout,
   tagline: string,
   logoImg: HTMLImageElement | null,
   ornamenBgImg: HTMLImageElement | null,
@@ -236,13 +233,13 @@ function drawCardCanvas(
   ctx.font = isOrnamen
     ? '500 14px "IBM Plex Mono", monospace'
     : '500 18px "IBM Plex Mono", monospace';
-  ctx.fillText(isOrnamen ? "KARTU AKSARA" : "KARTU AKSARA · NAVAKSARA", sidePad, 96);
+  ctx.fillText("KARTU AKSARA", sidePad, 96);
 
   ctx.textAlign = "right";
   ctx.fillText("WARISAN BALI", w - sidePad, 96);
 
   // Render Balinese script via untainted scratch canvas + exact ink bounds
-  // so WebKit/iOS Safari centers and wraps glyphs accurately inside safe bounds.
+  // using the exact lines and base size from the shared layout model.
   const boxTop = 142;
   const boxBottom = 386;
   const boxH = boxBottom - boxTop;
@@ -250,156 +247,93 @@ function drawCardCanvas(
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
 
-  const singleBaseSize = isOrnamen ? 96 : 108;
-  const single = renderBalineseLineToScratch(
-    balineseText,
-    singleBaseSize,
-    primaryColor,
+  const renderedLines = layout.balineseLines.map((line) =>
+    renderBalineseLineToScratch(line, layout.balineseFontPx, primaryColor),
   );
 
-  if (single) {
-    let drewTwoLines = false;
-    if (single.bounds.inkWidth > maxWidth * 1.2 && balineseTokens.length > 1) {
-      const targetUnits = Math.max(
-        1,
-        Math.ceil(countBalineseVisualUnits(balineseText) / 2),
-      );
-      const wrapped = wrapBalancedTokens(
-        balineseTokens,
-        targetUnits,
-        countBalineseVisualUnits,
-      );
-      if (wrapped.length === 2) {
-        const twoLineSize = isOrnamen ? 78 : 88;
-        const line1 = renderBalineseLineToScratch(
-          wrapped[0],
-          twoLineSize,
-          primaryColor,
-        );
-        const line2 = renderBalineseLineToScratch(
-          wrapped[1],
-          twoLineSize,
-          primaryColor,
-        );
-        if (line1 && line2) {
-          const gap = 22;
-          const combinedW = Math.max(
-            line1.bounds.inkWidth,
-            line2.bounds.inkWidth,
-          );
-          const combinedH =
-            line1.bounds.inkHeight + gap + line2.bounds.inkHeight;
-          const scale = Math.min(1, maxWidth / combinedW, boxH / combinedH);
-          const startY = boxCenterY - (combinedH * scale) / 2;
+  if (renderedLines.every((item) => item !== null)) {
+    const gap = renderedLines.length > 1 ? Math.round(layout.balineseFontPx * 0.32) : 0;
+    const combinedW = Math.max(...renderedLines.map((item) => item.bounds.inkWidth));
+    const combinedH =
+      renderedLines.reduce((sum, item) => sum + item.bounds.inkHeight, 0) +
+      gap * Math.max(0, renderedLines.length - 1);
+    const scale = Math.min(1, maxWidth / combinedW, boxH / combinedH);
+    let cursorY = boxCenterY - (combinedH * scale) / 2;
 
-          ctx.drawImage(
-            line1.canvas,
-            line1.bounds.minX,
-            line1.bounds.minY,
-            line1.bounds.inkWidth,
-            line1.bounds.inkHeight,
-            w / 2 - (line1.bounds.inkWidth * scale) / 2,
-            startY,
-            line1.bounds.inkWidth * scale,
-            line1.bounds.inkHeight * scale,
-          );
-          ctx.drawImage(
-            line2.canvas,
-            line2.bounds.minX,
-            line2.bounds.minY,
-            line2.bounds.inkWidth,
-            line2.bounds.inkHeight,
-            w / 2 - (line2.bounds.inkWidth * scale) / 2,
-            startY + (line1.bounds.inkHeight + gap) * scale,
-            line2.bounds.inkWidth * scale,
-            line2.bounds.inkHeight * scale,
-          );
-          drewTwoLines = true;
-        }
-      }
-    }
-
-    if (!drewTwoLines) {
-      const scale = Math.min(
-        1,
-        maxWidth / single.bounds.inkWidth,
-        boxH / single.bounds.inkHeight,
-      );
-      const drawW = single.bounds.inkWidth * scale;
-      const drawH = single.bounds.inkHeight * scale;
+    for (const item of renderedLines) {
+      const drawW = item.bounds.inkWidth * scale;
+      const drawH = item.bounds.inkHeight * scale;
       ctx.drawImage(
-        single.canvas,
-        single.bounds.minX,
-        single.bounds.minY,
-        single.bounds.inkWidth,
-        single.bounds.inkHeight,
+        item.canvas,
+        item.bounds.minX,
+        item.bounds.minY,
+        item.bounds.inkWidth,
+        item.bounds.inkHeight,
         w / 2 - drawW / 2,
-        boxCenterY - drawH / 2,
+        cursorY,
         drawW,
         drawH,
       );
+      cursorY += drawH + gap * scale;
     }
   } else {
     ctx.textAlign = "center";
     ctx.fillStyle = primaryColor;
-    ctx.font = `600 ${isOrnamen ? 64 : 76}px "Noto Sans Balinese Local", "Noto Sans Balinese", sans-serif`;
-    ctx.fillText(balineseText, w / 2, h * 0.37, maxWidth);
-  }
-
-  // Latin uppercase subtitle placed well below Balinese descenders
-  ctx.textAlign = "center";
-  ctx.fillStyle = accentColor;
-  const upperLatin = latinDisplay.toUpperCase();
-  const setLatinFont = (size: number) => {
-    ctx.font = `600 ${size}px "IBM Plex Mono", monospace`;
-  };
-  let latinSize = isOrnamen ? 23 : 28;
-  const latinSingleLineMin = isOrnamen ? 17 : 20;
-  setLatinFont(latinSize);
-
-  while (
-    ctx.measureText(upperLatin).width > maxWidth &&
-    latinSize > latinSingleLineMin
-  ) {
-    latinSize -= 2;
-    setLatinFont(latinSize);
-  }
-
-  let latinLines: string[] = [upperLatin];
-  if (ctx.measureText(upperLatin).width > maxWidth && upperLatin.includes(" ")) {
-    const latinTwoLineMin = isOrnamen ? 15 : 18;
-    latinLines = wrapBalancedLines(upperLatin, maxWidth, (s) =>
-      ctx.measureText(s).width,
-    );
-    while (
-      latinLines.some((line) => ctx.measureText(line).width > maxWidth) &&
-      latinSize > latinTwoLineMin
-    ) {
-      latinSize -= 1;
-      setLatinFont(latinSize);
-      latinLines = wrapBalancedLines(upperLatin, maxWidth, (s) =>
-        ctx.measureText(s).width,
-      );
+    ctx.font = `600 ${layout.balineseFontPx}px "Noto Sans Balinese Local", "Noto Sans Balinese", sans-serif`;
+    if (layout.balineseLines.length === 1) {
+      ctx.fillText(layout.balineseLines[0], w / 2, h * 0.37, maxWidth);
+    } else {
+      const lineStep = layout.balineseFontPx * 1.45;
+      const centerY = h * 0.39;
+      ctx.fillText(layout.balineseLines[0], w / 2, centerY - lineStep * 0.5, maxWidth);
+      ctx.fillText(layout.balineseLines[1], w / 2, centerY + lineStep * 0.5, maxWidth);
     }
   }
 
-  if (latinLines.length === 1) {
-    ctx.fillText(latinLines[0], w / 2, h * 0.695, maxWidth);
+  // Latin uppercase subtitle using the exact shared lines and tracking.
+  ctx.textAlign = "center";
+  ctx.fillStyle = accentColor;
+  const ctxWithSpacing = ctx as CanvasRenderingContext2D & { letterSpacing?: string };
+  const supportsLetterSpacing = "letterSpacing" in ctx;
+  const setLatinFont = (size: number) => {
+    ctx.font = `600 ${size}px "IBM Plex Mono", monospace`;
+    if (supportsLetterSpacing) {
+      ctxWithSpacing.letterSpacing = `${(size * 0.16).toFixed(2)}px`;
+    }
+  };
+  let latinSize = layout.latinFontPx;
+  const latinMinSize = isOrnamen ? 12 : 14;
+  setLatinFont(latinSize);
+
+  while (
+    layout.latinLines.some((line) => ctx.measureText(line).width > maxWidth) &&
+    latinSize > latinMinSize
+  ) {
+    latinSize -= 1;
+    setLatinFont(latinSize);
+  }
+
+  if (layout.latinLines.length === 1) {
+    ctx.fillText(layout.latinLines[0], w / 2, h * 0.695, maxWidth);
   } else {
-    const latinLineHeight = latinSize * 1.35;
+    const latinLineHeight = latinSize * 1.38;
     const latinCenterY = h * 0.695;
     ctx.fillText(
-      latinLines[0],
+      layout.latinLines[0],
       w / 2,
       latinCenterY - latinLineHeight * 0.48,
       maxWidth,
     );
     ctx.fillText(
-      latinLines[1],
+      layout.latinLines[1],
       w / 2,
       latinCenterY + latinLineHeight * 0.52,
       maxWidth,
     );
+  }
+
+  if (supportsLetterSpacing) {
+    ctxWithSpacing.letterSpacing = "0px";
   }
 
   // Divider line near bottom
@@ -465,6 +399,9 @@ export function BalineseNameStudio() {
   const copyTimerRef = useRef<number | null>(null);
   const previewUrlRef = useRef<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const scriptBoxRef = useRef<HTMLDivElement | null>(null);
+  const balineseTextRef = useRef<HTMLParagraphElement | null>(null);
+  const latinTextRef = useRef<HTMLParagraphElement | null>(null);
 
   const handleInsertAcuteE = () => {
     const input = inputRef.current;
@@ -527,11 +464,68 @@ export function BalineseNameStudio() {
     CARD_THEMES.find((t) => t.id === themeId) ?? CARD_THEMES[0];
 
   const hasText = result.balineseText.trim().length > 0;
-  const displayBalinese = hasText ? result.balineseText : "ᬧᬸᬢᬸ";
-  const displayLatin = hasText ? result.input.trim() : "Putu";
-  const isLongBalinese =
-    displayBalinese.length > (themeId === "ornamen" ? 26 : 28);
-  const isLongLatin = displayLatin.length > 26;
+  const cardLayout = useMemo(
+    () =>
+      computeCardLayout({
+        balineseText: hasText ? result.balineseText : "ᬧᬸᬢᬸ",
+        balineseTokens: hasText ? result.tokens.map((t) => t.glyph) : ["ᬧᬸ", "ᬢᬸ"],
+        latinText: hasText
+          ? result.input.trim()
+          : language === "en"
+            ? "Type your name"
+            : "Ketik namamu",
+        isOrnamen: themeId === "ornamen",
+      }),
+    [hasText, language, result, themeId],
+  );
+
+  useLayoutEffect(() => {
+    const container = scriptBoxRef.current;
+    if (!container) return;
+
+    const applyFitScale = (el: HTMLElement | null) => {
+      if (!el) return;
+      const available = container.clientWidth;
+      if (available <= 0) return;
+      const lines = Array.from(el.children) as HTMLElement[];
+      const widest = lines.reduce(
+        (max, node) => Math.max(max, node.offsetWidth),
+        0,
+      );
+      if (widest > available && widest > 0) {
+        el.style.transform = `scale(${(available / widest).toFixed(4)})`;
+      } else {
+        el.style.transform = "";
+      }
+    };
+
+    const syncAll = () => {
+      applyFitScale(balineseTextRef.current);
+      applyFitScale(latinTextRef.current);
+    };
+
+    syncAll();
+
+    let cancelled = false;
+    if (typeof document !== "undefined" && "fonts" in document) {
+      void document.fonts.ready.then(() => {
+        if (!cancelled) syncAll();
+      });
+    }
+
+    if (typeof ResizeObserver === "undefined") {
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    const observer = new ResizeObserver(syncAll);
+    observer.observe(container);
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+    };
+  }, [cardLayout, themeId]);
 
   const handleCopy = async () => {
     if (!hasText) return;
@@ -581,9 +575,7 @@ export function BalineseNameStudio() {
       drawCardCanvas(
         canvas,
         themeId,
-        result.balineseText,
-        result.tokens.map((t) => t.glyph),
-        result.input.trim(),
+        cardLayout,
         tagline,
         logoImg,
         ornamenBgImg,
@@ -871,15 +863,16 @@ export function BalineseNameStudio() {
             </div>
 
             {/* Live Shareable Card Preview */}
-            <div
-              className={cn(
-                "relative aspect-[1200/630] w-full rounded-[14px] border overflow-hidden shadow-[0_32px_68px_-32px_rgba(0,0,0,0.9)] flex flex-col justify-between transition-colors duration-300",
-                themeId === "ornamen"
-                  ? "py-2.5 sm:py-6 px-[20.5%] sm:px-[22%]"
-                  : "p-3.5 sm:p-7",
-                activeTheme.previewClass,
-              )}
-            >
+            <div className="w-full [container-type:inline-size]">
+              <div
+                className={cn(
+                  "relative aspect-[1200/630] w-full rounded-[14px] border overflow-hidden shadow-[0_32px_68px_-32px_rgba(0,0,0,0.9)] flex flex-col justify-between transition-colors duration-300",
+                  themeId === "ornamen"
+                    ? "py-2.5 sm:py-6 px-[22%]"
+                    : "py-3.5 sm:py-7 px-[8%]",
+                  activeTheme.previewClass,
+                )}
+              >
               {/* Carved Balinese ornament plaque artwork (Ornamen Bali) */}
               {themeId === "ornamen" && (
                 <img
@@ -948,70 +941,53 @@ export function BalineseNameStudio() {
 
               {/* Center Script Display */}
               <div
+                ref={scriptBoxRef}
                 className={cn(
                   "relative flex flex-col items-center justify-center text-center my-auto py-0.5 sm:py-2 transition-opacity duration-200",
-                  themeId === "ornamen" ? "px-0.5 sm:px-1" : "px-3 sm:px-4",
                   !hasText && "opacity-35",
                 )}
               >
                 <p
+                  ref={balineseTextRef}
                   lang="ban"
+                  style={{
+                    fontSize: `${(cardLayout.balineseFontPx / 12).toFixed(3)}cqw`,
+                    transformOrigin: "center",
+                  }}
                   className={cn(
-                    "font-balinese pb-1 sm:pb-2.5 break-words text-balance max-w-full",
-                    isLongBalinese
-                      ? themeId === "ornamen"
-                        ? "text-[clamp(0.76rem,2.35vw,1.42rem)] leading-[1.4] sm:leading-[1.5]"
-                        : "text-[clamp(0.9rem,2.85vw,1.85rem)] leading-[1.42] sm:leading-[1.52]"
-                      : themeId === "ornamen"
-                        ? displayBalinese.length > 14
-                          ? "text-[clamp(0.95rem,3.1vw,1.95rem)] leading-[1.46] sm:leading-[1.58]"
-                          : "text-[clamp(1.15rem,4.1vw,2.6rem)] leading-[1.46] sm:leading-[1.58]"
-                        : displayBalinese.length > 16
-                          ? "text-[clamp(1.15rem,3.8vw,2.65rem)] leading-[1.46] sm:leading-[1.58]"
-                          : "text-[clamp(1.45rem,5vw,3.35rem)] leading-[1.46] sm:leading-[1.58]",
+                    "font-balinese inline-flex flex-col items-center pb-1 sm:pb-2.5 leading-[1.45]",
                     activeTheme.scriptClass,
                   )}
                 >
-                  {hasText
-                    ? result.tokens.map((token, idx) => {
-                        const prevGlyph =
-                          idx > 0 ? result.tokens[idx - 1].glyph : "";
-                        const allowBreak =
-                          idx > 0 &&
-                          token.glyph !== "\u1B5E" &&
-                          token.glyph !== "\u1B5F" &&
-                          !(
-                            prevGlyph.endsWith("\u1B44") &&
-                            /^[\u1B13-\u1B33]/.test(token.glyph)
-                          );
-                        return (
-                          <Fragment key={`${token.latin}-${idx}`}>
-                            {allowBreak && <wbr />}
-                            {token.glyph}
-                          </Fragment>
-                        );
-                      })
-                    : displayBalinese}
+                  {cardLayout.balineseLines.map((line, idx) => (
+                    <span
+                      key={idx}
+                      className="block whitespace-nowrap px-[0.08em]"
+                    >
+                      {line}
+                    </span>
+                  ))}
                 </p>
                 <p
+                  ref={latinTextRef}
+                  style={{
+                    fontSize: `clamp(7px, ${(cardLayout.latinFontPx / 12).toFixed(3)}cqw, 15px)`,
+                    transformOrigin: "center",
+                  }}
                   className={cn(
-                    "font-mono font-semibold uppercase tracking-[0.14em] sm:tracking-[0.2em] max-w-full line-clamp-2 text-balance break-words leading-snug",
-                    isLongLatin ? "mt-1 sm:mt-3" : "mt-2 sm:mt-6",
-                    themeId === "ornamen"
-                      ? isLongLatin
-                        ? "text-[7.5px] sm:text-[10px]"
-                        : "text-[8.5px] sm:text-[11px]"
-                      : isLongLatin
-                        ? "text-[8.5px] sm:text-[11.5px]"
-                        : "text-[9.5px] sm:text-[13px]",
+                    "font-mono font-semibold uppercase tracking-[0.16em] inline-flex flex-col items-center leading-snug",
+                    cardLayout.balineseLines.length > 1 ||
+                      cardLayout.latinLines.length > 1
+                      ? "mt-1 sm:mt-3"
+                      : "mt-2 sm:mt-5",
                     activeTheme.latinClass,
                   )}
                 >
-                  {hasText
-                    ? displayLatin
-                    : language === "en"
-                      ? "Type your name"
-                      : "Ketik namamu"}
+                  {cardLayout.latinLines.map((line, idx) => (
+                    <span key={idx} className="block whitespace-nowrap">
+                      {line}
+                    </span>
+                  ))}
                 </p>
               </div>
 
@@ -1073,6 +1049,7 @@ export function BalineseNameStudio() {
                 >
                   {language === "en" ? "Learn Balinese Script" : "Pelajari Aksara Bali"}
                 </span>
+              </div>
               </div>
             </div>
 

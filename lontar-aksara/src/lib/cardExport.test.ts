@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { transliterateLatinToBalinese } from "@/lib/balineseEngine";
 import {
+  computeCardLayout,
   countBalineseVisualUnits,
   dataUrlToBlob,
   detectExportPlatform,
+  estimateBalineseEmWidth,
   findInkBounds,
   wrapBalancedLines,
   wrapBalancedTokens,
@@ -200,5 +203,56 @@ describe("wrapBalancedTokens", () => {
     const wrapped = wrapBalancedTokens(smk, 2, countBalineseVisualUnits);
     expect(wrapped).toEqual(["ᬏᬲ᭄", "ᬏᬫ᭄ᬓ"]);
     expect(wrapped.join("")).toBe(smk.join(""));
+  });
+});
+
+describe("estimateBalineseEmWidth", () => {
+  it("treats stacked gantungan and combining vowels as far narrower than separate consonants", () => {
+    const stacked = estimateBalineseEmWidth("ᬦ᭄ᬢᬶ");
+    const separate = estimateBalineseEmWidth("ᬦᬢᬭ");
+    expect(stacked).toBeLessThan(separate);
+  });
+});
+
+describe("computeCardLayout", () => {
+  it("keeps 1-to-5 word names on a single line across both Ornamen and Lontar/Papan themes", () => {
+    const samples = [
+      "Putu",
+      "Muhammad Rizki Firmansyah",
+      "Ni Putu Citta Nirima Praban",
+    ];
+
+    for (const name of samples) {
+      const result = transliterateLatinToBalinese(name);
+      for (const isOrnamen of [true, false]) {
+        const layout = computeCardLayout({
+          balineseText: result.balineseText,
+          balineseTokens: result.tokens.map((t) => t.glyph),
+          latinText: result.input,
+          isOrnamen,
+        });
+
+        expect(layout.balineseLines.length).toBe(1);
+        expect(layout.balineseLines[0]).toBe(result.balineseText);
+        expect(layout.latinLines.length).toBe(1);
+      }
+    }
+  });
+
+  it("wraps extra-long multi-word names into 2 balanced lines on valid akshara boundaries", () => {
+    const longName = "I Gusti Ngurah Made Surya Wijaya Kusuma Negara";
+    const result = transliterateLatinToBalinese(longName);
+    const layout = computeCardLayout({
+      balineseText: result.balineseText,
+      balineseTokens: result.tokens.map((t) => t.glyph),
+      latinText: result.input,
+      isOrnamen: true,
+    });
+
+    expect(layout.balineseLines.length).toBe(2);
+    expect(layout.balineseLines.join("")).toBe(result.balineseText);
+    expect(layout.balineseLines[0].includes(" ")).toBe(false);
+    expect(layout.balineseLines[1].includes(" ")).toBe(false);
+    expect(layout.balineseLines[0].endsWith("\u1B44")).toBe(false);
   });
 });

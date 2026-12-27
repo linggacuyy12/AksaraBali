@@ -298,3 +298,219 @@ export function wrapBalancedTokens(
     nonEmpty.slice(bestSplit).join(""),
   ];
 }
+
+export interface CardTextLayout {
+  balineseLines: string[];
+  balineseFontPx: number;
+  latinLines: string[];
+  latinFontPx: number;
+}
+
+const WIDE_WIANJANA = new Set([
+  "\u1B16",
+  "\u1B17",
+  "\u1B1B",
+  "\u1B1C",
+  "\u1B21",
+  "\u1B31",
+]);
+
+const GEMPELAN_WIANJANA = new Set([
+  "\u1B27",
+  "\u1B28",
+  "\u1B31",
+  "\u1B32",
+  "\u1B33",
+]);
+
+const ZERO_WIDTH_BALINESE_MARKS = new Set([
+  "\u1B00",
+  "\u1B01",
+  "\u1B02",
+  "\u1B03",
+  "\u1B34",
+  "\u1B36",
+  "\u1B37",
+  "\u1B38",
+  "\u1B39",
+  "\u1B3A",
+  "\u1B42",
+]);
+
+const POST_BASE_SPACING_MARKS = new Set([
+  "\u1B04",
+  "\u1B35",
+  "\u1B3B",
+  "\u1B3C",
+  "\u1B3D",
+  "\u1B43",
+]);
+
+/**
+ * Estimate horizontal advance width (in em) of Balinese Unicode sequences
+ * so live CSS preview and Canvas2D export share identical line-break decisions
+ * without relying on inconsistent browser `measureText` metrics.
+ */
+export function estimateBalineseEmWidth(text: string): number {
+  const chars = Array.from(text);
+  let width = 0;
+
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    const prev = i > 0 ? chars[i - 1] : "";
+    const next = i + 1 < chars.length ? chars[i + 1] : "";
+
+    if (ZERO_WIDTH_BALINESE_MARKS.has(ch)) {
+      continue;
+    }
+
+    if (ch === "\u1B44") {
+      width += /^[\u1B13-\u1B33]/.test(next) ? 0 : 0.52;
+      continue;
+    }
+
+    if (/^[\u1B13-\u1B33]/.test(ch)) {
+      if (prev === "\u1B44") {
+        width += GEMPELAN_WIANJANA.has(ch) ? 0.82 : 0.08;
+      } else {
+        width += WIDE_WIANJANA.has(ch) ? 1.22 : 1.05;
+      }
+      continue;
+    }
+
+    if (/^[\u1B05-\u1B12\u1B50-\u1B59]/.test(ch)) {
+      width += 1.1;
+      continue;
+    }
+
+    if (ch === "\u1B40" || ch === "\u1B41") {
+      width += 1.15;
+      continue;
+    }
+
+    if (ch === "\u1B3E" || ch === "\u1B3F") {
+      width += 0.65;
+      continue;
+    }
+
+    if (POST_BASE_SPACING_MARKS.has(ch)) {
+      width += 0.52;
+      continue;
+    }
+
+    if (ch === "\u1B5E") {
+      width += 0.55;
+      continue;
+    }
+
+    if (ch === "\u1B5F") {
+      width += 0.72;
+      continue;
+    }
+
+    if (ch === " ") {
+      width += 0.45;
+      continue;
+    }
+
+    width += 0.85;
+  }
+
+  return width;
+}
+
+function clampPx(min: number, value: number, max: number): number {
+  return Math.max(min, Math.min(max, value));
+}
+
+/**
+ * Shared single-source-of-truth text layout for both the live preview card
+ * and the 1200x630 PNG export canvas.
+ */
+export function computeCardLayout(params: {
+  balineseText: string;
+  balineseTokens: string[];
+  latinText: string;
+  isOrnamen: boolean;
+}): CardTextLayout {
+  const { balineseText, balineseTokens, latinText, isOrnamen } = params;
+  const maxWidth = isOrnamen ? 672 : 1008;
+  const usableBalineseWidth = maxWidth * 0.95;
+
+  const nonEmptyTokens = balineseTokens.filter((t) => t.length > 0);
+  const fullBalinese =
+    balineseText || nonEmptyTokens.join("");
+  const totalEm = Math.max(1, estimateBalineseEmWidth(fullBalinese));
+
+  const maxSingleBalinesePx = isOrnamen ? 96 : 108;
+  const minSingleBalinesePx = isOrnamen ? 44 : 50;
+  const idealSinglePx = Math.floor(usableBalineseWidth / totalEm);
+
+  let balineseLines: string[] = [fullBalinese];
+  let balineseFontPx = clampPx(32, idealSinglePx, maxSingleBalinesePx);
+
+  if (idealSinglePx < minSingleBalinesePx && nonEmptyTokens.length > 1) {
+    const wrapped = wrapBalancedTokens(
+      nonEmptyTokens,
+      totalEm / 2,
+      estimateBalineseEmWidth,
+    );
+    if (wrapped.length === 2) {
+      const widestLineEm = Math.max(
+        1,
+        estimateBalineseEmWidth(wrapped[0]),
+        estimateBalineseEmWidth(wrapped[1]),
+      );
+      balineseLines = wrapped;
+      balineseFontPx = clampPx(
+        isOrnamen ? 36 : 42,
+        Math.floor(usableBalineseWidth / widestLineEm),
+        isOrnamen ? 68 : 78,
+      );
+    }
+  }
+
+  const upperLatin = latinText.trim().toUpperCase();
+  const measureLatinEm = (sample: string) => Array.from(sample).length * 0.77;
+  const usableLatinWidth = maxWidth * 0.96;
+  const maxSingleLatinPx = isOrnamen ? 23 : 27;
+  const minSingleLatinPx = isOrnamen ? 17 : 19;
+
+  const totalLatinEm = Math.max(1, measureLatinEm(upperLatin));
+  const idealLatinSinglePx = Math.floor(usableLatinWidth / totalLatinEm);
+
+  let latinLines: string[] = upperLatin ? [upperLatin] : [""];
+  let latinFontPx = clampPx(12, idealLatinSinglePx, maxSingleLatinPx);
+
+  if (
+    upperLatin &&
+    idealLatinSinglePx < minSingleLatinPx &&
+    upperLatin.includes(" ")
+  ) {
+    const wrappedLatin = wrapBalancedLines(
+      upperLatin,
+      totalLatinEm / 2,
+      measureLatinEm,
+    );
+    if (wrappedLatin.length === 2) {
+      const widestLatinEm = Math.max(
+        1,
+        measureLatinEm(wrappedLatin[0]),
+        measureLatinEm(wrappedLatin[1]),
+      );
+      latinLines = wrappedLatin;
+      latinFontPx = clampPx(
+        isOrnamen ? 14 : 16,
+        Math.floor(usableLatinWidth / widestLatinEm),
+        isOrnamen ? 20 : 23,
+      );
+    }
+  }
+
+  return {
+    balineseLines,
+    balineseFontPx,
+    latinLines,
+    latinFontPx,
+  };
+}
